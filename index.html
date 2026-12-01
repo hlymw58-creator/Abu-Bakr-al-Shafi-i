@@ -7952,6 +7952,10 @@ setInterval(() => { if (!chatLoopOn && CHAT_SCRIPT_URL && currentStudent && chat
 #chatFab.show{display:flex}
 #chatFab i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#e53935;color:#fff;font-size:11px;font-style:normal;line-height:20px;text-align:center;padding:0 5px;font-weight:bold}
 body.chat-open #chatFab{display:none}
+/* إصلاح: صندوق الدعم العائم (الشفاف) كان بيغطي زرار الشات 💬 ويمنع الضغط عليه */
+.support-widget{pointer-events:none}
+.support-widget .support-main-btn,.support-widget.active .support-options{pointer-events:auto}
+#chatFab{z-index:9990}
 </style>
 <script id="chatFabJs">
 // الشات متاح فقط لمن سجّل دخوله وهو مشترك في كورس واحد على الأقل (غيّر القيمة لـ false لو عايزه لكل من سجّل دخول)
