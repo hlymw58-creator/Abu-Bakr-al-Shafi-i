@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <!-- كود إثبات ملكية جوجل الخاص بك -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="google-site-verification" content="P6w0eE5r-E6qtThUBP6ESmQifa7jndXKVhY5QRpQVNU" />
 
   <!-- عنوان الصفحة المباشر الذي يظهر في نتائج البحث -->
@@ -7794,7 +7795,7 @@ body.sb-collapsed .sb-item .chat-badge{position:absolute;top:4px;left:8px;margin
 </style>
 <script>
 // ===== شات الطالب مع الشيخ / الدعم الفني / الدعم العلمي (يوصل تيليجرام والرد يرجع هنا) =====
-const CHAT_SCRIPT_URL = ""; // ← ضع هنا رابط Chat.gs (ينتهي بـ /exec)
+const CHAT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxzDIUk3j5UerYnlUuCLqnXe1qW06u38M2O-qfBAUomOSzMbXErjBmURn15Wv3MB7rP/exec"; // ← ضع هنا رابط Chat.gs (ينتهي بـ /exec)
 const CHAT_DEPTS = [["sheikh", "استفسار علمي (الشيخ)"], ["tech", "مشكلة تقنية (الدعم الفني)"]];
 const chatDeptName = (d) => (CHAT_DEPTS.find((x) => x[0] === d) || [0, "الدعم"])[1];
 let chatOpen = false, chatDept = "sheikh", chatMsgs = [], chatAfter = 0, chatPolling = false, chatLoopOn = false, chatSeen = {}, chatAuthErr = "", chatAuthBusy = false;
@@ -8927,6 +8928,31 @@ window.lpPopGuard = function () {
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && isOpen() && !e.target.closest(".pv")) closePdf();
   });
+})();
+</script>
+<script>
+/* حماية الصفحة: منع الكليك يمين واختصارات أدوات المطور وتنظيف الـ Console.
+   للمالك فقط: اكتب localStorage.setItem('devmode','1') في الـ Console لتعطيلها على جهازك. */
+(function () {
+  try { if (localStorage.getItem('devmode') === '1') return; } catch (_) {}
+
+  // 1. منع الكليك يمين
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  // 2. منع اختصارات الكيبورد الخاصة بأدوات المطور
+  document.addEventListener('keydown', function (e) {
+    var k = e.keyCode;
+    if (k === 123) { e.preventDefault(); return false; }                                   // F12
+    if (e.ctrlKey && e.shiftKey && (k === 73 || k === 74 || k === 67)) { e.preventDefault(); return false; } // Ctrl+Shift+I/J/C
+    if (e.ctrlKey && k === 85) { e.preventDefault(); return false; }                       // Ctrl+U
+    if (e.metaKey && e.altKey && (k === 73 || k === 74 || k === 85)) { e.preventDefault(); return false; }   // Cmd+Opt+I/J/U (Mac)
+  });
+
+  // 3. تنظيف الـ Console باستمرار
+  setInterval(function () {
+    console.clear();
+    console.log('%cتنبيه: غير مسموح بفتح أدوات المطور!', 'color: red; font-size: 20px; font-weight: bold;');
+  }, 1000);
 })();
 </script>
 </body>
