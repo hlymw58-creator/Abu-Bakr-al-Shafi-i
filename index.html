@@ -3,6 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- ===== Cloudflare migration: redirect + canonical (safe on both GitHub Pages and Cloudflare: skips the new domain) ===== -->
+  <link rel="canonical" href="https://abu-bakr-al-shafi-i.hlymw58.workers.dev/">
+  <script>
+  (function () {
+    var TARGET = "https://abu-bakr-al-shafi-i.hlymw58.workers.dev";
+    var h = location.hostname;
+    // never redirect on the new domain itself (avoids infinite loop) or during local testing
+    if (h === "abu-bakr-al-shafi-i.hlymw58.workers.dev" || h === "localhost" || h === "127.0.0.1" || location.protocol === "file:") return;
+    // GitHub Pages project sites serve from /repo-name/ ; the new site lives at the root, so drop that base path
+    // and keep only the query string and hash (the platform's router depends on the hash).
+    location.replace(TARGET + "/" + location.search + location.hash);
+  })();
+  </script>
   <!-- كود إثبات ملكية جوجل الخاص بك -->
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="google-site-verification" content="P6w0eE5r-E6qtThUBP6ESmQifa7jndXKVhY5QRpQVNU" />
