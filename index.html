@@ -9067,6 +9067,7 @@ window.lpPopGuard = function () {
   function authOpen() { var m = $("authModal"); return !!m && m.style.display !== "none" && m.style.display !== ""; }
   function path() {
     try {
+      if (window.FAJR && FAJR.isOpen()) return "/fajr-stats";
       if (authOpen() && !currentStudent) return "/login";
       if (view === "account") return "/account";
       if (view === "course") {
@@ -9115,7 +9116,10 @@ window.lpPopGuard = function () {
     busy = true;
     try {
       var r = s[0] || "";
-      if (r === "login") {
+      if (window.FAJR && r !== "fajr-stats") FAJR.close(true);
+      if (r === "fajr-stats") { if (window.FAJR) FAJR.open(true); }
+      else if (r === "athkar") { if (window.FAJR) FAJR.goAthkar(); }
+      else if (r === "login") {
         if (currentStudent) { if (view !== "courses") setView("courses"); }
         else if (!authOpen()) openAuth();
       } else if (r === "account") {
@@ -9185,6 +9189,7 @@ window.lpPopGuard = function () {
 </script>
 
 <script src="pdf-viewer.js?v=1"></script>
+<script src="fajr-widget.js?v=1"></script>
 <script>
 /* ===== ربط عارض الـ PDF بالمنصة =====
    - أي رابط عليه data-pdf (أو ينتهي بـ .pdf) يفتح داخل المنصة بدل تاب جديد.
