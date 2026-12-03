@@ -15,6 +15,15 @@
 
   var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
   var ROOT = "fajr_tracker", BEFORE = 30, AFTER = 60, NOTE_MAX = 60;
+  /* تلميحات مبكرة للمتصفح: اتصال + تحميل مسبق للـ SDK (بيشتغل فورًا قبل بناء الواجهة) */
+  (function () {
+    try {
+      var h = document.head || document.documentElement;
+      [["preconnect", "https://www.gstatic.com"], ["preconnect", CFG.databaseURL], ["preload", SDK + "firebase-app-compat.js", "script"], ["preload", SDK + "firebase-database-compat.js", "script"]].forEach(function (a) {
+        var l = document.createElement("link"); l.rel = a[0]; l.href = a[1]; if (a[2]) l.as = a[2]; if (a[0] === "preconnect") l.crossOrigin = ""; h.appendChild(l);
+      });
+    } catch (_) {}
+  })();
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var ls = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) {} return null; };
 
@@ -32,7 +41,8 @@
   function loadFajr() {
     var k = "fajr_time_" + dayKey(), c = ls(k);
     if (c) { fajrMins = +c; return Promise.resolve(); }
-    return fetch("https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=Egypt&method=5")
+    var ctl = window.AbortController ? new AbortController() : null; if (ctl) setTimeout(function () { ctl.abort(); }, 8000);
+    return fetch("https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=Egypt&method=5", ctl ? { signal: ctl.signal } : undefined)
       .then(function (r) { return r.json(); })
       .then(function (d) { var t = d.data.timings.Fajr.split(":"); fajrMins = (+t[0]) * 60 + (+t[1]); ls(k, fajrMins); })
       .catch(function () { var o = ls("fajr_time_last"); if (o) fajrMins = +o; });
@@ -51,41 +61,44 @@
 
   /* ========= 4) Firebase ========= */
   var db = null, dbP = null;
-  function load(src) { return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  /* تحميل متوازي: الملفين بيتنزّلوا مع بعض (async=false بيحافظ على ترتيب التنفيذ: app ثم database) */
+  function load(src) { return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.async = false; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   function getDb() {
     if (dbP) return dbP;
-    dbP = Promise.resolve(window.firebase && firebase.app ? 0 : load(SDK + "firebase-app-compat.js"))
-      .then(function () { return load(SDK + "firebase-database-compat.js"); })
+    var hasApp = window.firebase && firebase.app, hasDb = hasApp && firebase.database;
+    dbP = Promise.all([hasApp ? 0 : load(SDK + "firebase-app-compat.js"), hasDb ? 0 : load(SDK + "firebase-database-compat.js")])
       .then(function () {
         var app = firebase.apps.filter(function (a) { return a.name === "fajr"; })[0] || firebase.initializeApp(CFG, "fajr");
         db = app.database(); return db;
-      });
+      }).catch(function (e) { dbP = null; throw e; });
     return dbP;
   }
 
   /* ========= 5) الستايل ========= */
   var css = ""
-    + "#fjW{position:fixed;top:var(--fj-top,20px);right:20px;z-index:9999;width:292px;direction:rtl;font-family:inherit;color:#fff;"
+    + "#fjW{position:fixed;top:var(--fj-top,20px);right:20px;z-index:9999;width:312px;max-width:calc(100vw - 16px);box-sizing:border-box;direction:rtl;font-family:'Cairo','Aref Ruqaa',system-ui,sans-serif;color:#fff;"
     + "background:rgba(14,22,18,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(212,175,55,.55);"
-    + "border-radius:16px;padding:12px 14px 12px;box-shadow:0 0 18px rgba(212,175,55,.25),0 8px 28px rgba(0,0,0,.4);display:none}"
+    + "border-radius:16px;padding:12px 14px 14px;box-shadow:0 0 18px rgba(212,175,55,.25),0 8px 28px rgba(0,0,0,.4);display:none}"
     + "#fjW.on{display:block;animation:fjIn .35s ease}@keyframes fjIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}"
-    + "#fjW .fj-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}"
-    + "#fjW .fj-t{flex:1;font-weight:800;font-size:15px;color:#ffd54f}"
-    + "#fjW .fj-ib{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:14px;line-height:1;padding:0}"
-    + "#fjW .fj-badge{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:12px;padding:7px 10px;font-size:14px;font-weight:700}"
+    + "#fjW .fj-top{display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}"
+    + "#fjW.fj-drag{transition:none;box-shadow:0 0 24px rgba(212,175,55,.45),0 14px 36px rgba(0,0,0,.5)}#fjW.fj-drag .fj-top{cursor:grabbing}"
+    + "#fjW .fj-t{flex:1;font-family:'Cairo','Aref Ruqaa',sans-serif;font-weight:800;font-size:20px;line-height:1.3;color:#ffd54f;text-shadow:0 1px 6px rgba(0,0,0,.5)}"
+    + "#fjW .fj-ib{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:16px;line-height:1;padding:0;flex:none}"
+    + "#fjW .fj-badge{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 12px;font-size:17px;font-weight:700}"
     + "#fjW .fj-dot{width:10px;height:10px;border-radius:50%;background:#777;flex:none}"
     + "#fjW.open .fj-dot{background:#2ee66b;animation:fjP 1.4s infinite}@keyframes fjP{0%{box-shadow:0 0 0 0 rgba(46,230,107,.7)}100%{box-shadow:0 0 0 10px rgba(46,230,107,0)}}"
-    + "#fjW .fj-btn{width:100%;margin-top:9px;padding:10px;border:0;border-radius:12px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;background:linear-gradient(135deg,#2e7d32,#1b5e20);color:#ffd54f}"
+    + "#fjW .fj-btn{width:100%;margin-top:10px;padding:12px;border:0;border-radius:12px;font:inherit;font-weight:800;font-size:18px;cursor:pointer;background:linear-gradient(135deg,#2e7d32,#1b5e20);color:#ffd54f}"
     + "#fjW .fj-btn:disabled{opacity:.5;cursor:not-allowed}#fjW .fj-btn.done{background:#14532d;color:#b9f6ca}"
-    + "#fjW .fj-msg{font-size:12.5px;line-height:1.7;margin-top:7px;opacity:.9;text-align:center}"
-    + "#fjW .fj-cta{display:block;margin-top:8px;padding:9px;border-radius:12px;text-align:center;background:rgba(212,175,55,.18);border:1px solid rgba(212,175,55,.6);color:#ffd54f;font-weight:700;font-size:13.5px;cursor:pointer;text-decoration:none}"
+    + "#fjW .fj-msg{font-size:14px;line-height:1.7;margin-top:7px;opacity:.9;text-align:center}"
+    + "#fjW .fj-cta{display:block;margin-top:8px;padding:9px;border-radius:12px;text-align:center;background:rgba(212,175,55,.18);border:1px solid rgba(212,175,55,.6);color:#ffd54f;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none}"
     + "#fjW .fj-tick{margin-top:9px;height:34px;overflow:hidden;position:relative;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}"
-    + "#fjW .fj-tick span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 12px;font-size:13px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .5s ease,opacity .5s}"
-    + "#fjW .fj-note{display:flex;gap:6px;margin-top:8px}#fjW .fj-note input{flex:1;min-width:0;border-radius:20px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;padding:7px 12px;font:inherit;font-size:13px}"
-    + "#fjW .fj-note button{border:0;border-radius:20px;padding:0 14px;background:#d4af37;color:#222;font:inherit;font-weight:800;cursor:pointer}"
+    + "#fjW .fj-tick span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 12px;font-size:14px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .5s ease,opacity .5s}"
+    + "#fjW .fj-note{display:flex;gap:6px;margin-top:8px}#fjW .fj-note input{flex:1;min-width:0;border-radius:20px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;padding:8px 12px;font:inherit;font-size:16px}"
+    + "#fjW .fj-note button{border:0;border-radius:20px;padding:0 16px;background:#d4af37;color:#222;font:inherit;font-weight:800;font-size:15px;cursor:pointer}"
     + "#fjPill{position:fixed;top:calc(var(--fj-top,20px) + 8px);left:50%;transform:translate(-50%,-30px);opacity:0;z-index:10000;pointer-events:none;background:#14532d;color:#b9f6ca;border:1px solid #2ee66b;border-radius:30px;padding:10px 22px;font-weight:800;font-size:15px;transition:.4s;direction:rtl;white-space:nowrap}"
     + "#fjPill.show{opacity:1;transform:translate(-50%,0)}"
-    + "@media(max-width:767px){#fjW{width:min(250px,calc(100vw - 24px));right:50%;transform:translateX(50%);padding:9px 10px}#fjW.on{animation:none}#fjW .fj-t{font-size:13px}#fjW .fj-badge{font-size:12.5px;padding:5px 8px}#fjW .fj-btn{font-size:13.5px;padding:8px}#fjW .fj-msg{font-size:11.5px;line-height:1.5;margin-top:5px}}"
+    + "@media(max-width:767px){#fjW{width:min(300px,calc(100vw - 24px));left:0;right:0;margin:0 auto;padding:10px 12px 12px}#fjW .fj-t{font-size:18px}#fjW .fj-badge{font-size:16px;padding:7px 10px}#fjW .fj-btn{font-size:17px;padding:11px}#fjW .fj-msg{font-size:13px;line-height:1.6;margin-top:6px}}"
+    + "#fjW.fj-moved{right:auto;margin:0}"
     /* صفحة الإحصائيات */
     + "#fjS{position:fixed;inset:0;z-index:9998;overflow-y:auto;direction:rtl;color:#fff;background:radial-gradient(circle at 50% 0,#1f5a2a,#0d2412 70%);padding:18px 16px 60px;font-family:inherit}"
     + "#fjS .fj-wrap{max-width:720px;margin:0 auto}#fjS h2{color:#ffd54f;margin:14px 0 4px}"
@@ -99,7 +112,9 @@
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   /* ========= 6) واجهة الودجت ========= */
-  var W = document.createElement("div");
+  var W, pill;
+  function build() {
+  W = document.createElement("div");
   W.id = "fjW"; W.setAttribute("role", "complementary"); W.setAttribute("aria-label", "ذمّة الفجر");
   W.innerHTML = '<div class="fj-top"><div class="fj-t">🌅 ذمّة الفجر</div>'
     + '<button class="fj-ib" id="fjCfg" title="إحصائياتي" aria-label="الإحصائيات">⚙️</button>'
@@ -108,10 +123,19 @@
     + '<button class="fj-btn" id="fjBtn" type="button">أديت صلاة الفجر</button>'
     + '<div class="fj-msg" id="fjMsg"></div><div id="fjAfter"></div>'
     + '<div class="fj-tick" id="fjTick"></div>';
-  var pill = document.createElement("div"); pill.id = "fjPill"; pill.textContent = "الحق سجل إنك صليت الفجر! 🟢";
+  pill = document.createElement("div"); pill.id = "fjPill"; pill.textContent = "الحق سجل إنك صليت الفجر! 🟢";
   document.body.appendChild(W); document.body.appendChild(pill);
+  }
 
   var S = { day: dayKey(), count: +(ls("fajr_cnt_" + dayKey()) || 0), done: false, rank: 0, uid: null, notes: [], busy: false, pilled: false };
+  /* كاش حالة الطالب اليوم (uid + الترتيب) علشان الواجهة تظهر بحالتها الصحيحة فورًا من غير انتظار Firebase */
+  function mineKey() { return "fajr_mine_" + S.day; }
+  function readMine() { try { return JSON.parse(ls(mineKey()) || "null"); } catch (_) { return null; } }
+  function saveMine() { if (S.uid && S.done) ls(mineKey(), JSON.stringify({ u: S.uid, rank: S.rank })); }
+  function applyCache(u) {
+    var c = readMine();
+    if (c && c.u === u && !S.done) { S.done = true; S.rank = c.rank || 0; }
+  }
 
   function paint() {
     var open = inWindow();
@@ -132,6 +156,7 @@
       m.textContent = open ? "" : "التسجيل متاح فقط من قبل الفجر بـ 30 دقيقة وحتى ساعة بعده";
       a.innerHTML = "";
     }
+    applyPos();
     if (open && !S.done && !S.pilled) { S.pilled = true; pill.classList.add("show"); setTimeout(function () { pill.classList.remove("show"); }, 3000); }
   }
 
@@ -152,9 +177,9 @@
   function syncMine() {
     var s = student(); if (!s || !s.phone) { S.done = false; S.uid = null; paint(); return; }
     Promise.resolve(uidOf(String(s.phone))).then(function (u) {
-      S.uid = u;
+      S.uid = u; applyCache(u); paint();
       return getDb().then(function (d) { return d.ref(ROOT + "/user_logs/" + u + "/" + S.day).once("value"); });
-    }).then(function (snap) { var v = snap.val(); S.done = !!v; S.rank = v ? v.rank || 0 : 0; paint(); if (S2) drawStats(); }).catch(function () {});
+    }).then(function (snap) { var v = snap.val(); S.done = !!v; S.rank = v ? v.rank || 0 : 0; saveMine(); paint(); if (S2) drawStats(); }).catch(function () {});
   }
 
   function checkin() {
@@ -169,7 +194,7 @@
         if (!r.committed) { S.busy = false; S.rank = (r.snapshot.val() || {}).rank || 0; paint(); return; }
         return d.ref(ROOT + "/daily_count/" + S.day).transaction(function (c) { return (c || 0) + 1; }).then(function (c) {
           S.rank = c.snapshot.val() || S.count; S.busy = false;
-          log.update({ rank: S.rank }); paint();
+          log.update({ rank: S.rank }); saveMine(); paint();
         });
       });
     }).catch(function () { rollback(); });
@@ -275,18 +300,93 @@
   }
   function tick() { place(); W.classList.toggle("on", visible()); paint(); }
 
-  $("#fjX").onclick = function () { try { sessionStorage.setItem("fajr_hidden", S.day); } catch (_) {} tick(); };
-  $("#fjCfg").onclick = function () { open(); tick(); };
-  $("#fjBtn").onclick = checkin;
-  window.addEventListener("resize", place); window.addEventListener("scroll", place, { passive: true });
+  /* ========= 10) سحب الودجت (ماوس + لمس) وحفظ المكان ========= */
+  var POS_KEY = "fajr_pos", M = 6, drag = null;
+  function readPos() { try { var p = JSON.parse(ls(POS_KEY) || "null"); return p && isFinite(p.x) && isFinite(p.y) ? p : null; } catch (_) { return null; } }
+  function clampXY(l, t) {
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight, w = W.offsetWidth, h = W.offsetHeight;
+    return [Math.min(Math.max(M, l), Math.max(M, vw - w - M)), Math.min(Math.max(M, t), Math.max(M, vh - h - M))];
+  }
+  function applyPos() {
+    if (!W || drag || !W.offsetWidth) return;
+    var p = readPos(); if (!p) { W.classList.remove("fj-moved"); W.style.left = W.style.top = ""; return; }
+    var c = clampXY(p.x * document.documentElement.clientWidth, p.y * window.innerHeight);
+    W.classList.add("fj-moved"); W.style.left = c[0] + "px"; W.style.top = c[1] + "px";
+  }
+  function dragStart(cx, cy) {
+    var r = W.getBoundingClientRect();
+    drag = { dx: cx - r.left, dy: cy - r.top };
+    W.classList.add("fj-moved", "fj-drag"); W.style.left = r.left + "px"; W.style.top = r.top + "px";
+  }
+  function dragMove(cx, cy) {
+    if (!drag) return;
+    var c = clampXY(cx - drag.dx, cy - drag.dy);
+    W.style.left = c[0] + "px"; W.style.top = c[1] + "px";
+  }
+  function dragEnd() {
+    if (!drag) return;
+    var r = W.getBoundingClientRect();
+    ls(POS_KEY, JSON.stringify({ x: +(r.left / document.documentElement.clientWidth).toFixed(4), y: +(r.top / window.innerHeight).toFixed(4) }));
+    drag = null; W.classList.remove("fj-drag");
+  }
+  function initDrag() {
+    var h = $(".fj-top", W), tid = null;
+    var onBtn = function (e) { return e.target.closest && e.target.closest("button"); };
+    /* ماوس */
+    h.addEventListener("mousedown", function (e) {
+      if (e.button !== 0 || onBtn(e)) return;
+      e.preventDefault(); dragStart(e.clientX, e.clientY);
+      document.addEventListener("mousemove", mm); document.addEventListener("mouseup", mu);
+    });
+    function mm(e) { e.preventDefault(); dragMove(e.clientX, e.clientY); }
+    function mu() { document.removeEventListener("mousemove", mm); document.removeEventListener("mouseup", mu); dragEnd(); }
+    /* لمس */
+    h.addEventListener("touchstart", function (e) {
+      if (onBtn(e) || drag || !e.touches.length) return;
+      var t = e.touches[0]; tid = t.identifier; dragStart(t.clientX, t.clientY);
+    }, { passive: true });
+    document.addEventListener("touchmove", function (e) {
+      if (!drag) return;
+      for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === tid) {
+        if (e.cancelable) e.preventDefault();   /* يمنع سكرول الصفحة أثناء السحب */
+        dragMove(e.changedTouches[i].clientX, e.changedTouches[i].clientY); return;
+      }
+    }, { passive: false });
+    function te(e) { if (!drag) return; for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === tid) { tid = null; dragEnd(); return; } }
+    document.addEventListener("touchend", te); document.addEventListener("touchcancel", te);
+    /* ما نخليش الصفحة تتحدد/تتسحب أثناء السحب */
+    h.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    h.addEventListener("dblclick", function (e) { if (onBtn(e)) return; try { localStorage.removeItem(POS_KEY); } catch (_) {} applyPos(); });   /* دبل كليك على العنوان = رجوع للمكان الافتراضي */
+  }
 
-  loadFajr().then(function () { if (fajrMins != null) ls("fajr_time_last", fajrMins); tick(); });
-  listen(); tick();
-  setInterval(function () {
-    if (dayKey() !== S.day) { S.day = dayKey(); S.done = false; S.rank = 0; S.pilled = false; ls("fajr_cnt_" + S.day) || (S.count = 0); loadFajr().then(tick); listen(); }
+  /* ========= 9) التشغيل: الواجهة فورًا من الكاش، وFirebase في الخلفية ========= */
+  function start() {
+    if (document.getElementById("fjW")) return;
+    build();
+    /* وقت الفجر من الكاش فورًا (النهاردة أو آخر يوم متخزّن) */
+    var cached = ls("fajr_time_" + S.day) || ls("fajr_time_last"); if (cached && !isNaN(+cached)) fajrMins = +cached;
+    $("#fjX").onclick = function () { try { sessionStorage.setItem("fajr_hidden", S.day); } catch (_) {} tick(); };
+    $("#fjCfg").onclick = function () { open(); tick(); };
+    $("#fjBtn").onclick = checkin;
+    initDrag();
+    window.addEventListener("resize", function () { place(); applyPos(); });
+    window.addEventListener("orientationchange", function () { setTimeout(function () { place(); applyPos(); }, 250); });
+    window.addEventListener("scroll", place, { passive: true });
+
+    /* 1) ارسم الواجهة الآن بالبيانات المخزّنة (العدّاد + الحالة + المكان) */
+    var s0 = student();
+    if (s0 && s0.phone) Promise.resolve(uidOf(String(s0.phone))).then(function (u) { S.uid = u; applyCache(u); tick(); });
     tick();
-  }, 15000);
-  setInterval(function () { var s = student(), u = s && s.phone ? "1" : ""; if ((u && !S.uid) || (!u && S.uid)) syncMine(); }, 3000);
+    /* 2) بعد كده كل حاجة تقيلة في الخلفية: مواعيد الفجر + Firebase SDK + الاستماع */
+    loadFajr().then(function () { if (fajrMins != null) ls("fajr_time_last", fajrMins); tick(); });
+    listen();
+    setInterval(function () {
+      if (dayKey() !== S.day) { S.day = dayKey(); S.done = false; S.rank = 0; S.pilled = false; ls("fajr_cnt_" + S.day) || (S.count = 0); loadFajr().then(tick); listen(); }
+      tick();
+    }, 15000);
+    setInterval(function () { var s = student(), u = s && s.phone ? "1" : ""; if ((u && !S.uid) || (!u && S.uid)) syncMine(); }, 1000);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 
   window.FAJR = { open: open, close: close, isOpen: isOpen, goAthkar: goAthkar };
 })();
