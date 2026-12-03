@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <!-- ===== Cloudflare migration: redirect + canonical (keep this block ONLY in the GitHub Pages copy) ===== -->
+  <!-- ===== Cloudflare migration: redirect + canonical (safe on both GitHub Pages and Cloudflare: skips the new domain) ===== -->
   <link rel="canonical" href="https://abu-bakr-al-shafi-i.hlymw58.workers.dev/">
   <script>
   (function () {
@@ -16,10 +16,10 @@
     location.replace(TARGET + "/" + location.search + location.hash);
   })();
   </script>
-  <noscript><meta http-equiv="refresh" content="0; url=https://abu-bakr-al-shafi-i.hlymw58.workers.dev/"></noscript>
   <!-- كود إثبات ملكية جوجل الخاص بك -->
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="google-site-verification" content="P6w0eE5r-E6qtThUBP6ESmQifa7jndXKVhY5QRpQVNU" />
+  <meta name="google-site-verification" content="l9Nu1d0QVq3iYqiKQD7YxsgacdD7iG2dSJgHbYk698I" />
 
   <!-- عنوان الصفحة المباشر الذي يظهر في نتائج البحث -->
   <title>منصة الشافعي الصغير | مستر أبو بكر الشافعي</title>
@@ -1847,6 +1847,19 @@ html[data-theme="dark"] #pvOverlay{--lp-bg:#0f1713;--lp-card:#16221b;--lp-text:#
 }
 @media (prefers-reduced-motion:reduce){.dd,.hero-glow{animation:none!important}.reveal{opacity:1;transform:none;transition:none}}
 </style>
+
+<style id="fastOpenCss">
+.pv-facade.pv-loading{cursor:default;pointer-events:none}
+.pv-facade.pv-loading .pv-facade-play{display:none}
+.pv-facade.pv-loading::after{content:"";width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;animation:pvSpin .8s linear infinite}
+@keyframes pvSpin{to{transform:rotate(360deg)}}
+#pvNetToast{position:fixed;top:14px;left:50%;transform:translate(-50%,-12px);z-index:100001;background:rgba(30,30,30,.92);color:#fff;padding:9px 16px;border-radius:22px;font-size:13.5px;font-weight:700;direction:rtl;max-width:92vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#pvNetToast.show{opacity:1;transform:translate(-50%,0)}
+.profile-btn .avatar{position:relative;overflow:visible}
+.profile-btn .avatar::after{content:"";position:absolute;bottom:-1px;right:-1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:presPulse 2s infinite}
+html.is-offline .profile-btn .avatar::after{background:#9e9e9e;animation:none}
+@keyframes presPulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+</style>
 </head>
 <body>
 <div id="hlIntro" aria-hidden="true">
@@ -2484,16 +2497,21 @@ html[data-theme="dark"] #pvOverlay{--lp-bg:#0f1713;--lp-card:#16221b;--lp-text:#
       if (f && f.msg) { showBlockOverlay(f.msg); recheckBlocked(); }
     }, 0);
 
-    // ======================= تنبيه تجاوز عدد الأجهزة (3 إلى 6 أجهزة) =======================
-    const DEVICE_LIMIT_MSG = "لديك 3 أجهزة مسجّل الدخول منها حالياً. سجّل الخروج من أحد أجهزتك الأخرى ثم أعد المحاولة.";
+    // ======================= تنبيه تجاوز عدد الأجهزة (7 إلى 11 جهاز) =======================
+    const DEVICE_LIMIT_MSG = "لديك 7 أجهزة مسجّل الدخول منها حالياً. سجّل الخروج من أحد أجهزتك الأخرى ثم أعد المحاولة.";
     const DEVICE_WARN_MSG = "تم تجاوز الحد الأقصى لعدد الأجهزة المسموح بها. يرجى توحيد الجهاز المستخدم وتسجيل الخروج من الأجهزة الأخرى فوراً. في حال تسجيل الدخول من أجهزة إضافية، سيتم حظر حسابك نهائياً ولن يحق لك المطالبة باسترداد قيمة الاشتراك.";
     function setDeviceWarn(count) {
       let b = document.getElementById("devWarnBar");
-      if (!count || count < 3) { if (b) b.style.display = "none"; return; }
+      if (!count || count < 7) { if (b) b.style.display = "none"; return; }
+      try { if (sessionStorage.getItem("shafeei_devwarn_x") === "1") { if (b) b.style.display = "none"; return; } } catch (_) {}
       if (!b) {
         b = document.createElement("div"); b.id = "devWarnBar"; b.setAttribute("role", "alert");
-        b.style.cssText = "position:sticky;top:0;z-index:2147482000;background:#b71c1c;color:#fff;padding:12px 16px;text-align:center;font-weight:800;font-size:15px;line-height:1.9;direction:rtl;box-shadow:0 2px 10px rgba(0,0,0,.35)";
-        b.textContent = "⚠️ " + DEVICE_WARN_MSG;
+        b.style.cssText = "position:sticky;top:0;z-index:2147482000;background:#b71c1c;color:#fff;padding:12px 44px 12px 16px;text-align:center;font-weight:800;font-size:15px;line-height:1.9;direction:rtl;box-shadow:0 2px 10px rgba(0,0,0,.35)";
+        const t = document.createElement("span"); t.textContent = "⚠️ " + DEVICE_WARN_MSG; b.appendChild(t);
+        const x = document.createElement("button"); x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "إغلاق");
+        x.style.cssText = "position:absolute;top:8px;right:10px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:18px;font-weight:900;line-height:1;cursor:pointer";
+        x.onclick = function () { try { sessionStorage.setItem("shafeei_devwarn_x", "1"); } catch (_) {} b.style.display = "none"; };
+        b.appendChild(x);
         document.body.insertBefore(b, document.body.firstChild);
       }
       b.style.display = "block";
@@ -3659,7 +3677,8 @@ html[data-theme="dark"] #pvOverlay{--lp-bg:#0f1713;--lp-card:#16221b;--lp-text:#
     // بيوقف أي تشغيل حالي وينظّف الفيديو الثقيل من الصفحة (iframe + مؤقتات العلامة المائية)
     // بدون ما يقفل نافذة المشغل نفسها
     function pvResetPlayer() {
-      clearTimeout(pvYtPauseTimer);
+      clearTimeout(pvYtPauseTimer); clearTimeout(pvNetTimer); pvStarting = false;
+      { const _f = document.getElementById("pvFacade"); if (_f) _f.classList.remove("pv-loading"); }
       document.querySelectorAll(".pv-drive-frame,.pv-drive-shield,.pv-yt-cover,.pv-yt-mask,#pv-watermark").forEach((n) => n.remove());
       if (pvPlayerInstance) {
         try { pvPlayerInstance.pause(); } catch (_) {}
@@ -3752,11 +3771,33 @@ html[data-theme="dark"] #pvOverlay{--lp-bg:#0f1713;--lp-card:#16221b;--lp-text:#
       const corners = [{ t: "8%", r: "5%" }, { t: "8%", r: "70%" }, { t: "75%", r: "5%" }, { t: "75%", r: "70%" }]; let c = 0;
       pvWatermarkInterval = setInterval(() => { c = (c + 1) % 4; wm.style.top = corners[c].t; wm.style.right = corners[c].r; }, 6000);
     }
+    // تنبيه صغير (2.5 ثانية) لو النت ضعيف
+    function pvNetToast(msg) {
+      let t = document.getElementById("pvNetToast");
+      if (!t) { t = document.createElement("div"); t.id = "pvNetToast"; document.body.appendChild(t); }
+      t.textContent = msg; t.classList.add("show");
+      clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2800);
+    }
+    function pvSlowNet() {
+      const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!c) return false;
+      return !!(c.saveData || /(^|-)2g$|^3g$/.test(c.effectiveType || "") || (c.downlink && c.downlink < 1.2));
+    }
+    let pvStarting = false, pvNetTimer = null;
     async function pvStartPlayback() {
+      if (pvStarting) return;
       const isDrive = !!pvPendingDriveId;
       if (!isDrive && !pvPendingVideoId) return;
       if (isDrive && pvIsMobile()) { pvOpenInDriveApp(pvPendingDriveId); return; }
-      if (!window.Plyr) { await loadPlyr(); if (!window.Plyr) { if (isDrive) pvStartDriveIframe(); return; } }
+      pvStarting = true;
+      const NET_MSG = "📶 النت ضعيف عندك.. المحاضرة هتفتح خلال لحظات، استحمل شوية 🙏";
+      clearTimeout(pvNetTimer);
+      if (navigator.onLine === false) pvNetToast("⚠️ مفيش اتصال بالإنترنت.. المحاضرة هتفتح أول ما النت يرجع");
+      else if (pvSlowNet()) pvNetToast(NET_MSG);
+      else pvNetTimer = setTimeout(() => pvNetToast(NET_MSG), 2500); // لو اتأخرت أكتر من 2.5 ثانية يبقى النت بطيء
+      const fc = document.getElementById("pvFacade"); if (fc) fc.classList.add("pv-loading");
+      if (!window.Plyr) { await loadPlyr(); if (!window.Plyr) { pvStarting = false; clearTimeout(pvNetTimer); if (fc) fc.classList.remove("pv-loading"); if (isDrive) pvStartDriveIframe(); return; } }
+      if (!pvIsOpen() || (isDrive ? pvPendingDriveId : pvPendingVideoId) == null) { pvStarting = false; clearTimeout(pvNetTimer); return; } // الطالب قفل المحاضرة أثناء التحميل
       const videoId = pvPendingVideoId;
       const driveId = pvPendingDriveId;
       const playerHost = document.getElementById("pvVideoBox");
@@ -3809,8 +3850,15 @@ html[data-theme="dark"] #pvOverlay{--lp-bg:#0f1713;--lp-card:#16221b;--lp-text:#
       // اختيار الطالب من قائمة الجودة (حدث "qualityrequested" يصدر فقط عند اختياره هو، لا عند تغيّر يوتيوب التلقائي)
       if (!isDrive) pvPlayerInstance.on("qualityrequested", (e) => { const q = e && e.detail && e.detail.quality; if (q != null) pvApplyQuality(q); });
 
-      document.getElementById("pvFacade").style.display = "none";
       document.getElementById("pvTouchOverlay").style.display = "flex";
+      { // نخلّي الصورة المصغّرة + دوّارة التحميل لحد ما الفيديو يشتغل فعلاً
+        const _fc = document.getElementById("pvFacade"), _pl = pvPlayerInstance;
+        let _done = false;
+        const _hide = () => { if (_done) return; _done = true; clearTimeout(pvNetTimer); pvStarting = false; if (_fc) { _fc.style.display = "none"; _fc.classList.remove("pv-loading"); } const t = document.getElementById("pvNetToast"); if (t) t.classList.remove("show"); };
+        _pl.on("playing", _hide); _pl.on("error", _hide);
+        _pl.on("ready", () => setTimeout(_hide, 3000)); // لو الأوتوبلاي اتمنع نظهر المشغل بزرار التشغيل
+        setTimeout(_hide, 12000);
+      }
 
       // العلامة المائية باسم ورقم الطالب الحالي
       const watermarkDiv = document.createElement("div");
@@ -4344,7 +4392,7 @@ html[data-theme="dark"] #pvOverlay{--lp-bg:#0f1713;--lp-card:#16221b;--lp-text:#
         const c = ytStatusCache[v.yid];
         if (v.yid && (!c || now - c.t > 300000) && need.indexOf(v.yid) < 0) need.push(v.yid);
       });
-      if (need.length) { try { await Promise.race([ytFetchStatuses(need), sleep(4000)]); } catch (_) {} }
+      if (need.length) { try { await Promise.race([ytFetchStatuses(need), sleep(1200)]); } catch (_) {} }
       apply();
     }
     function ytOpenModal(v, title) {
@@ -4390,7 +4438,10 @@ html[data-theme="dark"] #pvOverlay{--lp-bg:#0f1713;--lp-card:#16221b;--lp-text:#
       if (vids[vi].pub) { ytOpenModal(vids[vi], l.title); return; } // علني على يوتيوب: زرار فتح بدل التشغيل جوه المنصة
       lpOpen(id, vids, vi);
       openProtectedPlayer(vids[vi].url, l.title);
-      if (vidIdx != null) setTimeout(() => { try { pvStartPlayback(); } catch (_) {} }, 0);
+      { // تشغيل فوري زي يوتيوب (إلا درايف على الموبايل لأنه بيفتح تطبيق الدرايف)
+        const _u = vids[vi].url, _drvMob = !extractYouTubeId(_u) && extractDriveId(_u) && pvIsMobile();
+        if (vidIdx != null || !_drvMob) setTimeout(() => { try { pvStartPlayback(); } catch (_) {} }, 0);
+      }
     }
  
     // ======================= تعليقات المحاضرات + الإعجابات =======================
@@ -7769,9 +7820,16 @@ window.addEventListener("resize", authTourPlace);
 (function () { const c = document.querySelector("#authModal .modal-content"); if (c) c.addEventListener("scroll", authTourPlace, { passive: true }); })();
 
 // ---- تسخين الاتصال بسيرفرات الفيديو (اتصال فقط، بدون تحميل أي فيديو) لحظة فتح نافذة المحاضرة ----
+(window.requestIdleCallback || function (f) { setTimeout(f, 2000); })(function () {
+  try { if (navigator.onLine === false) return; const c = navigator.connection; if (c && c.saveData) return;
+    pvWarm();
+    const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = "https://www.youtube.com/iframe_api"; document.head.appendChild(l);
+    if (typeof loadPlyr === "function") loadPlyr(); } catch (_) {}
+});
+(function () { const f = () => document.documentElement.classList.toggle("is-offline", navigator.onLine === false); window.addEventListener("online", f); window.addEventListener("offline", f); f(); })();
 function pvWarm() {
   if (window.__pvWarm) return; window.__pvWarm = 1;
-  ["https://www.youtube-nocookie.com", "https://i.ytimg.com", "https://cdn.plyr.io"].forEach((h) => {
+  ["https://www.youtube-nocookie.com", "https://www.youtube.com", "https://s.ytimg.com", "https://i.ytimg.com", "https://cdn.plyr.io", "https://cdn.jsdelivr.net"].forEach((h) => {
     const l = document.createElement("link"); l.rel = "preconnect"; l.href = h; l.crossOrigin = ""; document.head.appendChild(l);
   });
 }
