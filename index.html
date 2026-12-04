@@ -1860,6 +1860,35 @@ html[data-theme="dark"] #pvOverlay{--lp-bg:#0f1713;--lp-card:#16221b;--lp-text:#
 html.is-offline .profile-btn .avatar::after{background:#9e9e9e;animation:none}
 @keyframes presPulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
 </style>
+<!-- --- START FX MODULE: CSS --- -->
+<style id="fx-style">
+body.fx-nocopy{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.fx-nocopy input,body.fx-nocopy textarea,body.fx-nocopy [contenteditable="true"],body.fx-nocopy .fx-allow-copy{-webkit-user-select:text;user-select:text}
+#pvVideoBox.fx-blur{filter:blur(28px) brightness(.4);pointer-events:none;transition:filter .15s}
+#fxShield{position:fixed;inset:0;z-index:2147483000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(10,15,20,.97);color:#fff;text-align:center;padding:24px}
+#fxShield.on{display:flex}
+#fxBar{position:fixed;top:0;left:0;right:0;height:3px;z-index:2147483001;pointer-events:none;background:linear-gradient(90deg,#ffb300,#f43f5e);transform-origin:right;scale:0 1;opacity:0;transition:scale .4s ease,opacity .3s}
+#fxBar.on{opacity:1;scale:.7 1}
+#fxBar.done{opacity:0;scale:1 1}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  body.fx-hoverlift :is(.subject-card,.course-card,.stat-card){transition:translate .25s ease,scale .25s ease,box-shadow .25s ease}
+  body.fx-hoverlift :is(.subject-card,.course-card,.stat-card):hover{translate:0 -4px;scale:1.02;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+}
+@media (prefers-reduced-motion:no-preference){
+  body.fx-press :is(.btn-submit,.subject-card,.course-card,button){transition:scale .12s ease}
+  body.fx-press :is(.btn-submit,.subject-card,.course-card,button):active{scale:.96}
+}
+.fx-sec{margin:14px 0 6px;font-weight:700}
+.fx-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(136,136,136,.25);cursor:pointer}
+.fx-sw{position:relative;width:46px;height:26px;flex:none}
+.fx-sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.fx-sw i{position:absolute;inset:0;border-radius:99px;background:#9e9e9e;transition:background .2s;pointer-events:none}
+.fx-sw i::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.fx-sw input:checked+i{background:#2e7d32}
+.fx-sw input:checked+i::after{transform:translateX(-20px)}
+</style>
+<!-- --- END FX MODULE: CSS --- -->
+
 </head>
 <body>
 <div id="hlIntro" aria-hidden="true">
@@ -5092,6 +5121,7 @@ html.is-offline .profile-btn .avatar::after{background:#9e9e9e;animation:none}
         ${cards}
         <hr style="margin:14px 0;border:none;border-top:1px solid #ddd">
         <button class="btn-submit" style="background:#4a148c" onclick="renderAnnouncementsAdmin()">📣 التنبيهات العامة</button>
+        <button class="btn-submit" style="background:#0d47a1" onclick="fxOpenAdmin()">🛡️ الحماية والمؤثرات</button>
         <button class="btn-submit" style="background:#00695c" onclick="admGrade=null;renderStudentsAdmin()">👥 كل الطلاب (كل الصفوف)</button>
         <button class="btn-submit" style="background:#b71c1c" onclick="renderBlockedAdmin()">🚨 الحظر والتنبيهات</button>
         <button class="btn-submit" style="background:#757575" onclick="closeAdminPanel()">إغلاق</button>`;
@@ -9287,5 +9317,281 @@ window.lpPopGuard = function () {
   }, 1000);
 })();
 </script>
+<!-- --- START FX MODULE: JS --- -->
+<script id="fx-script">
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz1aEZOg4m8SJoNNw2WOXsn15kAYYkFWTinMHESNmoDIxL63dFDy_Qom4Et5S2nLaVt/exec"; // رابط Apps Script (FX-Security)
+
+(function () {
+  "use strict";
+  var FX_DEFS = [
+    { k: "noContext",   g: "p", d: true,  t: "منع القائمة اليمنى (كليك يمين / ضغط مطوّل)" },
+    { k: "noCopy",      g: "p", d: true,  t: "منع تحديد ونسخ النص" },
+    { k: "noKeys",      g: "p", d: true,  t: "منع اختصارات F12 / Ctrl+Shift+I / Ctrl+U / Ctrl+S" },
+    { k: "noDevtools",  g: "p", d: true,  t: "كشف أدوات المطوّر وتغطية الشاشة (كمبيوتر فقط)" },
+    { k: "blurOnLeave", g: "p", d: false, t: "تغبيش الفيديو عند مغادرة التبويب" },
+    { k: "noPrtSc",     g: "p", d: true,  t: "تشويش عند الضغط على Print Screen" },
+    { k: "wmGuard",     g: "p", d: true,  t: "علامة مائية محمية (اسم + رقم الطالب)" },
+    { k: "logEvents",   g: "p", d: true,  t: "تسجيل محاولات التجاوز في الشيت" },
+    { k: "hoverLift",   g: "a", d: true,  t: "رفع الكروت عند المرور" },
+    { k: "pressScale",  g: "a", d: true,  t: "تأثير الضغط على الأزرار" },
+    { k: "loadBar",     g: "a", d: true,  t: "شريط التحميل العلوي" },
+    { k: "confetti",    g: "a", d: true,  t: "قصاصات الاحتفال" },
+    { k: "proCourses",  g: "a", d: true,  t: "عرض الكورسات الاحترافي (اشتراكاتك + أحدث الكورسات)" }
+  ];
+  var KEY = "fx_flags_v1", lastPro = null, flags = {}, sent = {}, strikes = 0, trapHit = false, lastFetch = 0;
+  var coarse = window.matchMedia && matchMedia("(pointer:coarse)").matches;
+  var dpr0 = window.devicePixelRatio, POS = [["8%","5%"],["8%","65%"],["75%","5%"],["75%","65%"]], posI = 0, posT = 0;
+  var HAS_URL = function () { return /^https:\/\/script\.google\.com\//.test(WEB_APP_URL); };
+
+  function defaults() { var o = {}; FX_DEFS.forEach(function (x) { o[x.k] = x.d; }); return o; }
+  function load() { var o = defaults(); try { var c = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in o) if (typeof c[k] === "boolean") o[k] = c[k]; } catch (_) {} return o; }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(flags)); } catch (_) {} }
+  function bypass() { try { return typeof isAdminUser === "function" && isAdminUser(); } catch (_) { return false; } }
+  function on(k) { return !!flags[k] && !bypass(); }
+  function student() { try { return currentStudent || null; } catch (_) { return null; } }
+  function isField(t) { return t && t.closest && t.closest("input,textarea,[contenteditable='true'],.fx-allow-copy"); }
+  function box() { return document.getElementById("pvVideoBox"); }
+  flags = load();
+
+  function log(ev, det) {
+    if (!flags.logEvents || bypass() || !HAS_URL() || sent[ev]) return;
+    sent[ev] = 1; var s = student();
+    try {
+      fetch(WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, keepalive: true,
+        body: JSON.stringify({ action: "logEvent", event: ev, details: det || "", phone: s && s.phone || "", name: s && s.name || "",
+          deviceId: (typeof getDeviceId === "function" ? getDeviceId() : ""), ua: navigator.userAgent.slice(0, 120) }) }).catch(function () {});
+    } catch (_) {}
+  }
+
+  function apply() {
+    var b = document.body; if (!b) return;
+    b.classList.toggle("fx-nocopy", on("noCopy"));
+    b.classList.toggle("fx-hoverlift", !!flags.hoverLift);
+    b.classList.toggle("fx-press", !!flags.pressScale);
+    if (!on("noDevtools")) hideShield();
+    if (!on("blurOnLeave")) unblur();
+    if (lastPro === null) lastPro = !!flags.proCourses; else if (lastPro !== !!flags.proCourses) { lastPro = !!flags.proCourses; try { renderCourses(); } catch (_) {} }
+  }
+
+  document.addEventListener("contextmenu", function (e) { if (on("noContext") && !isField(e.target)) { e.preventDefault(); log("contextmenu"); } }, true);
+  ["copy", "cut"].forEach(function (ev) { document.addEventListener(ev, function (e) { if (on("noCopy") && !isField(e.target)) { e.preventDefault(); log("copy"); } }, true); });
+  document.addEventListener("dragstart", function (e) { if (on("noCopy") && e.target && e.target.tagName === "IMG") e.preventDefault(); }, true);
+  document.addEventListener("keydown", function (e) {
+    if (!on("noKeys")) return;
+    var c = e.ctrlKey || e.metaKey, cd = e.code, bad = e.key === "F12" ||
+      (c && e.shiftKey && (cd === "KeyI" || cd === "KeyJ" || cd === "KeyC")) ||
+      (c && (cd === "KeyU" || cd === "KeyS")) ||
+      (e.metaKey && e.altKey && (cd === "KeyI" || cd === "KeyJ" || cd === "KeyU" || cd === "KeyC"));
+    if (bad) { e.preventDefault(); e.stopPropagation(); log("devkeys", e.code || e.key); }
+  }, true);
+  document.addEventListener("keyup", function (e) {
+    if (e.key !== "PrintScreen" || !on("noPrtSc")) return;
+    try { navigator.clipboard && navigator.clipboard.writeText("🔒"); } catch (_) {}
+    var v = box(); if (v) { v.classList.add("fx-blur"); setTimeout(function () { if (!(document.hidden && on("blurOnLeave"))) unblur(); }, 1500); }
+    log("printscreen");
+  });
+  function blur() { var v = box(); if (v) v.classList.add("fx-blur"); }
+  function unblur() { var v = box(); if (v) v.classList.remove("fx-blur"); }
+  document.addEventListener("visibilitychange", function () {
+    if (on("blurOnLeave")) { document.hidden ? blur() : unblur(); }
+    if (!document.hidden && Date.now() - lastFetch > 120000) fetchFlags();
+  });
+
+  var trapImg = new Image(); Object.defineProperty(trapImg, "id", { get: function () { trapHit = true; return ""; } });
+  function devOpen() {
+    if (coarse) return false;
+    var t = trapHit; trapHit = false;
+    var sizeHit = Math.abs(window.devicePixelRatio - dpr0) < 0.01 &&
+      ((window.outerWidth - window.innerWidth) > 200 || (window.outerHeight - window.innerHeight) > 200);
+    return t || sizeHit;
+  }
+  function showShield() {
+    var s = document.getElementById("fxShield");
+    if (!s) { s = document.createElement("div"); s.id = "fxShield";
+      s.innerHTML = '<div style="font-size:46px">🔒</div><div style="font-size:18px;font-weight:700">تم اكتشاف أدوات المطوّر</div><div style="opacity:.8">أغلقها للمتابعة وسيعود المحتوى تلقائيًا.</div>';
+      document.body.appendChild(s); }
+    s.classList.add("on");
+    document.querySelectorAll("video").forEach(function (v) { try { v.pause(); } catch (_) {} });
+  }
+  function hideShield() { var s = document.getElementById("fxShield"); if (s) s.classList.remove("on"); }
+
+  function ensureWm() {
+    if (!on("wmGuard")) return;
+    var b = box(), s = student(); if (!b || !b.children.length || !s) return;
+    if (document.getElementById("pv-watermark")) return;
+    var host = document.fullscreenElement || b, wm = document.getElementById("fxWm");
+    if (!wm) { wm = document.createElement("div"); wm.id = "fxWm"; wm.setAttribute("aria-hidden", "true"); }
+    if (wm.parentNode !== host) host.appendChild(wm);
+    if (Date.now() - posT > 6000) { posT = Date.now(); posI = (posI + 1) % 4; }
+    wm.textContent = (s.name || "طالب") + " | " + (s.phone || "");
+    wm.style.cssText = "position:absolute;z-index:2147483000;pointer-events:none;color:#fff;background:rgba(0,0,0,.28);padding:2px 8px;border-radius:6px;font:12px/1.4 sans-serif;opacity:.55;direction:ltr;top:" + POS[posI][0] + ";right:" + POS[posI][1];
+  }
+
+  setInterval(function () {
+    if (document.hidden) return;
+    apply(); ensureWm();
+    if (!on("noDevtools")) { strikes = 0; return; }
+    if (!coarse) { try { console.debug(trapImg); } catch (_) {} }
+    if (devOpen()) { if (++strikes >= 2) { showShield(); log("devtools"); } } else { strikes = 0; hideShield(); }
+  }, 1500);
+
+  var bar = document.createElement("div"); bar.id = "fxBar"; document.body.appendChild(bar);
+  var pend = 0, tm = 0, _f = window.fetch;
+  window.fetch = function (u) {
+    var p = _f.apply(this, arguments), url = typeof u === "string" ? u : (u && u.url) || "";
+    if (flags.loadBar && /script\.google(usercontent)?\.com/.test(url)) {
+      if (++pend === 1) tm = setTimeout(function () { if (pend > 0) bar.className = "on"; }, 700);
+      var done = function () { pend = Math.max(0, pend - 1); if (!pend) { clearTimeout(tm); if (bar.className === "on") { bar.className = "done"; setTimeout(function () { bar.className = ""; }, 400); } } };
+      p.then(done, done);
+    }
+    return p;
+  };
+
+  window.fxConfetti = function () {
+    if (!flags.confetti || (window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches)) return;
+    var cols = ["#ffb300", "#f43f5e", "#22c55e", "#38bdf8", "#a855f7"], root = document.createElement("div");
+    root.style.cssText = "position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2147483002";
+    for (var i = 0; i < 36; i++) {
+      var p = document.createElement("i");
+      p.style.cssText = "position:absolute;top:-14px;left:" + Math.random() * 100 + "%;width:8px;height:14px;border-radius:2px;background:" + cols[i % 5];
+      root.appendChild(p);
+      p.animate([{ transform: "translateY(0) rotate(0)", opacity: 1 }, { transform: "translateY(" + (innerHeight + 40) + "px) rotate(" + (Math.random() * 720 - 360) + "deg)", opacity: .9 }],
+        { duration: 1400 + Math.random() * 1200, delay: Math.random() * 300, easing: "cubic-bezier(.2,.6,.4,1)", fill: "forwards" });
+    }
+    document.body.appendChild(root); setTimeout(function () { root.remove(); }, 3200);
+  };
+
+  function fetchFlags() {
+    if (!HAS_URL()) return; lastFetch = Date.now();
+    _f(WEB_APP_URL + "?action=flags&_=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok || !d.flags) return;
+      var o = defaults(); for (var k in o) if (typeof d.flags[k] === "boolean") o[k] = d.flags[k];
+      flags = o; persist(); apply();
+    }).catch(function () {});
+  }
+
+  window.fxOpenAdmin = function () {
+    var cur = Object.assign({}, flags);
+    var row = function (x) { return '<label class="fx-row"><span>' + escapeHtml(x.t) + '</span><span class="fx-sw"><input type="checkbox" data-k="' + x.k + '"' + (cur[x.k] ? " checked" : "") + '><i></i></span></label>'; };
+    var body = adminBody();
+    body.innerHTML = '<h3 class="modal-title">🛡️ الحماية والمؤثرات</h3>' +
+      '<div class="fx-sec">🔒 الحماية</div>' + FX_DEFS.filter(function (x) { return x.g === "p"; }).map(row).join("") +
+      '<div class="fx-sec">✨ المؤثرات</div>' + FX_DEFS.filter(function (x) { return x.g === "a"; }).map(row).join("") +
+      '<div id="fxMsg" style="margin:10px 0;text-align:center;min-height:20px"></div>' +
+      '<button class="btn-submit" id="fxSave">💾 حفظ وتطبيق</button>' +
+      '<button class="btn-submit" style="background:#757575" onclick="renderAdminHome()">رجوع</button>';
+    body.querySelectorAll("input[data-k]").forEach(function (i) { i.onchange = function () { cur[i.dataset.k] = i.checked; }; });
+    var msg = function (t, ok) { var m = document.getElementById("fxMsg"); if (m) { m.textContent = t; m.style.color = ok ? "#2e7d32" : "#c62828"; } };
+    document.getElementById("fxSave").onclick = function () {
+      var btn = this;
+      if (!HAS_URL()) { flags = cur; persist(); apply(); msg("طُبّق على هذا الجهاز فقط — اربط WEB_APP_URL ليشمل كل الطلاب", false); return; }
+      var pass = (typeof annPass !== "undefined" && annPass) || prompt("اكتب الرقم السري للأدمن لتأكيد الحفظ");
+      if (!pass) return; btn.disabled = true;
+      fetch(WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "setFlags", password: pass, flags: cur }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d && d.ok) { flags = cur; persist(); apply(); msg("تم الحفظ ✅ (يصل للطلاب خلال دقيقة تقريبًا)", true); } else msg((d && d.message) || "فشل الحفظ", false); })
+        .catch(function () { msg("تعذر الاتصال بالسيرفر", false); })
+        .then(function () { btn.disabled = false; });
+    };
+  };
+
+  window.fxFlag = function (k) { return !!flags[k]; };
+  apply(); fetchFlags();
+})();
+</script>
+<!-- --- END FX MODULE: JS --- -->
+
+<!-- --- START PRO COURSES MODULE: CSS --- -->
+<style id="pc-style">
+.pc-switch{grid-column:1/-1;display:flex;justify-content:center;margin:0 0 4px}
+.pc-seg{display:inline-flex;gap:4px;padding:5px;border-radius:14px;background:rgba(255,255,255,.96);box-shadow:0 4px 16px rgba(0,0,0,.18);max-width:100%}
+[data-theme="dark"] .pc-seg{background:#16221b}
+.pc-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 26px;border:0;border-radius:10px;background:transparent;color:var(--primary-color);font-weight:800;font-family:inherit;font-size:15px;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+.pc-pill:hover:not(.on){background:rgba(46,125,50,.12)}
+.pc-pill.on{background:var(--primary-color);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+.pc-pill small{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:rgba(46,125,50,.16);color:inherit;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.pc-pill.on small{background:rgba(255,255,255,.24)}
+@media (max-width:480px){.pc-seg{width:100%}.pc-pill{flex:1;padding:10px 8px;font-size:14px}}
+.pc-head{grid-column:1/-1;text-align:center;font-size:clamp(26px,4.5vw,38px);font-weight:900;margin:12px 0 6px;line-height:1.3}
+.pc-head b{color:var(--primary-color)}
+.pc-card{display:flex;flex-direction:column;animation:pcIn .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+.pc-cover{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:linear-gradient(135deg,#0d3b12,#2e7d32);display:flex;align-items:center;justify-content:center;font-size:56px;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.pc-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pc-tag{position:absolute;top:10px;left:10px;z-index:1;font-size:12px;font-weight:800;padding:3px 11px;border-radius:12px;background:#66bb6a;color:#fff}
+.pc-body{position:relative;margin:-46px 12px 0;background:var(--card-bg,#fff);border:1.5px solid rgba(0,0,0,.08);border-radius:12px;padding:14px;box-shadow:0 8px 22px rgba(0,0,0,.16);display:flex;flex-direction:column;gap:8px;flex:1}
+.pc-card.on .pc-body{border-color:#00bcd4}
+.pc-body h3{font-size:16px;line-height:1.6}
+.pc-body hr{border:0;border-top:2px solid #00bcd4;opacity:.6;margin:2px 0}
+.pc-desc{font-size:13px;color:#666;line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+[data-theme="dark"] .pc-desc{color:#9fb3a5}
+.pc-meta{display:flex;flex-direction:column;gap:4px;font-size:12px;opacity:.8}
+.pc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.pc-price{font-weight:800;font-size:14px}
+.pc-btns{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+.pc-btn{border:0;border-radius:999px;padding:8px 18px;font-weight:800;font-family:inherit;font-size:13px;color:#fff;cursor:pointer;background:#00acc1}
+.pc-btn.free{background:#2e7d32}.pc-btn.pay{background:#ef6c00}.pc-btn.sec{background:#78909c}
+.pc-empty{grid-column:1/-1;text-align:center;padding:30px 12px;opacity:.9;line-height:1.9}
+body.fx-hoverlift .pc-card:hover{translate:0 -4px}
+@keyframes pcIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pc-card{animation:none}}
+</style>
+<!-- --- END PRO COURSES MODULE: CSS --- -->
+
+<!-- --- START PRO COURSES MODULE: JS --- -->
+<script id="pc-script">
+(function () {
+  "use strict";
+  var _orig = window.renderCourses, tab = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var pro = function () { try { return typeof fxFlag === "function" ? fxFlag("proCourses") : true; } catch (_) { return true; } };
+  function fmt(ts) { try { return new Date(ts).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); } catch (_) { return ""; } }
+  function stats(c) { // آخر تحديث وعدد المحاضرات المنشورة في الكورس
+    var best = 0, n = 0;
+    try {
+      var now = Date.now() + (typeof timeOffset === "number" ? timeOffset : 0);
+      (sheetLectures || []).forEach(function (l) {
+        var inC = (l.courses && l.courses.length) ? l.courses.indexOf(c.id) >= 0 : STRICT_COURSES.indexOf(c.id) < 0;
+        if (!inC) return; var t = timeOf(l);
+        if (t && t <= now) { n++; if (t > best) best = t; }
+      });
+    } catch (_) {}
+    return { t: best, n: n };
+  }
+  function card(c, i) {
+    var on = !!c.isActive(currentStudent), st = stats(c), add = c.added ? Date.parse(c.added) : 0, id = c.id;
+    var enter = "enterCourse('" + id + "')";
+    var main = on ? '<button type="button" class="pc-btn" onclick="' + enter + '">الدخول للكورس</button>'
+      : c.free ? '<button type="button" class="pc-btn free" onclick="openFreeSub(\'' + id + '\')">اشترك مجاناً</button>'
+      : '<button type="button" class="pc-btn sec" onclick="' + enter + '">عرض التفاصيل</button><button type="button" class="pc-btn pay" onclick="activatingCourse=\'' + id + '\';openCodeModal()">اشترك الآن</button>';
+    var meta = (st.t ? '<div>آخر تحديث: ' + fmt(st.t) + '</div>' : '') + (add ? '<div>أُضيف: ' + fmt(add) + '</div>' : '') + (st.n ? '<div>' + st.n + ' محاضرة منشورة</div>' : '');
+    return '<article class="pc-card' + (on ? " on" : "") + '" style="--d:' + (i * 0.06).toFixed(2) + 's">' +
+      '<div class="pc-cover">' + escapeHtml(c.icon) + (c.cover ? '<img src="' + escapeHtml(c.cover) + '" alt="" loading="lazy" onerror="this.remove()">' : "") + (on ? '<span class="pc-tag">مشترك</span>' : "") + '</div>' +
+      '<div class="pc-body"><h3>' + escapeHtml(c.title) + '</h3><hr><div class="pc-desc">' + escapeHtml(c.desc) + '</div>' +
+      (meta ? '<div class="pc-meta">' + meta + '</div>' : "") +
+      '<div class="pc-foot">' + (on ? "" : '<span class="pc-price">' + (c.free ? "مجاني" : escapeHtml(c.price || "")) + '</span>') + '<div class="pc-btns">' + main + '</div></div></div></article>';
+  }
+  window.pcTab = function (t) { tab = t; renderCourses(); };
+  window.renderCourses = function () {
+    var title = $("coursesTitle");
+    if (!pro()) { if (title) title.style.display = ""; return _orig.apply(this, arguments); }
+    var g = $("coursesGrid"); if (!g) return;
+    if (title) title.style.display = "none";
+    var gr = viewGrade(), list = COURSES.filter(function (c) { return !c.grades || c.grades.indexOf(gr) >= 0; });
+    var mine = list.filter(function (c) { return c.isActive(currentStudent); });
+    var cur = tab || (currentStudent && mine.length ? "mine" : "latest");
+    var items = cur === "mine" ? mine : list.slice().sort(function (a, b) { return stats(b).t - stats(a).t; });
+    var pill = function (k, label, n) { return '<button type="button" class="pc-pill' + (cur === k ? " on" : "") + '" onclick="pcTab(\'' + k + '\')">' + label + '<small>' + n + '</small></button>'; };
+    var head = cur === "mine" ? 'شوف <b>اشتراكاتك</b>' : 'أحدث <b>الكورسات</b>';
+    var body = items.length ? items.map(card).join("")
+      : cur === "mine"
+        ? '<div class="pc-empty">' + (currentStudent ? "لسه ما اشتركتش في أي كورس" : "سجّل دخولك عشان تشوف اشتراكاتك") + '<br><button type="button" class="pc-btn" style="margin-top:10px" onclick="pcTab(\'latest\')">شوف أحدث الكورسات</button></div>'
+        : '<div class="pc-empty">لا توجد كورسات لهذا الصف حالياً، وستُضاف قريباً إن شاء الله</div>';
+    g.innerHTML = '<div class="pc-switch"><div class="pc-seg" role="tablist">' + pill("mine", "اشتراكاتي", mine.length) + pill("latest", "أحدث الكورسات", list.length) + '</div></div>' + gradeBarHTML() + '<h2 class="pc-head">' + head + '</h2>' + body;
+  };
+  try { if (typeof view !== "undefined" && view === "courses") renderCourses(); } catch (_) {}
+})();
+</script>
+<!-- --- END PRO COURSES MODULE: JS --- -->
+
 </body>
 </html>
