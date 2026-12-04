@@ -1,28 +1,22 @@
-/* ذمّة الفجر — ودجت تسجيل صلاة الفجر + صفحة الإحصائيات (#/fajr-stats)
-   Firebase Realtime Database (compat SDK). يتحمّل بـ <script src="fajr-widget.js"></script> قبل </body>. */
+/* ذمّة الفجر — ودجت تسجيل صلاة الفجر + صفحة الإحصائيات
+   الخلفية: Google Sheet عبر Apps Script (FajrCode.gs). يتحمّل بـ <script src="fajr-widget.js"></script> قبل </body>.
+   ضع رابط تطبيق الويب في API_URL بالأسفل، أو عرّف window.FAJR_API قبل تحميل الملف. */
 (function () {
   "use strict";
 
   /* ========= 1) الإعدادات ========= */
-  var CFG = window.FAJR_CONFIG || {
-    apiKey: "AIzaSyAfB1GU3rl_0_A4Pc8zatbPbRJuVMWQ-wQ",
-    authDomain: "halem-fb2c4.firebaseapp.com",
-    databaseURL: "https://halem-fb2c4-default-rtdb.firebaseio.com",
-    projectId: "halem-fb2c4",
-    appId: "1:255385987919:web:daddd84fdb308f17b0b33a"
-  };
-  if (/PASTE/.test(CFG.apiKey + CFG.databaseURL)) { console.warn("[fajr] ضع إعدادات Firebase في FAJR_CONFIG"); return; }
+  var API_URL = window.FAJR_API || "https://script.google.com/macros/s/AKfycbwif-o0y7vzFcunvuHuBgusqMwmRy0hbm1d1XjQJTEJdn6EMlje5t_wG9FoZ_dCNQe7/exec"; /* رابط النشر: https://script.google.com/macros/s/.../exec */
+  if (/PASTE/.test(API_URL)) { console.warn("[fajr] ضع رابط Apps Script في API_URL"); return; }
 
-  var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
-  var ROOT = "fajr_tracker", BEFORE = 30, AFTER = 90, NOTE_MAX = 60;
+  var BEFORE = 30, AFTER = 90, NOTE_MAX = 60, POLL_MS = 20000;
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var ls = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) {} return null; };
 
   /* ========= 2) أدوات الوقت (توقيت القاهرة) ========= */
   var serverTimeOffset = 0;
-  function dayKey(d) { return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(d || getCorrectedDate()); }
   function getCorrectedDate() { return new Date(Date.now() + serverTimeOffset); }
+  function dayKey(d) { return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(d || getCorrectedDate()); }
   function nowMins() {
     var d = getCorrectedDate();
     var p = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d);
@@ -51,21 +45,8 @@
     } catch (_) { return { n: "", d: "" }; }
   }
 
+  /* وقت الفجر يأتي من السيرفر داخل state ويُخزَّن محلياً كاحتياط */
   var fajrMins = null;
-  function loadFajr() {
-    var k = "fajr_time_" + dayKey(), c = ls(k);
-    if (c) { fajrMins = +c; return Promise.resolve(); }
-    var ctl = window.AbortController ? new AbortController() : null; if (ctl) setTimeout(function () { ctl.abort(); }, 8000);
-    return fetch("https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=Egypt&method=5", ctl ? { signal: ctl.signal } : undefined)
-      .then(function (r) { return r.json(); })
-      .then(function (d) { 
-        var t = d.data.timings.Fajr.split(":"); 
-        fajrMins = (+t[0]) * 60 + (+t[1]); 
-        ls(k, fajrMins); 
-        if (d.data.date && d.data.date.timestamp) { serverTimeOffset = (d.data.date.timestamp * 1000) - Date.now(); }
-      })
-      .catch(function () { var o = ls("fajr_time_last"); if (o) fajrMins = +o; });
-  }
   function inWindow() { if (fajrMins == null) return false; var n = nowMins(); return n >= fajrMins - BEFORE && n <= fajrMins + AFTER; }
 
   /* ========= 3) هوية الطالب ========= */
@@ -78,21 +59,16 @@
     });
   }
 
-  /* ========= 4) Firebase ========= */
-  var db = null, dbP = null;
-  function load(src) { return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
-  function getDb() {
-    if (dbP) return dbP;
-    var hasApp = window.firebase && firebase.app, hasDb = hasApp && firebase.database;
-    dbP = Promise.all([hasApp ? 0 : load(SDK + "firebase-app-compat.js"), hasDb ? 0 : load(SDK + "firebase-database-compat.js")])
-      .then(function () {
-        var app = firebase.apps.filter(function (a) { return a.name === "fajr"; })[0] || firebase.initializeApp(CFG, "fajr");
-        db = app.database(); return db;
-      }).catch(function (e) { dbP = null; throw e; });
-    return dbP;
+  /* ========= 4) الاتصال بـ Google Sheet (Apps Script) ========= */
+  function api(params) {
+    var q = Object.keys(params).map(function (k) { return k + "=" + encodeURIComponent(params[k]); }).join("&");
+    var ctl = window.AbortController ? new AbortController() : null;
+    var tm = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : 0;
+    return fetch(API_URL + "?" + q, ctl ? { signal: ctl.signal } : undefined)
+      .then(function (r) { clearTimeout(tm); return r.json(); });
   }
 
-  /* ========= 5) الستايل (مع التكبير والتصغير المباشر) ========= */
+  /* ========= 5) الستايل ========= */
   var EASE = "all .25s cubic-bezier(.4,0,.2,1)";
   var css = ""
     + "#fjW{--fj-gold:#d4af37;--fj-ivory:#e2d9c8;position:fixed;top:var(--fj-top,20px);right:20px;z-index:9999;width:300px;min-width:210px;max-width:92vw;min-height:170px;max-height:85vh;box-sizing:border-box;direction:rtl;font-family:'Cairo','Tajawal',system-ui,sans-serif;color:var(--fj-ivory);"
@@ -138,7 +114,7 @@
     + "#fjW .fj-sb.done{background:rgba(46,204,113,.12);color:#2ecc71;border:1px solid rgba(46,204,113,.25);opacity:1;cursor:default}"
     + "#fjW::-webkit-resizer{background-color:transparent;border-bottom:2px solid rgba(255,255,255,.25);border-left:2px solid rgba(255,255,255,.25)}"
     + "#fjW.fj-moved{right:auto;margin:0}"
-    + /* صفحة الإحصائيات */
+    /* صفحة الإحصائيات */
     + "#fjS{position:fixed;inset:0;z-index:9998;overflow-y:auto;direction:rtl;color:#e2d9c8;background:radial-gradient(circle at 50% 0,#1b2b23,#0c120f 70%);padding:18px 16px 60px;font-family:'Cairo','Tajawal',system-ui,sans-serif;animation:fjIn .4s cubic-bezier(.4,0,.2,1) both}"
     + "#fjS .fj-wrap{max-width:720px;margin:0 auto}#fjS h2{color:#e2d9c8;font-weight:700;margin:14px 0 4px}"
     + "#fjS .fj-back{border:1px solid rgba(212,175,55,.35);background:rgba(212,175,55,.08);color:#d4af37;border-radius:12px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;transition:" + EASE + "}"
@@ -161,7 +137,7 @@
   };
 
   /* ========= 6) واجهة الودجت ========= */
-  var W, pill, hiddenNow = false;
+  var W;
   function build() {
     W = document.createElement("div");
     W.id = "fjW"; W.setAttribute("role", "complementary"); W.setAttribute("aria-label", "ذمّة الفجر");
@@ -178,11 +154,10 @@
           + '<button class="fj-sb" id="btn-' + a.t + '" type="button">' + a.btn + '</button></div>';
       }).join("") + '</div><div class="fj-msg" id="fjErr" style="color:#ef9a9a"></div><div id="fjAfter"></div>'
       + '<div class="fj-tick" id="fjTick"></div>';
-    pill = document.createElement("div"); pill.id = "fjPill"; pill.textContent = "الحق سجل إنك صليت الفجر!";
-    document.body.appendChild(W); document.body.appendChild(pill);
+    document.body.appendChild(W);
   }
 
-  var S = { day: dayKey(), count: +(ls("fajr_cnt_" + dayKey()) || 0), done: false, rank: 0, uid: null, notes: [], busy: false, pilled: false,
+  var S = { day: dayKey(), count: +(ls("fajr_cnt_" + dayKey()) || 0), done: false, rank: 0, uid: null, phone: null, notes: [], busy: false,
     ex: { adhkar: { count: 0, done: false, rank: 0, busy: false }, wird: { count: 0, done: false, rank: 0, busy: false } } };
   function mineKey() { return "fajr_mine_" + S.day; }
   function readMine() { try { return JSON.parse(ls(mineKey()) || "null"); } catch (_) { return null; } }
@@ -190,6 +165,10 @@
   function applyCache(u) {
     var c = readMine();
     if (c && c.u === u && !S.done) { S.done = true; S.rank = c.rank || 0; }
+  }
+  function showErr(msg) {
+    var m = $("#fjErr"); if (!m) return;
+    m.textContent = msg; setTimeout(function () { if (m.textContent === msg) m.textContent = ""; }, 8000);
   }
 
   function paint() {
@@ -225,86 +204,79 @@
     });
   }
 
-  /* ========= 7) المزامنة مع Firebase ========= */
-  var cntRef = null;
-  function listen() {
-    getDb().then(function (d) {
-      if (cntRef) cntRef.off();
-      S.day = dayKey();
-      cntRef = d.ref(ROOT + "/daily_count/" + S.day);
-      cntRef.on("value", function (s) { S.count = s.val() || 0; ls("fajr_cnt_" + S.day, S.count); paint(); });
-      ACTS.forEach(function (a) {
-        d.ref(ROOT + "/" + a.t + "_count/" + S.day).on("value", function (s) { S.ex[a.t].count = s.val() || 0; paint(); }, function (e) { console.warn("[fajr] قراءة " + a.t + " مرفوضة:", e && e.code); });
-      });
-      d.ref(ROOT + "/notes/" + S.day).limitToLast(30).on("value", function (s) {
-        var a = []; s.forEach(function (c) { var t = c.val() && c.val().text; if (t) a.push(String(t).slice(0, NOTE_MAX)); }); S.notes = a;
-      });
-      syncMine();
-    }).catch(function (e) { console.warn("[fajr]", e); });
+  /* ========= 7) المزامنة مع Google Sheet ========= */
+  function applyCounts(c) {
+    if (!c) return;
+    S.count = +c.fajr || 0; ls("fajr_cnt_" + S.day, S.count);
+    ACTS.forEach(function (a) { S.ex[a.t].count = +c[a.t] || 0; });
   }
-  function syncMine() {
-    var s = student(); if (!s || !s.phone) { S.done = false; S.uid = null; paint(); return; }
-    Promise.resolve(uidOf(String(s.phone))).then(function (u) {
-      S.uid = u; applyCache(u); paint(); loadActs(u);
-      return getDb().then(function (d) { return d.ref(ROOT + "/user_logs/" + u + "/" + S.day).once("value"); });
-    }).then(function (snap) { var v = snap.val(); S.done = !!v; S.rank = v ? v.rank || 0 : 0; saveMine(); paint(); if (S2) drawStats(); }).catch(function () {});
+  function resetDay(day) {
+    S.day = day; S.done = false; S.rank = 0; S.busy = false;
+    ACTS.forEach(function (a) { S.ex[a.t].done = false; S.ex[a.t].rank = 0; S.ex[a.t].busy = false; });
   }
 
-  function loadActs(u) {
-    getDb().then(function (d) {
-      ACTS.forEach(function (a) {
-        d.ref(ROOT + "/" + a.t + "_logs/" + u + "/" + S.day).once("value").then(function (snap) {
-          var v = snap.val(); S.ex[a.t].done = !!v; S.ex[a.t].rank = v ? v.rank || 0 : 0; paint();
-        });
-      });
+  /* العدّادات + الملاحظات + وقت الفجر (تُحدَّث كل 20 ثانية) */
+  function refresh() {
+    return api({ a: "state" }).then(function (o) {
+      if (!o || !o.counts) return;
+      if (o.now) serverTimeOffset = o.now - Date.now();
+      if (o.fajr != null) { fajrMins = +o.fajr; ls("fajr_time_last", fajrMins); }
+      var newDay = o.day && o.day !== S.day;
+      if (newDay) resetDay(o.day);
+      if (!S.busy && !S.ex.adhkar.busy && !S.ex.wird.busy) applyCounts(o.counts);
+      S.notes = o.notes || [];
+      paint();
+      if (newDay && S.uid) syncMine();
+    }).catch(function (e) { console.warn("[fajr] state", e); });
+  }
+
+  /* ما سجّله هذا الطالب اليوم */
+  function syncMine() {
+    var s = student();
+    if (!s || !s.phone) { S.done = false; S.uid = null; S.phone = null; paint(); return; }
+    S.phone = s.phone;
+    Promise.resolve(uidOf(String(s.phone))).then(function (u) {
+      S.uid = u; applyCache(u); paint();
+      return api({ a: "mine", uid: u });
+    }).then(function (o) {
+      if (!o || o.err) return;
+      var d = o.done || {};
+      S.done = d.fajr != null; S.rank = d.fajr || 0;
+      ACTS.forEach(function (a) { S.ex[a.t].done = d[a.t] != null; S.ex[a.t].rank = d[a.t] || 0; });
+      saveMine(); paint(); if (S2) drawStats();
     }).catch(function () {});
   }
-  /* الأذكار والورد: متاحان طوال اليوم */
-  function checkinAct(t) {
-    var s = student();
-    if (!s) { try { openAuth(); } catch (_) {} return; }
-    var e = S.ex[t]; if (e.done || e.busy || !S.uid) return;
-    e.busy = true; e.done = true; e.count++; paint();
-    var rollback = function () { e.busy = false; e.done = false; e.count = Math.max(0, e.count - 1); paint(); };
-    getDb().then(function (d) {
-      var log = d.ref(ROOT + "/" + t + "_logs/" + S.uid + "/" + S.day);
-      return log.transaction(function (cur) { return cur ? undefined : { ts: firebase.database.ServerValue.TIMESTAMP, rank: 0 }; }).then(function (r) {
-        if (!r.committed) { e.busy = false; e.rank = (r.snapshot.val() || {}).rank || 0; paint(); return; }
-        return d.ref(ROOT + "/" + t + "_count/" + S.day).transaction(function (c) { return (c || 0) + 1; }).then(function (c) {
-          e.rank = c.snapshot.val() || e.count; e.busy = false; log.update({ rank: e.rank }); paint();
-        });
-      });
-    }).catch(function (err) {
-      rollback();
-      var code = (err && (err.code || err.message)) || "خطأ";
-      console.warn("[fajr] " + t + " فشل الحفظ:", err);
-      var m = $("#fjErr"); if (m) { m.textContent = /PERMISSION/i.test(code) ? "تعذّر الحفظ: قواعد Firebase لا تسمح بهذا المسار بعد" : "تعذّر الحفظ، حاول مرة أخرى"; setTimeout(function () { m.textContent = ""; }, 9000); }
-    });
+  /* لو سجّل الطالب دخوله أو بدّل حسابه */
+  function watchStudent() {
+    var s = student(), ph = s && s.phone ? s.phone : null;
+    if (ph !== S.phone) { S.phone = ph; if (!ph) { S.uid = null; S.done = false; S.rank = 0; ACTS.forEach(function (a) { S.ex[a.t].done = false; S.ex[a.t].rank = 0; }); paint(); } else syncMine(); }
   }
 
-  function checkin() {
+  /* التسجيل (الفجر / الأذكار / الورد) — واجهة فورية ثم تأكيد من السيرفر */
+  function submit(t) {
     var s = student();
     if (!s) { try { openAuth(); } catch (_) {} return; }
-    if (!inWindow() || S.done || S.busy || !S.uid) return;
-    S.busy = true; S.done = true; S.count++; paint();
-    var rollback = function () { S.busy = false; S.done = false; S.count = Math.max(0, S.count - 1); paint(); };
-    getDb().then(function (d) {
-      var log = d.ref(ROOT + "/user_logs/" + S.uid + "/" + S.day);
-      return log.transaction(function (cur) { return cur ? undefined : { ts: firebase.database.ServerValue.TIMESTAMP, rank: 0 }; }).then(function (r) {
-        if (!r.committed) { S.busy = false; S.rank = (r.snapshot.val() || {}).rank || 0; paint(); return; }
-        return d.ref(ROOT + "/daily_count/" + S.day).transaction(function (c) { return (c || 0) + 1; }).then(function (c) {
-          S.rank = c.snapshot.val() || S.count; S.busy = false;
-          log.update({ rank: S.rank }); saveMine(); paint();
-        });
-      });
-    }).catch(function () { rollback(); });
+    var e = t === "fajr" ? S : S.ex[t];
+    if (e.done || e.busy || !S.uid) return;
+    if (t === "fajr" && !inWindow()) return;
+    e.busy = true; e.done = true; e.count++; paint();
+    var rollback = function (msg) { e.busy = false; e.done = false; e.count = Math.max(0, e.count - 1); paint(); if (msg) showErr(msg); };
+    api({ a: "checkin", type: t, uid: S.uid }).then(function (r) {
+      if (r && r.ok) {
+        e.busy = false; e.rank = r.rank || 0;
+        if (r.counts) applyCounts(r.counts);
+        if (t === "fajr") saveMine();
+        paint();
+      } else if (r && r.err === "closed") rollback("وقت تسجيل الفجر مغلق الآن");
+      else rollback("تعذّر الحفظ، حاول مرة أخرى");
+    }).catch(function () { rollback("تعذّر الاتصال، حاول مرة أخرى"); });
   }
 
   function sendNote() {
     var i = $("#fjIn"), t = (i.value || "").trim().slice(0, NOTE_MAX);
-    if (!t || !S.done) return;
-    i.value = "";
-    getDb().then(function (d) { return d.ref(ROOT + "/notes/" + S.day).push({ text: t, ts: firebase.database.ServerValue.TIMESTAMP }); }).catch(function () {});
+    if (!t || !S.done || !S.uid) return;
+    i.value = ""; S.notes.push(t);
+    api({ a: "note", uid: S.uid, text: t }).catch(function () {});
   }
 
   /* شريط الملاحظات التفاعلي */
@@ -320,7 +292,7 @@
   }
   setInterval(tickStep, 5000); setTimeout(tickStep, 500);
 
-  /* ========= 8) التنقل ========= */
+  /* ========= 8) التنقل + صفحة الإحصائيات ========= */
   function goAthkar() {
     close();
     try {
@@ -346,13 +318,11 @@
   function close() { if (!S2) return; S2.remove(); S2 = null; document.body.style.overflow = ""; }
 
   function drawStats() {
-    getDb().then(function (d) {
+    api({ a: "stats", uid: S.uid || "" }).then(function (o) {
+      if (!S2 || !o) return;
       var days = []; for (var i = 6; i >= 0; i--) days.push(addDays(S.day, -i));
-      return Promise.all([
-        d.ref(ROOT + "/daily_count").orderByKey().startAt(days[0]).endAt(days[6]).once("value"),
-        S.uid ? d.ref(ROOT + "/user_logs/" + S.uid).once("value") : Promise.resolve(null)
-      ]).then(function (r) { chart(days, r[0].val() || {}); calendar(r[1] && r[1].val() || {}); });
-    });
+      chart(days, o.week || {}); calendar(o.mine || {});
+    }).catch(function () {});
   }
   function chart(days, data) {
     var v = days.map(function (k) { return data[k] || 0; }), W_ = 340, H = 150, px = 24, max = Math.max.apply(null, v.concat([5]));
@@ -365,17 +335,18 @@
     $("#fjChart").innerHTML = '<svg viewBox="0 0 ' + W_ + " " + H + '" width="100%" style="direction:ltr"><path d="' + p + '" fill="none" stroke="#ffd54f" stroke-width="3"/></svg>';
   }
   function calendar(logs) {
-    var a = S.day.split("-").map(Number), first = new Date(Date.UTC(a[0], a[1] - 1, 1)), n = new Date(Date.UTC(a[0], a[1], 0)).getUTCDate();
+    var a = S.day.split("-").map(Number), n = new Date(Date.UTC(a[0], a[1], 0)).getUTCDate();
     var firstLog = Object.keys(logs).sort()[0], h = "";
     for (var d = 1; d <= n; d++) {
       var k = a[0] + "-" + ("0" + a[1]).slice(-2) + "-" + ("0" + d).slice(-2), c = "fj-c";
       if (logs[k]) c += " g"; else if (k < S.day && firstLog && k >= firstLog) c += " r";
+      if (k === S.day) c += " t";
       h += '<div class="' + c + '">' + arDigits(d) + "</div>";
     }
     $("#fjCal").innerHTML = h;
   }
 
-  /* ========= 9) التشغيل الفوري المباشر للواجهة ========= */
+  /* ========= 9) السحب والحجم والتشغيل ========= */
   var POS_KEY = "fajr_pos", SIZE_KEY = "fajr_size", drag = null;
   function readPos() { try { var p = JSON.parse(ls(POS_KEY) || "null"); return p && isFinite(p.x) && isFinite(p.y) ? p : null; } catch (_) { return null; } }
   function applyPos() {
@@ -386,6 +357,10 @@
 
   function initDrag() {
     var h = $(".fj-top", W), onBtn = function (e) { return e.target.closest && e.target.closest("button"); };
+    function savePos() {
+      var r = W.getBoundingClientRect();
+      ls(POS_KEY, JSON.stringify({ x: +(r.left / document.documentElement.clientWidth).toFixed(4), y: +(r.top / window.innerHeight).toFixed(4) }));
+    }
     h.addEventListener("mousedown", function (e) {
       if (e.button !== 0 || onBtn(e)) return;
       var r = W.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
@@ -395,12 +370,9 @@
     function mm(e) { if (!drag) return; W.style.left = (e.clientX - drag.dx) + "px"; W.style.top = (e.clientY - drag.dy) + "px"; }
     function mu() {
       if (!drag) return;
-      var r = W.getBoundingClientRect();
-      ls(POS_KEY, JSON.stringify({ x: +(r.left / document.documentElement.clientWidth).toFixed(4), y: +(r.top / window.innerHeight).toFixed(4) }));
-      drag = null; W.classList.remove("fj-drag");
+      savePos(); drag = null; W.classList.remove("fj-drag");
       document.removeEventListener("mousemove", mm); document.removeEventListener("mouseup", mu);
     }
-    /* سحب اللمس */
     h.addEventListener("touchstart", function (e) {
       if (onBtn(e) || !e.touches.length) return;
       var r = W.getBoundingClientRect(), t = e.touches[0]; drag = { dx: t.clientX - r.left, dy: t.clientY - r.top };
@@ -412,32 +384,30 @@
     }, { passive: true });
     document.addEventListener("touchend", function () {
       if (!drag) return;
-      var r = W.getBoundingClientRect();
-      ls(POS_KEY, JSON.stringify({ x: +(r.left / document.documentElement.clientWidth).toFixed(4), y: +(r.top / window.innerHeight).toFixed(4) }));
-      drag = null; W.classList.remove("fj-drag");
+      savePos(); drag = null; W.classList.remove("fj-drag");
     });
   }
 
   function start() {
     if (document.getElementById("fjW")) return;
     build();
-    var cached = ls("fajr_time_" + S.day) || ls("fajr_time_last"); if (cached) fajrMins = +cached;
+    var cached = ls("fajr_time_last"); if (cached) fajrMins = +cached;
     $("#fjX").onclick = function () { W.style.display = "none"; };
     $("#fjCfg").onclick = function () { open(); };
-    $("#fjBtn").onclick = checkin;
-    ACTS.forEach(function (a) { $("#btn-" + a.t).onclick = function () { checkinAct(a.t); }; });
+    $("#fjBtn").onclick = function () { submit("fajr"); };
+    ACTS.forEach(function (a) { $("#btn-" + a.t).onclick = function () { submit(a.t); }; });
     $("#fjSz").onclick = function () {
-      var curW = W.offsetWidth;
-      var newW = curW > 250 ? 220 : 340;
-      W.style.width = newW + "px";
-      ls(SIZE_KEY, newW);
+      var newW = W.offsetWidth > 250 ? 220 : 340;
+      W.style.width = newW + "px"; ls(SIZE_KEY, newW);
     };
     initDrag();
-    paint(); /* رسم كاش الواجهة فوراً! */
+    paint();
 
-    /* استدعاء البيانات الثقيلة والربط بالسيرفر في الخلفية */
-    loadFajr().then(paint);
-    listen();
+    refresh().then(function () { watchStudent(); });
+    setInterval(function () { if (!document.hidden) refresh(); }, POLL_MS);
+    setInterval(watchStudent, 3000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
+    setInterval(function () { if (W && W.style.display !== "none") paint(); }, 30000); /* تحديث حالة "نشط/مغلق" مع مرور الوقت */
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
