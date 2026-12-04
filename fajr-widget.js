@@ -176,7 +176,7 @@
       + '<div class="fj-acts">' + ACTS.map(function (a) {
         return '<div class="fj-act"><div class="fj-ai"><span class="fj-al">' + a.ico + ' ' + a.name + '</span><span class="fj-ac" id="cnt-' + a.t + '"></span><span class="fj-rk" id="rk-' + a.t + '"></span></div>'
           + '<button class="fj-sb" id="btn-' + a.t + '" type="button">' + a.btn + '</button></div>';
-      }).join("") + '</div><div id="fjAfter"></div>'
+      }).join("") + '</div><div class="fj-msg" id="fjErr" style="color:#ef9a9a"></div><div id="fjAfter"></div>'
       + '<div class="fj-tick" id="fjTick"></div>';
     pill = document.createElement("div"); pill.id = "fjPill"; pill.textContent = "الحق سجل إنك صليت الفجر!";
     document.body.appendChild(W); document.body.appendChild(pill);
@@ -234,7 +234,7 @@
       cntRef = d.ref(ROOT + "/daily_count/" + S.day);
       cntRef.on("value", function (s) { S.count = s.val() || 0; ls("fajr_cnt_" + S.day, S.count); paint(); });
       ACTS.forEach(function (a) {
-        d.ref(ROOT + "/" + a.t + "_count/" + S.day).on("value", function (s) { S.ex[a.t].count = s.val() || 0; paint(); });
+        d.ref(ROOT + "/" + a.t + "_count/" + S.day).on("value", function (s) { S.ex[a.t].count = s.val() || 0; paint(); }, function (e) { console.warn("[fajr] قراءة " + a.t + " مرفوضة:", e && e.code); });
       });
       d.ref(ROOT + "/notes/" + S.day).limitToLast(30).on("value", function (s) {
         var a = []; s.forEach(function (c) { var t = c.val() && c.val().text; if (t) a.push(String(t).slice(0, NOTE_MAX)); }); S.notes = a;
@@ -274,7 +274,12 @@
           e.rank = c.snapshot.val() || e.count; e.busy = false; log.update({ rank: e.rank }); paint();
         });
       });
-    }).catch(rollback);
+    }).catch(function (err) {
+      rollback();
+      var code = (err && (err.code || err.message)) || "خطأ";
+      console.warn("[fajr] " + t + " فشل الحفظ:", err);
+      var m = $("#fjErr"); if (m) { m.textContent = /PERMISSION/i.test(code) ? "تعذّر الحفظ: قواعد Firebase لا تسمح بهذا المسار بعد" : "تعذّر الحفظ، حاول مرة أخرى"; setTimeout(function () { m.textContent = ""; }, 9000); }
+    });
   }
 
   function checkin() {
