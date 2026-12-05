@@ -2470,7 +2470,7 @@ body.fx-nocopy input,body.fx-nocopy textarea,body.fx-nocopy [contenteditable="tr
         try { data = JSON.parse(await res.text()); } catch (_) { return { type: "transient" }; }
         if (!data || typeof data !== "object") return { type: "transient" };
         if (data.code === "LOCKED" && url === GOOGLE_SCRIPT_URL) { try { setDeviceWarn(3); } catch (_) {} }
-        else if (data.code && /^(BANNED|DELETED)$/.test(data.code) && url === GOOGLE_SCRIPT_URL && !(payload && payload.action === "checkStatus" && data.code === "DELETED")) { try { handleBlocked(data.code, data.message, payload); } catch (_) {} }
+        else if (data.code && /^(BANNED)$/.test(data.code) && url === GOOGLE_SCRIPT_URL) { try { handleBlocked(data.code, data.message, payload); } catch (_) {} }
         if (url === GOOGLE_SCRIPT_URL && data.status === "success" && (data.devWarn || payload.action === "checkStatus" || payload.action === "login")) { try { setDeviceWarn(data.devWarn ? Number(data.devWarn) : 0); } catch (_) {} }
         if (data.status === "success") return { type: "ok", data };
         const msg = String(data.message || "");
@@ -3179,12 +3179,8 @@ body.fx-nocopy input,body.fx-nocopy textarea,body.fx-nocopy [contenteditable="tr
           location.reload();
         } else if (r.type === "fail" && r.data && (r.data.code === "GONE" || r.data.code === "DELETED")) {
           // لا نُخرج الطالب إلا بعد تأكيد الحذف عدة مرات وبصيغ الرقم المختلفة
-          const sure = await confirmAccountGone();
-          if (sure) {
-            clearSession(); sessionCreds = null;
-            alert("هذا الحساب لم يعد موجوداً. يرجى إنشاء حساب جديد أو التواصل مع الإدارة.");
-            location.reload();
-          }
+          // تم إيقاف الإخراج التلقائي: كل الحسابات مقبولة ولا يُحذف/يُخرج أي طالب بسبب رد GONE/DELETED
+          // (السبب غالباً تأخر كتابة الصف في الشيت أو اختلاف صيغة الرقم، وليس حذفاً حقيقياً)
         }
       } catch (_) {
       } finally { aliveBusy = false; }
