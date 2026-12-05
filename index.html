@@ -77,7 +77,7 @@
       --primary-hover: #2e7d32;
       --accent-color: #1a73e8;
       --accent-hover: #1557b0;
-      --bg-color: #f4f6f8;
+      --bg-color: #ffffff;
       --card-bg: rgba(255, 255, 255, 0.96);
       --text-color: #222222;
       --border-color: #e0e0e0;
@@ -141,10 +141,7 @@
       position: fixed;
       inset: 0;
       z-index: -1;
-      background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12)), url('https://lh3.googleusercontent.com/d/11cx_kG09s3PtT70TFoBZ2S8yw_WvIOkD');
-      background-size: cover;
-      background-position: center;
-      filter: contrast(125%) saturate(130%) brightness(102%);
+      background: #ffffff; /* خلفية بيضاء بدل الصورة */
       pointer-events: none;
     }
  
@@ -1048,7 +1045,7 @@
     /* ===== الوضع الليلي ===== */
     html{transition:background-color .3s}
     [data-theme="dark"]{--bg-color:#0e1a12;--card-bg:rgba(22,34,27,.97);--text-color:#e6eee8;--border-color:#2b3f32;--danger-bg:#3b1a1a;--success-bg:#173b1d;--primary-color:#2e7d32}
-    [data-theme="dark"] body::before{filter:brightness(.28) saturate(110%)}
+    [data-theme="dark"] body::before{background:#0e1a12}
     [data-theme="dark"] header{background:#123d17}
     [data-theme="dark"] .tabs-container,[data-theme="dark"] .section-title,[data-theme="dark"] #progressBox,[data-theme="dark"] .acc-card,[data-theme="dark"] .dropdown,[data-theme="dark"] .lecture-card,[data-theme="dark"] .lecture-card.locked,[data-theme="dark"] .forum-post-card,[data-theme="dark"] .forum-form-card,[data-theme="dark"] .modal-content,[data-theme="dark"] .course-card,[data-theme="dark"] .acc-back{background:#16221b!important;color:#e6eee8!important}
     [data-theme="dark"] .lecture-title,[data-theme="dark"] .form-group label,[data-theme="dark"] .modal-title,[data-theme="dark"] .acc-row b,[data-theme="dark"] .section-title{color:#a5d6a7!important}
@@ -1085,6 +1082,9 @@
     .ft-link svg{width:22px;height:22px;flex:none}
     .ft-bottom{width:100%;border-top:1px solid rgba(255,255,255,.15);padding-top:14px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 22px;font-size:13px;color:rgba(255,255,255,.85)}
     .ft-credit{direction:ltr;font-weight:bold;color:#ffd54f;letter-spacing:.2px}
+    a.ft-credit{display:inline-block;text-decoration:none;cursor:pointer;transition:transform .25s ease,letter-spacing .25s ease,text-shadow .25s ease}
+    a.ft-credit:hover,a.ft-credit:focus-visible{transform:translateY(-2px) scale(1.04);letter-spacing:.6px;text-shadow:0 2px 10px rgba(255,213,79,.55);color:#ffd54f;text-decoration:none;outline:none}
+    @media (prefers-reduced-motion:reduce){a.ft-credit{transition:none}a.ft-credit:hover{transform:none}}
     @media (max-width:560px){.ft-link{flex:1 1 calc(50% - 10px);justify-content:center;padding:9px 10px;font-size:13px}}
     .acc-sync{font-size:12px;color:#888;text-align:center;min-height:16px;margin-top:8px}
   
@@ -1789,10 +1789,10 @@ html[data-theme="dark"] #pvOverlay{--lp-bg:#0f1713;--lp-card:#16221b;--lp-text:#
 <style id="heroCss">
 .hero-sec{display:block;margin:96px 0 64px;padding:0;min-height:0}
 .hero-banner{position:relative;width:min(1080px,100%);margin:0 auto;height:465px;border-radius:56px;
-  background:linear-gradient(180deg,#fcfcfc,#f6f8f6);box-shadow:0 10px 34px rgba(15,61,20,.08);border:1px solid rgba(46,125,50,.08)}
+  background:linear-gradient(160deg,#43a047 0%,#2e7d32 55%,#1b5e20 100%);box-shadow:0 14px 38px rgba(27,94,32,.28);border:1px solid rgba(255,213,79,.35)}
 .hero-text{position:absolute;right:51.5%;top:48px;width:44%;text-align:right;z-index:3;line-height:1.25}
-.hero-text h2{font-size:clamp(48px,7.6vw,96px);font-weight:700;color:#1b5e20;margin:0;text-shadow:0 2px 0 #fff,0 8px 20px rgba(27,94,32,.22)}
-.hero-text p{font-size:clamp(22px,3.5vw,42px);color:#b77800;font-weight:700;margin:4px 0 0}
+.hero-text h2{font-size:clamp(48px,7.6vw,96px);font-weight:700;color:#fff;margin:0;text-shadow:0 3px 0 rgba(0,0,0,.18),0 8px 20px rgba(0,0,0,.28)}
+.hero-text p{font-size:clamp(22px,3.5vw,42px);color:#ffd54f;font-weight:700;margin:4px 0 0}
 .hero-teacher{position:absolute;right:3%;bottom:0;height:520px;aspect-ratio:340/591;z-index:2;pointer-events:none}
 .hero-teacher img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.3));
   -webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 99%);mask-image:linear-gradient(to bottom,#000 80%,transparent 99%);user-select:none}
@@ -1888,6 +1888,205 @@ body.fx-nocopy input,body.fx-nocopy textarea,body.fx-nocopy [contenteditable="tr
 .fx-sw input:checked+i::after{transform:translateX(-20px)}
 </style>
 <!-- --- END FX MODULE: CSS --- -->
+
+<!-- ===== START: MODULE 1 (CSS) تناسق الألوان والخلفية والأنيميشن ===== -->
+<style id="uiPolishCss">
+:root{
+  --brand:#1b5e20; --brand-light:#7cb342; --accent:#f57c00;
+  --offwhite:#f6f7f3; --slate:#2f3b4a; --ink:#1f2a24;
+}
+/* 1) خط واضح للنصوص (Cairo) - والرقعة للعناوين الكبيرة بس */
+html body, html body *:not(.hero-text):not(.hero-text *):not(.brand-title):not(.brand-title *){
+  font-family:'Cairo','Aref Ruqaa',sans-serif !important;
+}
+body{line-height:1.8}
+
+/* 2) خلفية أوف وايت بنقشة خفيفة بدل الأبيض السادة */
+html:not([data-theme="dark"]) body::before{
+  background-color:var(--offwhite);
+  background-image:
+    radial-gradient(rgba(27,94,32,.05) 1px,transparent 1.4px),
+    radial-gradient(rgba(245,124,0,.04) 1px,transparent 1.4px);
+  background-size:26px 26px,26px 26px;
+  background-position:0 0,13px 13px;
+}
+
+/* 3) شريط تقدم السكرول تحت الهيدر */
+header::after{
+  content:"";position:absolute;right:0;bottom:0;height:4px;
+  width:var(--scroll,0%);
+  background:linear-gradient(270deg,var(--brand-light),var(--accent));
+  border-radius:0 0 0 4px;transition:width .08s linear;
+}
+
+/* 4) عناوين الأقسام: بدون صندوق، في النص، كلمة بلون مميز */
+.section-title{
+  display:block;text-align:center;background:transparent !important;box-shadow:none;
+  border:0;padding:6px 0 18px;font-size:clamp(22px,3.4vw,30px);font-weight:800;
+  color:var(--ink);position:relative;
+}
+.section-title::after{
+  content:"";display:block;width:70px;height:4px;margin:10px auto 0;border-radius:4px;
+  background:linear-gradient(90deg,var(--brand-light),var(--accent));
+}
+.section-title .hl{color:var(--brand-light)}
+[data-theme="dark"] .section-title{color:#e6eee8 !important}
+
+/* 5) كروت الكورسات والمحاضرات: حركة عند الهوفر */
+.course-card,.lecture-card{
+  border:1px solid rgba(27,94,32,.08);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s;
+}
+.course-card:hover,.lecture-card:hover{
+  transform:translateY(-8px);border-color:var(--brand-light);
+  box-shadow:0 16px 34px rgba(27,94,32,.18);
+}
+.course-cover{overflow:hidden}
+.course-cover>*{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.course-card:hover .course-cover>*{transform:scale(1.12) rotate(-3deg)}
+.course-body h3{position:relative;padding-bottom:8px}
+.course-body h3::after{
+  content:"";position:absolute;right:0;bottom:0;height:3px;width:34px;border-radius:3px;
+  background:var(--brand-light);transition:width .35s;
+}
+.course-card:hover .course-body h3::after{width:100%}
+
+/* 6) أزرار بحركة رفع خفيفة */
+.btn-submit,.btn-cm,.sub-btn{transition:transform .2s,box-shadow .2s,background .2s}
+.btn-submit:hover,.btn-cm:hover,.sub-btn:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(0,0,0,.16)}
+.btn-submit:active,.btn-cm:active,.sub-btn:active{transform:translateY(0)}
+
+/* 7) ظهور ناعم عند النزول بالسكرول */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* 8) الفوتر: لون سليت هادي + أيقونات تتحرك */
+.site-footer{background:var(--slate) !important;border-top:4px solid var(--brand-light) !important}
+.site-footer a{transition:transform .25s,color .25s}
+.site-footer a:hover{transform:translateY(-4px) scale(1.08);color:var(--brand-light)}
+
+@media (prefers-reduced-motion:reduce){
+  .rv{opacity:1;transform:none;transition:none}
+  .course-card:hover,.lecture-card:hover{transform:none}
+}
+</style>
+<!-- ===== END: MODULE 1 ===== -->
+
+<!-- ===== START: MODULE 3 (CSS) عرض المواد والمحاضرات بشكل احترافي ===== -->
+<style id="lectureRowsCss">
+/* ---- المواد (فقه / توحيد / تفسير ...): مستطيلات تحت بعض ---- */
+.subject-grid{grid-template-columns:1fr !important;gap:14px !important;max-width:900px;margin-inline:auto}
+.subject-card{flex-direction:row !important;align-items:stretch;border-radius:16px !important;
+  border-right:6px solid var(--brand-light);min-height:96px}
+.subject-card:hover,.subject-card:focus-visible{transform:translateX(-6px) !important}
+.subject-banner,.rev-card .subject-banner{
+  flex:0 0 min(300px,40%);min-height:96px !important;padding:14px 20px !important;
+  display:grid !important;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;align-content:center;
+  justify-content:start;text-align:start;
+}
+.subject-icon{position:static !important;grid-row:1/3;font-size:38px !important}
+.subject-title,.rev-card .subject-title.rev-title{font-size:20px !important;line-height:1.4 !important;grid-column:2}
+.subject-meta{grid-column:2;font-size:12.5px}
+.subject-body,.rev-card .subject-body{flex:1;flex-direction:row !important;align-items:center;gap:18px !important;padding:12px 20px !important}
+.subject-body p{flex:1;margin:0}
+.subject-body .sc-bar{flex:0 0 130px;margin:0}
+.subject-enter{width:auto !important;margin:0 !important;padding:10px 26px !important;white-space:nowrap}
+@media (max-width:680px){
+  .subject-card{flex-direction:column !important}
+  .subject-banner,.rev-card .subject-banner{flex-basis:auto;min-height:80px !important}
+  .subject-body,.rev-card .subject-body{flex-wrap:wrap}
+  .subject-body p{flex-basis:100%}
+  .subject-body .sc-bar{flex:1}
+}
+
+/* ---- المحاضرات: صف مستطيل + سهم يفتح التفاصيل ---- */
+.lecture-card.lc-row{padding:0 !important;margin-bottom:12px !important;border-radius:14px;overflow:hidden;
+  border-right:6px solid var(--brand-light);content-visibility:visible;contain-intrinsic-size:1px 76px}
+.lecture-card.lc-row.locked{border-right-color:#9e9e9e}
+.lc-row .lecture-header{margin:0 !important;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lc-row .lecture-header::before{
+  content:"▶";flex:0 0 40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  background:#fff8e1;color:#f9a825;font-size:15px;box-shadow:inset 0 0 0 2px #ffe082;
+}
+.lc-row .lecture-title{flex:1 1 200px;font-size:16.5px !important;line-height:1.6;margin:0}
+.lc-row .attendance-badge{font-size:12px;padding:4px 12px}
+.lc-row .lc-main{width:auto !important;flex:0 0 auto;padding:9px 20px !important;font-size:14px !important;
+  border-radius:10px !important;background:#fbc02d !important;color:#3b2f00 !important;box-shadow:0 3px 8px rgba(251,192,45,.4)}
+.lc-row .lc-main[style*="757575"]{background:#9e9e9e !important;color:#fff !important;box-shadow:none}
+.lc-row .lc-main:hover{filter:brightness(.96)}
+.lc-chev{flex:0 0 38px;height:38px;border:0;border-radius:50%;background:rgba(27,94,32,.08);color:var(--brand);
+  font-size:18px;cursor:pointer;transition:transform .3s,background .2s;line-height:1}
+.lc-chev:hover{background:rgba(27,94,32,.16)}
+.lecture-card.open .lc-chev{transform:rotate(180deg)}
+.lc-more{display:none;padding:14px 18px 18px;border-top:1px dashed var(--border-color);background:rgba(27,94,32,.03)}
+.lecture-card.open .lc-more{display:block;animation:fadeUp .3s ease}
+.lc-more .actions-group{margin-bottom:12px}
+.lc-more .actions-group:empty{display:none}
+.lc-more .lc-info{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13.5px;margin-bottom:12px;color:#455a4b}
+[data-theme="dark"] .lc-more{background:rgba(255,255,255,.03)}
+[data-theme="dark"] .lc-more .lc-info{color:#b7c7bb}
+[data-theme="dark"] .lc-row .lecture-header::before{background:#2b2a14}
+@media (max-width:560px){.lc-row .lc-main{flex:1 1 100%}}
+
+@media (max-width:560px){
+  .lc-row .lecture-header{align-items:center}
+  .lc-row .lecture-title{order:1;flex:1 1 0;min-width:0}
+  .lc-row .lc-chev{order:2}
+  .lc-row .attendance-badge{order:3}
+  .lc-row .lc-main{order:4;flex:1 1 100%}
+}
+</style>
+<!-- ===== END: MODULE 3 ===== -->
+
+<!-- ===== START: MODULE 5 (CSS) أنيميشن كروت الكورسات (الصورة بتنوّر وتطلع لبره + النص يتحرك) ===== -->
+<style id="courseHoverCss">
+.pc-card,.course-card{position:relative}
+.pc-cover,.course-cover{
+  position:relative;z-index:1;
+  filter:brightness(.66) saturate(.8);
+  transition:filter .5s ease,transform .5s cubic-bezier(.2,.9,.25,1.2),box-shadow .5s;
+}
+.pc-cover img{transition:transform .8s cubic-bezier(.2,.9,.25,1)}
+/* لمعة بتعدّي على الصورة */
+.pc-cover::after,.course-cover::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);
+  transform:translateX(120%);
+}
+.pc-body{z-index:2;transition:transform .45s cubic-bezier(.2,.9,.25,1.2),box-shadow .4s,border-color .4s}
+.pc-body hr{transform-origin:right center;transform:scaleX(.35);transition:transform .5s cubic-bezier(.2,.9,.25,1)}
+@keyframes ccShine{to{transform:translateX(-120%)}}
+@keyframes ccText{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+@media (hover:hover){
+  .pc-card:hover .pc-cover,.course-card:hover .course-cover{
+    filter:brightness(1.12) saturate(1.15);
+    transform:translateY(-12px) scale(1.04);
+    box-shadow:0 20px 36px rgba(0,0,0,.35),0 0 30px rgba(124,179,66,.6);
+  }
+  .pc-card:hover .pc-cover img{transform:scale(1.12)}
+  .pc-card:hover .pc-cover::after,.course-card:hover .course-cover::after{animation:ccShine .9s ease}
+  .pc-card:hover .pc-body{transform:translateY(-4px);box-shadow:0 16px 32px rgba(0,0,0,.22);border-color:var(--brand-light)}
+  .pc-card:hover .pc-body hr{transform:scaleX(1)}
+  .pc-card:hover .pc-body>*{animation:ccText .5s cubic-bezier(.2,.9,.25,1.2) both}
+  .pc-card:hover .pc-body>*:nth-child(2){animation-delay:.06s}
+  .pc-card:hover .pc-body>*:nth-child(3){animation-delay:.12s}
+  .pc-card:hover .pc-body>*:nth-child(4){animation-delay:.18s}
+  .pc-card:hover .pc-body>*:nth-child(5){animation-delay:.24s}
+  .pc-card:hover .pc-body h3{color:var(--brand-light)}
+}
+/* على الموبايل (مفيش ماوس): نفس التأثير عند اللمس */
+@media (hover:none){
+  .pc-cover,.course-cover{filter:brightness(.85) saturate(.9)}
+  .pc-card:active .pc-cover,.course-card:active .course-cover{filter:brightness(1.12) saturate(1.15);transform:translateY(-6px) scale(1.03)}
+  .pc-card:active .pc-cover::after{animation:ccShine .8s ease}
+  .pc-card:active .pc-body hr{transform:scaleX(1)}
+}
+@media (prefers-reduced-motion:reduce){
+  .pc-cover,.pc-body,.pc-body>*,.pc-cover img{transition:none !important;animation:none !important}
+}
+</style>
+<!-- ===== END: MODULE 5 ===== -->
 
 </head>
 <body>
@@ -2022,7 +2221,7 @@ body.fx-nocopy input,body.fx-nocopy textarea,body.fx-nocopy [contenteditable="tr
         </a>
       </div>
       <div class="ft-bottom">
-        <span class="ft-credit">Developed by Abdelhalim Elfakhraney</span>
+        <a class="ft-credit" href="https://www.facebook.com/profile.php?id=100082739823560&amp;locale=ar_AR" target="_blank" rel="noopener noreferrer">Developed by Abdelhalim Elfakhraney</a>
         <span>© <span id="ftYear"></span> منصة الشافعي الصغير — جميع الحقوق محفوظة</span>
       </div>
     </div>
@@ -2774,13 +2973,9 @@ body.fx-nocopy input,body.fx-nocopy textarea,body.fx-nocopy [contenteditable="tr
 
     // --- مؤشر التقدم ---
     function renderProgress() {
+      // اتنقل مؤشر التقدم للصفحة الرئيسية (قسم «مستوى تقدمك»)، فالشريط جوه الكورس اتلغى
       const box = document.getElementById("progressBox");
-      if (!currentStudent || !isActivatedValue(currentStudent.code)) { box.style.display = "none"; return; }
-      const ids = SUBJECTS.flatMap((x) => visibleFor(x).map((l) => l.id)), total = ids.length;
-      const done = ids.filter((id) => attendanceRecords[id]).length;
-      const pct = total ? Math.round((done / total) * 100) : 0;
-      box.style.display = "block";
-      box.innerHTML = `<b>📈 مدى تقدمك الدراسي: ${pct}%</b> <span style="color:#666;font-size:13px">(أتممت ${done} من ${total} محاضرة متاحة)</span><div class="pg-bar"><div class="pg-fill" style="width:${pct}%"></div></div>`;
+      if (box) box.style.display = "none";
     }
 
     // --- الصورة الشخصية (محفوظة محلياً بعد ضغطها) ---
@@ -5776,6 +5971,7 @@ body.fx-nocopy input,body.fx-nocopy textarea,body.fx-nocopy [contenteditable="tr
     function updateSfxBtn() { const b = document.getElementById("sfxBtn"); if (b) b.innerText = sfxOn() ? "🔊" : "🔇"; }
     function toggleSfx() { try { localStorage.setItem("shafeei_sfx", sfxOn() ? "off" : "on"); } catch (_) {} updateSfxBtn(); sfxClick(); }
     function sfxClick() { // نقرة خفيفة عند التفاعل
+      return; // تم إلغاء صوت الكليك نهائياً (الإشعارات والرسائل لسه بصوتها)
       if (!sfxOn()) return;
       const now = Date.now(); if (now - sfxLast < 90) return; sfxLast = now; // يمنع تكرار الصوت لنفس الضغطة
       const ctx = sfxCtxEnsure(); if (!ctx) return;
@@ -6421,6 +6617,77 @@ body.fx-nocopy input,body.fx-nocopy textarea,body.fx-nocopy [contenteditable="tr
   @media (orientation: landscape) and (max-height: 520px) { .trk-pbar, .trk-ask { display: none; } }
 </style>
 
+<style id="mpCss">
+#progressBox{display:none!important}
+#myProg{display:none;margin:0 auto 46px;width:min(1080px,100%)}
+#myProg .mp-top{position:relative;overflow:hidden;background:linear-gradient(135deg,#0d3b12,#1b5e20 60%,#2e7d32);color:#fff;border-radius:28px;padding:22px 22px 26px;box-shadow:0 14px 34px rgba(13,59,18,.25)}
+#myProg .mp-top::before{content:"";position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,213,79,.3),transparent 65%);top:-120px;left:-80px;pointer-events:none}
+#myProg .mp-top::after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.05);bottom:-90px;right:-50px;pointer-events:none}
+#myProg .mp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+#myProg .mp-head h2{font-size:clamp(22px,3.4vw,32px);margin:0;font-weight:800;color:#fff}
+#myProg .mp-head h2 span{color:#ffd54f}
+#myProg .mp-head p{margin:4px 0 0;opacity:.88;font-size:14px;color:#fff}
+#myProg .mp-level{background:rgba(255,213,79,.16);border:1.5px solid #ffd54f;color:#ffe9a0;border-radius:999px;padding:7px 18px;font-weight:800;font-size:15px;box-shadow:0 0 18px rgba(255,213,79,.25)}
+#myProg .mp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 6px;position:relative;z-index:1}
+#myProg .mp-st{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:12px 8px;text-align:center;animation:mpUp .6s both}
+#myProg .mp-st:nth-child(2){animation-delay:.07s}#myProg .mp-st:nth-child(3){animation-delay:.14s}#myProg .mp-st:nth-child(4){animation-delay:.21s}
+#myProg .mp-st i{font-style:normal;font-size:19px;display:block}
+#myProg .mp-st b{display:block;font-size:24px;line-height:1.25;color:#fff}
+#myProg .mp-st small{opacity:.85;font-size:12px;color:#fff}
+#myProg .mp-road{position:relative;height:96px;margin:14px 38px 0;z-index:1}
+#myProg .mp-rail{position:absolute;right:0;left:0;top:46px;height:10px;border-radius:99px;background:rgba(255,255,255,.18)}
+#myProg .mp-fill{position:absolute;right:0;top:0;height:100%;border-radius:99px;background:linear-gradient(270deg,#ffd54f,#ffb300);box-shadow:0 0 14px rgba(255,213,79,.65);width:0;animation:mpGrow 1.3s cubic-bezier(.2,.8,.2,1) .2s forwards}
+#myProg .mp-node{position:absolute;top:38px;transform:translateX(50%);width:70px;text-align:center}
+#myProg .mp-dot{width:26px;height:26px;margin:0 auto;border-radius:50%;background:#15421a;border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:13px;filter:grayscale(1);opacity:.75}
+#myProg .mp-node.on .mp-dot{background:#ffd54f;border-color:#fff;filter:none;opacity:1;box-shadow:0 0 12px rgba(255,213,79,.8)}
+#myProg .mp-node span{display:block;margin-top:6px;font-size:11.5px;opacity:.8;line-height:1.3;color:#fff}
+#myProg .mp-node.on span{opacity:1;font-weight:700;color:#ffe9a0}
+#myProg .mp-me{position:absolute;top:0;transform:translateX(50%);background:#fff;color:#1b5e20;font-weight:800;font-size:12px;border-radius:10px;padding:3px 10px;white-space:nowrap;animation:mpBob 2.2s ease-in-out infinite}
+#myProg .mp-me::after{content:"";position:absolute;bottom:-6px;right:50%;transform:translateX(50%);border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+#myProg .mp-msg{position:relative;z-index:1;margin-top:6px;text-align:center;font-size:14px;font-weight:700;color:#ffe9a0}
+#myProg .mp-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;margin-top:18px}
+#myProg .mp-card{background:#fff;border:1px solid #e3ebe5;border-radius:26px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,.06);color:#1b3a22}
+#myProg .mp-card h3{margin:0;font-size:17px;font-weight:800;color:#1b3a22}
+#myProg .mp-sub{font-size:12.5px;color:#6b7a70;margin:2px 0 10px}
+#myProg .mp-pie{display:block;margin:8px auto 0;width:min(230px,100%);height:auto;animation:mpPop .9s cubic-bezier(.2,.8,.2,1) both}
+#myProg .mp-pie text{fill:#fff;font-weight:800;font-size:12.5px;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2px;text-anchor:middle}
+#myProg .mp-lg{display:flex;justify-content:center;gap:18px;font-size:13px;margin-top:12px;flex-wrap:wrap}
+#myProg .mp-lg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:6px;vertical-align:-1px}
+#myProg .mp-line{width:100%;height:auto;display:block}
+#myProg .mp-line text{fill:#6b7a70;font-size:10px}
+#myProg .mp-line text.v{fill:#1b5e20;font-weight:700}
+#myProg .mp-line text.td{fill:#b8860b;font-weight:800}
+#myProg .mp-line .gl{stroke:#e8efe9;stroke-width:1}
+#myProg .mp-line .ln{fill:none;stroke:#22c55e;stroke-width:3;stroke-linecap:round;stroke-dasharray:1400;stroke-dashoffset:1400;animation:mpDraw 1.7s ease .2s forwards}
+#myProg .mp-line .ar{opacity:0;animation:mpFade 1s ease 1s forwards}
+#myProg .mp-line .dt{fill:#fff;stroke:#22c55e;stroke-width:2.2}
+#myProg .mp-line .dt.td{fill:#ffd54f;stroke:#b8860b}
+#myProg .mp-foot{display:flex;justify-content:space-around;gap:8px;margin-top:8px;flex-wrap:wrap}
+#myProg .mp-foot div{text-align:center;font-size:12px;color:#6b7a70}
+#myProg .mp-foot b{display:block;font-size:14px;color:#1b5e20}
+#myProg .mp-note{text-align:center;font-size:12.5px;color:#6b7a70;margin-top:6px}
+@keyframes mpGrow{from{width:0}to{width:var(--w)}}
+@keyframes mpPop{from{opacity:0;transform:scale(.6) rotate(-45deg)}to{opacity:1;transform:none}}
+@keyframes mpDraw{to{stroke-dashoffset:0}}
+@keyframes mpFade{to{opacity:1}}
+@keyframes mpUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes mpBob{0%,100%{margin-top:0}50%{margin-top:-4px}}
+@media(max-width:760px){
+  #myProg .mp-grid{grid-template-columns:1fr}
+  #myProg .mp-stats{grid-template-columns:repeat(2,1fr)}
+  #myProg .mp-road{margin:14px 30px 0}
+  #myProg .mp-node{width:58px}#myProg .mp-node span{font-size:10.5px}
+  #myProg .mp-top{padding:18px 14px 22px;border-radius:24px}
+}
+@media(prefers-reduced-motion:reduce){#myProg *{animation:none!important}#myProg .mp-fill{width:var(--w)}#myProg .mp-line .ln{stroke-dashoffset:0}#myProg .mp-line .ar{opacity:1}}
+[data-theme="dark"] #myProg .mp-card{background:#16221b;border-color:#24382c;color:#e6eee8}
+[data-theme="dark"] #myProg .mp-card h3{color:#e6eee8}
+[data-theme="dark"] #myProg .mp-sub,[data-theme="dark"] #myProg .mp-foot div,[data-theme="dark"] #myProg .mp-note{color:#9db3a4}
+[data-theme="dark"] #myProg .mp-foot b,[data-theme="dark"] #myProg .mp-line text.v{color:#7ee2a0;fill:#7ee2a0}
+[data-theme="dark"] #myProg .mp-line text{fill:#9db3a4}
+[data-theme="dark"] #myProg .mp-line .gl{stroke:#284034}
+[data-theme="dark"] #myProg .mp-line .dt{fill:#16221b}
+</style>
 <script id="trk-script">
 (function () {
   "use strict";
@@ -6555,7 +6822,7 @@ body.fx-nocopy input,body.fx-nocopy textarea,body.fx-nocopy [contenteditable="tr
         Object.keys(pl.snapU).forEach((id) => { if (T.lec[id] && T.lec[id].updated === pl.snapU[id]) delete T.dirty[id]; });
         Object.keys(pl.snapA).forEach((uid) => { const a = T.act.find((x) => x.uid === uid); if (a && a.secs === pl.snapA[uid]) delete T.dirtyAct[uid]; });
         if (pl.sSub) T.subsSent = pl.sSub; if (pl.sSch) T.schedSent = pl.sSch; if (pl.sMk) T.marksSent = pl.sMk; if (pl.sSub || pl.sSch || pl.sMk) xDirty = false;
-        merge(r.data); save(); chrome(); try { decorateBadges(); if (view === "dash") renderDash(); } catch (_) {}
+        merge(r.data); save(); chrome(); try { decorateBadges(); if (view === "dash") renderDash(); } catch (_) {} try { renderMyProg(); } catch (_) {}
         return true;
       }
       if (r.type === "fail" && r.data && r.data.code === "TAUTH") { try { localStorage.removeItem(tokKey()); } catch (_) {} }
@@ -7054,7 +7321,7 @@ body.fx-nocopy input,body.fx-nocopy textarea,body.fx-nocopy [contenteditable="tr
   }
   const started = {};
   function onState() {
-    chrome(); sbSync(); try { decorateBadges(); } catch (_) {}
+    chrome(); sbSync(); try { decorateBadges(); } catch (_) {} try { renderMyProg(); } catch (_) {}
     if (tracked() && !started[phoneOf()]) { started[phoneOf()] = 1; load(); sync(false, true, true); }
     try { askAuth(); } catch (_) {}
   }
@@ -7065,6 +7332,7 @@ body.fx-nocopy input,body.fx-nocopy textarea,body.fx-nocopy [contenteditable="tr
     _setView.apply(this, arguments);
     const d = $("dashPage"); if (d) d.style.display = v === "dash" ? "block" : "none";
     if (v === "dash") { renderDash(); refresh(); }
+    if (v === "courses") { try { renderMyProg(); } catch (_) {} }
     closeMobile(); sbSync();
   };
   const _oLec = window.openLectureById;
@@ -7103,9 +7371,10 @@ body.fx-nocopy input,body.fx-nocopy textarea,body.fx-nocopy [contenteditable="tr
       if (l > 0) el.textContent = (el.dataset.pre || "") + fmtDhms(l);
       else if (!el.dataset.done) { el.dataset.done = "1"; chrome(); if (view === "dash") renderDash(); }
     });
+    if (n % 30 === 0) { try { renderMyProg(); } catch (_) {} }
     if (n % 5 || !tracked() || !subscribed()) return;
     load();
-    if (!document.hidden && ((typeof pvPlayerInstance !== "undefined" && pvPlayerInstance && pvPlayerInstance.playing) || Date.now() - lastAct < 300000)) T.pend += 5;
+    if (!document.hidden && ((typeof pvPlayerInstance !== "undefined" && pvPlayerInstance && pvPlayerInstance.playing) || Date.now() - lastAct < 300000)) { T.pend += 5; dayAdd(5); }
     save();
     if (Date.now() - lastSync > 60000 && (T.pend >= 60 || xDirty || Object.keys(T.dirty).length)) sync(false);
   }, 1000);
@@ -7116,9 +7385,98 @@ body.fx-nocopy input,body.fx-nocopy textarea,body.fx-nocopy [contenteditable="tr
     try { const pl = payload(false, false, tok); fetch(TRK_URL, { method: "POST", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(pl.body) }); T.pend = 0; save(); } catch (_) {}
   });
 
+  /* ============ مستوى تقدمك — الصفحة الرئيسية للمشترك (بره الكورس) ============ */
+  const MP_LV = [{ p: 0, ico: "🌱", t: "بداية الطريق" }, { p: 25, ico: "📖", t: "مجتهد" }, { p: 50, ico: "⭐", t: "متميز" }, { p: 75, ico: "🔥", t: "على القمة" }, { p: 100, ico: "🏆", t: "ختمت المتاح" }];
+  const dayKey = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
+  // تسجيل وقت التواجد على المنصة يوم بيوم (محلياً على الجهاز) عشان منحنى الحضور
+  function dayAdd(s) {
+    T.days = T.days || {};
+    const k = dayKey(nowMs()); T.days[k] = (T.days[k] || 0) + s;
+    const ks = Object.keys(T.days); if (ks.length > 45) ks.sort().slice(0, ks.length - 45).forEach((x) => { delete T.days[x]; });
+  }
+  function mpData() {
+    load();
+    const act = COURSES.filter((c) => { try { return !!c.isActive(currentStudent); } catch (_) { return false; } });
+    let total = 0, done = 0;
+    Object.keys(lectureIndex || {}).forEach((id) => {
+      const l = lectureIndex[id], cs = normCourses(l.courses);
+      if (!act.some((c) => cs.length ? cs.indexOf(c.id) >= 0 : STRICT_COURSES.indexOf(c.id) < 0)) return;
+      total++; if (isDone(id)) done++;
+    });
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const t = nowMs() - i * 864e5, k = dayKey(t);
+      days.push({ s: Math.round((T.days || {})[k] || 0), lbl: i === 0 ? "اليوم" : new Date(t).toLocaleDateString("ar-EG", { weekday: "short", timeZone: "Africa/Cairo" }), today: i === 0 });
+    }
+    return { total, done, left: total - done, pct: total ? done / total * 100 : 0, days, platformSec: ((T.srv && T.srv.platformSec) || 0) + (T.pend || 0) };
+  }
+  function mpSmooth(p, top, base) {
+    const cl = (v) => Math.min(base, Math.max(top, v));
+    let d = "M" + p[0][0].toFixed(1) + "," + p[0][1].toFixed(1);
+    for (let i = 0; i < p.length - 1; i++) {
+      const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
+      d += " C" + (b[0] + (c[0] - a[0]) / 6).toFixed(1) + "," + cl(b[1] + (c[1] - a[1]) / 6).toFixed(1) + " " + (c[0] - (e[0] - b[0]) / 6).toFixed(1) + "," + cl(c[1] - (e[1] - b[1]) / 6).toFixed(1) + " " + c[0].toFixed(1) + "," + c[1].toFixed(1);
+    }
+    return d;
+  }
+  const mpShort = (s) => s < 60 ? "" : s < 3600 ? Math.round(s / 60) + "د" : (Math.round(s / 360) / 10) + "س";
+  function mpPie(pct) {
+    const R = 80, cx = 100, cy = 100, G = "#22c55e", Rd = "#ff0000";
+    const pt = (deg) => { const r = deg * Math.PI / 180; return [cx + R * Math.sin(r), cy - R * Math.cos(r)]; };
+    const lab = (deg, txt) => { const r = deg * Math.PI / 180, q = R * 0.66; return `<text x="${(cx + q * Math.sin(r)).toFixed(1)}" y="${(cy - q * Math.cos(r) + 4).toFixed(1)}">${txt}</text>`; };
+    let body = "";
+    if (pct <= 0) body = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${Rd}"/>` + lab(180, "0.0%");
+    else if (pct >= 99.95) body = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${G}"/>` + lab(180, "100.0%");
+    else {
+      const a = pct * 3.6, e = pt(a);
+      body = `<path d="M${cx},${cy} L${cx},${cy - R} A${R},${R} 0 ${a > 180 ? 1 : 0} 1 ${e[0].toFixed(2)},${e[1].toFixed(2)} Z" fill="${G}"/>` +
+        `<path d="M${cx},${cy} L${e[0].toFixed(2)},${e[1].toFixed(2)} A${R},${R} 0 ${360 - a > 180 ? 1 : 0} 1 ${cx},${cy - R} Z" fill="${Rd}"/>` +
+        `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - R}" stroke="#fff" stroke-width="2"/><line x1="${cx}" y1="${cy}" x2="${e[0].toFixed(2)}" y2="${e[1].toFixed(2)}" stroke="#fff" stroke-width="2"/>` +
+        (pct >= 6 ? lab(a / 2, pct.toFixed(1) + "%") : "") + (100 - pct >= 6 ? lab(a + (360 - a) / 2, (100 - pct).toFixed(1) + "%") : "");
+    }
+    return `<svg class="mp-pie" viewBox="0 0 200 200" role="img" aria-label="نسبة إنجاز المحاضرات">${body}</svg>`;
+  }
+  function mpCurve(days) {
+    const W = 360, H = 200, L = 38, R = 14, Tp = 28, B = 34, pw = W - L - R, ph = H - Tp - B, base = Tp + ph;
+    const mins = days.map((d) => d.s / 60), mx = Math.max.apply(null, mins);
+    const st = [10, 15, 30, 60, 90, 120, 180, 240, 360, 480, 720].find((s) => s * 4 >= mx) || 720, yMax = st * 4;
+    const X = (i) => W - R - 10 - i * ((pw - 24) / 6), Y = (m) => base - (m / yMax) * ph;
+    const pts = mins.map((m, i) => [X(i), Y(m)]);
+    const tk = (m) => m >= 60 ? (Math.round(m / 6) / 10) + "س" : m + "د";
+    const grid = [0, 1, 2, 3, 4].map((k) => { const m = st * k, y = Y(m); return `<line class="gl" x1="${L}" x2="${W - R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text x="${L - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end">${m ? tk(m) : "0"}</text>`; }).join("");
+    const line = mpSmooth(pts, Tp, base), area = line + ` L${pts[6][0].toFixed(1)},${base} L${pts[0][0].toFixed(1)},${base} Z`;
+    const marks = days.map((d, i) => `<text x="${X(i).toFixed(1)}" y="${H - 12}" text-anchor="middle" class="${d.today ? "td" : ""}">${d.lbl}</text>` +
+      (d.s >= 60 ? `<text class="v" x="${X(i).toFixed(1)}" y="${(Y(mins[i]) - 9).toFixed(1)}" text-anchor="middle">${mpShort(d.s)}</text>` : "") +
+      `<circle class="dt ${d.today ? "td" : ""}" cx="${X(i).toFixed(1)}" cy="${Y(mins[i]).toFixed(1)}" r="${d.today ? 5.5 : 4}"><title>${d.lbl}: ${fmtHM(d.s)}</title></circle>`).join("");
+    return `<svg class="mp-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="منحنى حضورك على المنصة"><defs><linearGradient id="mpAr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e" stop-opacity=".38"/><stop offset="1" stop-color="#22c55e" stop-opacity="0"/></linearGradient></defs>${grid}<path class="ar" d="${area}" fill="url(#mpAr)"/><path class="ln" d="${line}"/>${marks}</svg>`;
+  }
+  function renderMyProg() {
+    const host = $("myProg"); if (!host) return;
+    if (!currentStudent || !(subscribed() || isAdminUser())) { host.style.display = "none"; return; }
+    const D = mpData(), pct = Math.min(100, D.pct);
+    let lv = MP_LV[0], next = null;
+    MP_LV.forEach((x, i) => { if (D.total && pct >= x.p && (x.p < 100 || pct >= 100)) { lv = x; next = MP_LV[i + 1] || null; } });
+    const nodes = MP_LV.map((x) => `<div class="mp-node ${lv.p >= x.p && D.total ? "on" : ""}" style="right:${x.p}%"><div class="mp-dot">${x.ico}</div><span>${x.t}</span></div>`).join("");
+    const msg = !D.total ? "لسه مفيش محاضرات منشورة في كورساتك — أول ما تنزل هتبدأ رحلتك 🌟"
+      : D.left <= 0 ? "ما شاء الله! خلّصت كل المحاضرات المتاحة 🎉 ربنا يزيدك علماً"
+      : next ? `كمّل ${Math.max(1, Math.ceil(next.p * D.total / 100) - D.done)} فيديو كمان وتوصل لمستوى «${next.t}» ${next.ico}` : "كمّل يا بطل 💪";
+    const wk = D.days.reduce((s, d) => s + d.s, 0), best = D.days.reduce((b, d) => d.s > b.s ? d : b, D.days[0]);
+    const curve = `<div class="mp-card"><h3>📈 حضورك على المنصة</h3><div class="mp-sub">الوقت اللي قضيته على المنصة في آخر ٧ أيام</div>${mpCurve(D.days)}
+      <div class="mp-foot"><div><b>${wk ? fmtHM(wk) : "—"}</b>إجمالي الأسبوع</div><div><b>${wk ? fmtHM(Math.round(wk / 7)) : "—"}</b>متوسط اليوم</div><div><b>${best.s ? best.lbl : "—"}</b>أكتر يوم</div></div>
+      ${wk ? "" : '<div class="mp-note">افتح المنصة وذاكر وهتشوف منحنى حضورك بيتكوّن هنا 👆</div>'}</div>`;
+    const html = `<div class="mp-top"><div class="mp-head"><div><h2>مستوى <span>تقدمك</span></h2><p>وصلت لفين في المنصة كلها؟ كمّل وزوّد مستواك</p></div><div class="mp-level">${lv.ico} ${lv.t}</div></div>
+      <div class="mp-stats"><div class="mp-st"><i>🎯</i><b>${Math.round(pct)}%</b><small>تقدمك الكلي</small></div><div class="mp-st"><i>🎬</i><b>${D.done}<small style="font-size:14px"> / ${D.total}</small></b><small>فيديو شاهدته</small></div><div class="mp-st"><i>⏳</i><b>${Math.max(0, D.left)}</b><small>فيديو متبقي</small></div><div class="mp-st"><i>⏱️</i><b style="font-size:17px;padding:4px 0">${fmtHM(D.platformSec)}</b><small>وقتك على المنصة</small></div></div>
+      <div class="mp-road"><div class="mp-rail"><div class="mp-fill" style="--w:${pct}%"></div></div><div class="mp-me" style="right:${pct}%">إنت هنا</div>${nodes}</div><div class="mp-msg">${msg}</div></div>
+      <div class="mp-grid"><div class="mp-card"><h3>🎯 نسبة إنجاز المحاضرات</h3><div class="mp-sub">من إجمالي المحاضرات المتاحة في اشتراكاتك</div>${mpPie(pct)}
+      <div class="mp-lg"><span><i style="background:#22c55e"></i>تم إنجازه (${D.done})</span><span><i style="background:#ff0000"></i>متبقي (${Math.max(0, D.left)})</span></div></div>${curve}</div>`;
+    host.style.display = "block";
+    if (host._h !== html) { host._h = html; host.innerHTML = html; }
+  }
+
   /* ============ تهيئة ============ */
   const dp = document.createElement("div"); dp.className = "container"; dp.id = "dashPage"; dp.style.display = "none";
   $("accountPage").insertAdjacentElement("afterend", dp);
+  const mpEl = document.createElement("section"); mpEl.id = "myProg"; $("heroSec").insertAdjacentElement("afterend", mpEl);
   const wb = document.createElement("div"); wb.className = "trk-warn-bar"; wb.id = "trkWarnBar"; wb.setAttribute("role", "alert");
   $("verseBanner").insertAdjacentElement("afterend", wb);
   buildSidebar();
@@ -9528,6 +9886,12 @@ const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz1aEZOg4m8SJoNNw2W
 .pc-btn.free{background:#2e7d32}.pc-btn.pay{background:#ef6c00}.pc-btn.sec{background:#78909c}
 .pc-empty{grid-column:1/-1;text-align:center;padding:30px 12px;opacity:.9;line-height:1.9}
 body.fx-hoverlift .pc-card:hover{translate:0 -4px}
+.pc-head{position:relative;padding:22px 0;text-align:right;color:#1f2a44}
+.pc-head::before,.pc-head::after{content:"";position:absolute;right:0;height:4px;border-radius:2px;background:#e0e4ea}
+.pc-head::before{top:0;width:min(150px,40%);box-shadow:0 -8px 0 -0px transparent}
+.pc-head::after{bottom:0;width:min(150px,40%)}
+.pc-head b{color:var(--primary-color)}
+[data-theme="dark"] .pc-head{color:#e6eee8}
 @keyframes pcIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.pc-card{animation:none}}
 </style>
@@ -9541,14 +9905,17 @@ body.fx-hoverlift .pc-card:hover{translate:0 -4px}
   var $ = function (id) { return document.getElementById(id); };
   var pro = function () { try { return typeof fxFlag === "function" ? fxFlag("proCourses") : true; } catch (_) { return true; } };
   function fmt(ts) { try { return new Date(ts).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); } catch (_) { return ""; } }
-  function stats(c) { // آخر تحديث وعدد المحاضرات المنشورة في الكورس
+  function stats(c) { // آخر تحديث وعدد المحاضرات المنشورة في الكورس (من نفس القائمة المدمجة اللي بتظهر جوه الكورس: اليدوي + الجدول)
     var best = 0, n = 0;
     try {
-      var now = Date.now() + (typeof timeOffset === "number" ? timeOffset : 0);
-      (sheetLectures || []).forEach(function (l) {
+      var now = nowMs();
+      Object.keys(lectureIndex || {}).forEach(function (id) {
+        var l = lectureIndex[id];
         var inC = (l.courses && l.courses.length) ? l.courses.indexOf(c.id) >= 0 : STRICT_COURSES.indexOf(c.id) < 0;
-        if (!inC) return; var t = timeOf(l);
-        if (t && t <= now) { n++; if (t > best) best = t; }
+        if (!inC) return;
+        n++;
+        var t = timeOf(l);
+        if (t && t <= now && t > best) best = t;
       });
     } catch (_) {}
     return { t: best, n: n };
@@ -9588,6 +9955,86 @@ body.fx-hoverlift .pc-card:hover{translate:0 -4px}
 })();
 </script>
 <!-- --- END PRO COURSES MODULE: JS --- -->
+
+<!-- ===== START: MODULE 2 (JS) سكرول بار + ظهور الكروت + تلوين كلمة العنوان ===== -->
+<script id="uiPolishJs">
+(function(){
+  var root=document.documentElement;
+  /* شريط التقدم */
+  var tick=false;
+  function prog(){
+    var h=root.scrollHeight-window.innerHeight;
+    root.style.setProperty('--scroll',(h>0?Math.min(100,window.scrollY/h*100):0)+'%');
+    tick=false;
+  }
+  window.addEventListener('scroll',function(){ if(!tick){tick=true;requestAnimationFrame(prog);} },{passive:true});
+  prog();
+
+  /* ظهور ناعم + تلوين آخر كلمة في عناوين الأقسام */
+  var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:.1}):null;
+  var n=0;
+  function scan(){
+    document.querySelectorAll('.section-title:not([data-hl])').forEach(function(t){
+      t.setAttribute('data-hl','1');
+      if(t.children.length===0 && t.textContent.trim().split(/\s+/).length>1){
+        var w=t.textContent.trim().split(/\s+/), last=w.pop();
+        t.innerHTML='';
+        t.appendChild(document.createTextNode(w.join(' ')+' '));
+        var s=document.createElement('span'); s.className='hl'; s.textContent=last; t.appendChild(s);
+      }
+    });
+    if(!io) return;
+    document.querySelectorAll('.course-card:not(.rv),.lecture-card:not(.rv),.section-title:not(.rv)').forEach(function(el){
+      el.style.transitionDelay=((n++%4)*80)+'ms';
+      el.classList.add('rv'); io.observe(el);
+    });
+  }
+  var sch=false;
+  new MutationObserver(function(){ if(!sch){sch=true;requestAnimationFrame(function(){sch=false;scan();});} })
+    .observe(document.body,{childList:true,subtree:true});
+  scan();
+})();
+</script>
+<!-- ===== END: MODULE 2 ===== -->
+
+<!-- ===== START: MODULE 4 (JS) تحويل كروت المحاضرات لصفوف قابلة للفتح ===== -->
+<script id="lectureRowsJs">
+(function(){
+  function build(card){
+    if(card.getAttribute('data-acc')) return;
+    var head=card.querySelector('.lecture-header'), acts=card.querySelector('.actions-group'),
+        cm=card.querySelector('.cm-card-row');
+    if(!head||!acts) return;
+    card.setAttribute('data-acc','1'); card.classList.add('lc-row');
+    var main=acts.querySelector('.btn-open-lecture,.btn-subscribe');
+    if(main){
+      main.classList.add('lc-main');
+      var t=(main.textContent||'').trim();
+      if(/الاشتراك مطلوب/.test(t)) main.textContent='🔒 اشترك للمشاهدة'; else if(/دخول المحاضرة/.test(t)) main.textContent='▶ مشاهدة المحاضرة'+(/✓/.test(t)?' ✓':'');
+      head.appendChild(main);
+    }
+    var chev=document.createElement('button');
+    chev.type='button'; chev.className='lc-chev'; chev.setAttribute('aria-label','التفاصيل'); chev.textContent='⌄';
+    chev.addEventListener('click',function(e){ e.stopPropagation(); card.classList.toggle('open'); });
+    head.appendChild(chev);
+    var more=document.createElement('div'); more.className='lc-more';
+    var badge=card.querySelector('.attendance-badge');
+    var info=document.createElement('div'); info.className='lc-info';
+    info.innerHTML='<span>📌 <b>الحالة:</b> '+(badge?badge.textContent.trim():'')+'</span>';
+    more.appendChild(info);
+    more.appendChild(acts); if(cm) more.appendChild(cm);
+    card.appendChild(more);
+  }
+  var sch=false;
+  function scan(){ document.querySelectorAll('.lecture-card:not([data-acc])').forEach(build); }
+  new MutationObserver(function(){ if(!sch){sch=true;requestAnimationFrame(function(){sch=false;scan();});} })
+    .observe(document.body,{childList:true,subtree:true});
+  scan();
+})();
+</script>
+<!-- ===== END: MODULE 4 ===== -->
 
 </body>
 </html>
