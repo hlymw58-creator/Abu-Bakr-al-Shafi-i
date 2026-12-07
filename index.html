@@ -6032,7 +6032,15 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
         youtubeUrl: lpSerialize(ytItems.length === 1 ? [{ url: ytItems[0].url }] : ytItems), releaseAt: at.toISOString(), homeworkLink: lpSerialize(hwItems), pdfLink: pdfLink, courses: courses, course: courses.join(","), quiz: quizPayload, quizId: examId
       } });
       if (!r) return;
-      if (r.type === "ok") { admQDraftClear(id); await loadAdminList(); fetchLectures(); return; }
+      if (r.type === "ok") {
+        admQDraftClear(id); await loadAdminList(); fetchLectures();
+        try { // ★ تحقق: هل ما حُفظ في الشيت يطابق ما أدخلته؟
+          const gid = (r.data && r.data.id) || id, got = adminLectures.find((x) => x.id === gid);
+          const hwGot = String((got && got.homeworkLink) || "").split(/\r?\n/).filter((t) => t.trim()).length;
+          if (!got || String(got.quizId || "") !== examId || hwGot !== hwItems.length) alert("⚠️ الخادم ردّ بنجاح لكن البيانات المحفوظة لا تطابق ما أدخلته (معرّف الامتحان أو الواجب).\nغالباً سكريبت المحاضرات لم يُنشر منه إصدار جديد، أو الرابط في المنصة يشير لسكريبت آخر.");
+        } catch (_) {}
+        return;
+      }
       if (r.type === "fail") { showErr(String(r.message || "").trim() || "تعذر الحفظ، راجع البيانات."); btn.disabled = false; btn.innerText = "حفظ"; return; }
       // لم يصل الرد: قد يكون الحفظ تم فعلاً. نتحقق بصمت من القائمة، ولا نمسح النموذج ولا الاختبار أبداً
       btn.innerText = "جاري التأكد من الحفظ...";
@@ -6040,7 +6048,9 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
       if (chk && chk.type === "ok") {
         const want = at.toISOString(), title = document.getElementById("admTitle").value.trim();
         const hit = (chk.data.lectures || []).find((x) => (id ? x.id === id : true) && String(x.title).trim() === title && String(x.releaseAt) === want
-          && (((x.quiz && x.quiz.questions && x.quiz.questions.length) || 0) === ((quizPayload && quizPayload.questions.length) || 0)));
+          && (((x.quiz && x.quiz.questions && x.quiz.questions.length) || 0) === ((quizPayload && quizPayload.questions.length) || 0))
+          && String(x.quizId || "") === examId
+          && String(x.homeworkLink || "").split(/\r?\n/).filter((t) => t.trim()).length === hwItems.length);
         if (hit) { admQDraftClear(id); await loadAdminList(); fetchLectures(); alert("تم الحفظ بنجاح ✅"); return; }
       }
       showErr("لم يصلنا تأكيد الحفظ، ولم يُحفظ شيء بعد. ما كتبته (بما فيه الاختبار) ما زال محفوظاً هنا — اضغط «حفظ» مرة أخرى. وحتى لو أغلقت الصفحة سيُسترجع الاختبار تلقائياً.");
