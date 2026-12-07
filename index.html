@@ -3459,7 +3459,7 @@ html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
       const variants = codeVariants(codeInput);
       const primary = variants[0];
       const requestId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-      const mk = (c) => ({ action: "activateCode", studentPhone: currentStudent.phone, code: c, requestId });
+      const mk = (c) => ({ action: "activateCode", studentPhone: currentStudent.phone, code: c, requestId, courseId: (typeof activatingCourse !== "undefined" ? activatingCourse : "") });
       const okResult = (data) => ({ type: "ok", data });
  
       let ambiguous = false;
@@ -11170,11 +11170,18 @@ window.addEventListener("load",function(){
     box().innerHTML = '<h3 class="modal-title">توليد أكواد التفعيل</h3>' +
       '<form class="shf-x-form" onsubmit="shfAdmGenerate(event)" novalidate>' +
       '<div class="form-group"><label for="shfGenCount">عدد الأكواد (من 1 إلى 500):</label><input id="shfGenCount" type="number" min="1" max="500" value="10" inputmode="numeric" required></div>' +
+      '<div class="form-group"><label for="shfGenCourse">الكورس الخاص بالأكواد:</label><select id="shfGenCourse">' + shfGenCourseOptions() + '</select></div>' +
       '<div class="form-group"><label for="shfGenExp">تاريخ انتهاء الصلاحية (اختياري):</label><input id="shfGenExp" type="date"></div>' +
       '<div class="form-group"><label for="shfGenNote">ملاحظة للدفعة (اختياري):</label><input id="shfGenNote" maxlength="60" autocomplete="off"></div>' +
       '<button class="btn-submit" type="submit" id="shfGenBtn">توليد الأكواد</button>' + BACK("codes") +
       '</form><div id="shfGenOut" class="shf-x-out" aria-live="polite"></div>';
   };
+
+  function shfGenCourseOptions() {
+    var o = '<option value="ALL">كل الكورسات (كود عام)</option>';
+    (typeof COURSES !== "undefined" ? COURSES : []).forEach(function (c) { o += '<option value="' + esc(c.id) + '">' + esc(c.title) + '</option>'; });
+    return o;
+  }
 
   function showMsg(id, text, bad) {
     var o = document.getElementById(id); if (!o) return;
@@ -11186,13 +11193,14 @@ window.addEventListener("load",function(){
     var n = parseInt(document.getElementById("shfGenCount").value, 10);
     var exp = document.getElementById("shfGenExp").value;
     var note = document.getElementById("shfGenNote").value.trim();
+    var courseId = document.getElementById("shfGenCourse").value || "ALL";
     if (!(n >= 1 && n <= 500)) return showMsg("shfGenOut", "اكتب عدداً صحيحاً بين 1 و 500.", true);
     if (exp) {
       var today = new Date(); today.setHours(0, 0, 0, 0);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(exp) || new Date(exp + "T00:00:00") < today) return showMsg("shfGenOut", "تاريخ الانتهاء لازم يكون اليوم أو بعده.", true);
     }
     var btn = document.getElementById("shfGenBtn"); btn.disabled = true; btn.textContent = "جاري التوليد...";
-    var r = await mAdmin({ action: "adminGenerateCodes", count: n, expiry: exp, note: note });
+    var r = await mAdmin({ action: "adminGenerateCodes", count: n, expiry: exp, note: note, courseId: courseId });
     if (!r) return;
     var b2 = document.getElementById("shfGenBtn"); if (b2) { b2.disabled = false; b2.textContent = "توليد الأكواد"; }
     if (r.type === "transient") return showMsg("shfGenOut", "لم يصل رد من السيرفر. افتح شيت الأكواد وتأكد هل اتضافت أكواد قبل ما تعيد المحاولة، عشان ما يتكررش التوليد.", true);
