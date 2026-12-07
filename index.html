@@ -1786,6 +1786,26 @@ html[data-theme="dark"] #pvOverlay{--lp-bg:#0f1713;--lp-card:#16221b;--lp-text:#
 .pv-video-container iframe { pointer-events: none !important; border: none !important; }
 </style>
 
+<style id="pv-mag-controls">
+/* شريط التقدّم في سطر لوحده فوق الأزرار + إخفاء تلقائي للتحكمات وقت الخمول */
+.pv-video-container .plyr__controls{z-index:10!important;flex-wrap:wrap!important;row-gap:.35rem!important;align-items:center!important;direction:ltr}
+.pv-video-container .plyr__controls .plyr__progress__container{flex:1 0 100%!important;order:-1!important;width:100%!important;min-width:100%!important;margin:0!important;padding:0!important}
+.pv-video-container .plyr__controls .plyr__progress{margin:0!important}
+.pv-video-container .plyr.plyr--hide-controls .plyr__controls{opacity:0!important;pointer-events:none!important;transform:translateY(100%)!important}
+.pv-video-container .plyr__control--overlaid{background:var(--plyr-color-main,#2f9e6e)!important;opacity:.9!important;z-index:10!important}
+.pv-video-container .plyr--full-ui input[type=range]{color:var(--plyr-color-main,#2f9e6e)!important}
+.pv-video-container .plyr:fullscreen,.pv-video-container .plyr.plyr--fullscreen-fallback{display:flex!important;align-items:center!important;justify-content:center!important;background:#000!important}
+.pv-video-container .plyr:fullscreen .plyr__video-wrapper,.pv-video-container .plyr.plyr--fullscreen-fallback .plyr__video-wrapper{width:min(100vw,calc(100vh * 16 / 9))!important;max-height:100%!important;margin:auto!important}
+.pv-video-container #pv-watermark{z-index:30!important;will-change:left,top}
+</style>
+<style id="pvYtExt">
+.pv-facade.pv-yt-ext{cursor:default}
+.pv-facade.pv-yt-ext::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.pv-facade.pv-yt-ext .pv-facade-play{display:none!important}
+.pv-facade .pv-yt-link{display:none}
+.pv-facade.pv-yt-ext .pv-yt-link{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;background:#d32f2f;color:#fff;text-decoration:none;border-radius:14px;padding:14px 24px;box-shadow:0 6px 18px rgba(0,0,0,.4);text-align:center}
+.pv-yt-link b{font-size:clamp(15px,3.6vw,19px)}.pv-yt-link small{font-size:12.5px;opacity:.9}
+</style>
 <style id="heroCss">
 .hero-sec{display:block;margin:96px 0 64px;padding:0;min-height:0}
 .hero-banner{position:relative;width:min(1080px,100%);margin:0 auto;height:465px;border-radius:56px;
@@ -2815,7 +2835,7 @@ html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
         </a>
       </div>
       <div class="ft-bottom">
-        <a class="ft-credit" href="https://www.facebook.com/profile.php?id=100082739823560&amp;locale=ar_AR" target="_blank" rel="noopener noreferrer">Developed by Abdelhalim Elfakhraney</a>
+        <a class="ft-credit" href="https://wa.me/201099442329" target="_blank" rel="noopener noreferrer">Developed by Abdelhalim Elfakhraney</a>
         <span>© <span id="ftYear"></span> منصة الشافعي الصغير — جميع الحقوق محفوظة</span>
       </div>
     </div>
@@ -3075,11 +3095,11 @@ html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
             </div>
             <div class="pv-touch-overlay" id="pvTouchOverlay">
               <div class="pv-touch-zone pv-seek-right" id="pvZoneRight" title="تقديم 10 ثوانٍ">
-                <div class="pv-seek-feedback" id="pvFeedbackRight">+10s</div>
+                <div class="pv-seek-feedback" id="pvFeedbackRight">+15s</div>
               </div>
               <div class="pv-touch-zone pv-play-center" id="pvZoneCenter" title="تشغيل / إيقاف"></div>
               <div class="pv-touch-zone pv-seek-left" id="pvZoneLeft" title="تأخير 10 ثوانٍ">
-                <div class="pv-seek-feedback" id="pvFeedbackLeft">-10s</div>
+                <div class="pv-seek-feedback" id="pvFeedbackLeft">-15s</div>
               </div>
             </div>
             <div id="pvPlayer"></div>
@@ -4562,7 +4582,7 @@ html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
     // بدون ما يقفل نافذة المشغل نفسها
     function pvResetPlayer() {
       clearTimeout(pvYtPauseTimer); clearTimeout(pvNetTimer); pvStarting = false;
-      { const _f = document.getElementById("pvFacade"); if (_f) _f.classList.remove("pv-loading"); }
+      { const _f = document.getElementById("pvFacade"); if (_f) _f.classList.remove("pv-loading", "pv-yt-ext"); }
       document.querySelectorAll(".pv-drive-frame,.pv-drive-shield,.pv-yt-cover,.pv-yt-mask,#pv-watermark").forEach((n) => n.remove());
       if (pvPlayerInstance) {
         try { pvPlayerInstance.pause(); } catch (_) {}
@@ -4573,6 +4593,7 @@ html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
         clearInterval(pvWatermarkInterval);
         pvWatermarkInterval = null;
       }
+      pvUnbindChromeCrop();
       pvCheckPoints = [];
       pvCheckedPoints = new Set();
       const oldPlayerDiv = document.getElementById("pvPlayer");
@@ -4614,6 +4635,7 @@ html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
  
       const facade = document.getElementById("pvFacade");
       facade.style.backgroundImage = `url('https://i.ytimg.com/vi/${videoId}/hqdefault.jpg')`;
+      pvHdPoster(videoId, facade);
       try { pvWarm(); } catch (_) {}
       facade.style.display = "flex";
       document.getElementById("pvTouchOverlay").style.display = "none";
@@ -4621,6 +4643,60 @@ html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
       requestAnimationFrame(pvFitLayout);
     }
  
+    // ===== نظام المشغّل (Mag-style): قص واجهة يوتيوب + علامة مائية متحركة + بوستر HD =====
+    const PV_SEEK = 15;            // التقديم/الرجوع بالثواني
+    const PV_WM_OPACITY = 0.35;    // شفافية العلامة المائية
+    const PV_WM_SPEED = 45;        // سرعة حركة العلامة المائية (بكسل/ثانية)
+    let pvCropCleanup = null;
+
+    // بيتأكد إن الـ iframe جوه حاوية القص (لو يوتيوب حطّه من غيرها) ويمنع أي تفاعل مباشر معاه
+    function pvEnsureChromeCrop(host) {
+      const root = host && host.querySelector(".plyr"); if (!root) return;
+      const embed = root.querySelector(".plyr__video-embed, .plyr__video-wrapper"); if (!embed) return;
+      embed.style.overflow = "hidden";
+      let crop = embed.querySelector(".plyr__video-embed__container");
+      const iframe = embed.querySelector("iframe");
+      if (!crop && iframe && iframe.parentElement === embed) {
+        crop = document.createElement("div"); crop.className = "plyr__video-embed__container";
+        embed.insertBefore(crop, iframe); crop.appendChild(iframe);
+      }
+      if (crop) { crop.style.position = "relative"; crop.style.height = "auto"; crop.style.width = "100%"; crop.style.removeProperty("padding-bottom"); crop.style.removeProperty("transform"); }
+      if (iframe) { iframe.style.pointerEvents = "none"; iframe.setAttribute("tabindex", "-1"); iframe.title = pvPendingTitle || "المحاضرة"; }
+    }
+    function pvBindChromeCrop(player, host) {
+      pvUnbindChromeCrop();
+      let alive = true;
+      const fix = () => { if (alive) pvEnsureChromeCrop(host); };
+      player.on("ready", () => { fix(); setTimeout(fix, 100); setTimeout(fix, 400); setTimeout(fix, 1200); });
+      ["loadedmetadata", "play", "enterfullscreen", "exitfullscreen"].forEach((ev) => player.on(ev, fix));
+      window.addEventListener("resize", fix, { passive: true });
+      window.addEventListener("orientationchange", fix);
+      pvCropCleanup = () => { alive = false; window.removeEventListener("resize", fix); window.removeEventListener("orientationchange", fix); };
+    }
+    function pvUnbindChromeCrop() { if (pvCropCleanup) { try { pvCropCleanup(); } catch (_) {} pvCropCleanup = null; } }
+
+    // علامة مائية بتتحرك بهدوء في كل الفيديو وبترتد من الحواف (شغالة في ملء الشاشة لأنها جوه .plyr)
+    function pvStartWmDrift(wm) {
+      wm.style.transition = "none"; wm.style.right = "auto"; wm.style.opacity = String(PV_WM_OPACITY);
+      let x = Math.random() * 60, y = Math.random() * 40, dx = Math.random() < .5 ? 1 : -1, dy = Math.random() < .5 ? 1 : -1, last = performance.now();
+      return setInterval(() => {
+        const par = wm.parentElement; if (!par || document.hidden) { last = performance.now(); return; }
+        const now = performance.now(), dt = Math.min(0.2, (now - last) / 1000); last = now;
+        const maxX = Math.max(0, par.clientWidth - wm.offsetWidth - 6), maxY = Math.max(0, par.clientHeight - wm.offsetHeight - 6);
+        x += dx * PV_WM_SPEED * dt; y += dy * PV_WM_SPEED * 0.7 * dt;
+        if (x <= 0) { x = 0; dx = 1; } else if (x >= maxX) { x = maxX; dx = -1; }
+        if (y <= 0) { y = 0; dy = 1; } else if (y >= maxY) { y = maxY; dy = -1; }
+        wm.style.left = Math.round(x) + "px"; wm.style.top = Math.round(y) + "px";
+      }, 50);
+    }
+
+    // صورة الغلاف بأعلى جودة متاحة (maxres لو موجودة، وإلا تفضل hqdefault)
+    function pvHdPoster(videoId, el) {
+      const img = new Image();
+      img.onload = () => { if (img.naturalWidth > 120 && pvPendingVideoId === videoId) el.style.backgroundImage = `url('${img.src}')`; };
+      img.src = `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
+    }
+
     // اللحظة الوحيدة اللي فعلاً بيتحمّل فيها المشغل الثقيل (Plyr + iframe يوتيوب)
     function loadPlyr() {
       const SRC = ["https://cdn.plyr.io/3.7.8/plyr.js", "https://cdn.jsdelivr.net/npm/plyr@3.7.8/dist/plyr.min.js", "https://cdnjs.cloudflare.com/ajax/libs/plyr/3.7.8/plyr.min.js"];
@@ -4652,8 +4728,7 @@ html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
       box.appendChild(fr); box.appendChild(shield); box.appendChild(wm);
       document.getElementById("pvFacade").style.display = "none";
       document.getElementById("pvTouchOverlay").style.display = "none";
-      const corners = [{ t: "8%", r: "5%" }, { t: "8%", r: "70%" }, { t: "75%", r: "5%" }, { t: "75%", r: "70%" }]; let c = 0;
-      pvWatermarkInterval = setInterval(() => { c = (c + 1) % 4; wm.style.top = corners[c].t; wm.style.right = corners[c].r; }, 6000);
+      pvWatermarkInterval = pvStartWmDrift(wm);
     }
     // تنبيه صغير (2.5 ثانية) لو النت ضعيف
     function pvNetToast(msg) {
@@ -4693,10 +4768,18 @@ html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
           "progress", "current-time", "mute", "volume",
           "settings", "fullscreen"
         ],
-        seekTime: 10,
+        seekTime: PV_SEEK,
+        title: pvPendingTitle || "المحاضرة",
         settings: isDrive ? ["speed"] : ["quality", "speed"],
-        speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 2] },
-        i18n: { quality: "Video Quality" }
+        speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] },
+        i18n: { quality: "Video Quality", speed: "السرعة", normal: "عادي", rewind: "رجوع {seektime} ثانية", fastForward: "تقديم {seektime} ثانية", play: "تشغيل", pause: "إيقاف", mute: "كتم", unmute: "إلغاء الكتم", enterFullscreen: "ملء الشاشة", exitFullscreen: "خروج من ملء الشاشة", settings: "الإعدادات" },
+        hideControls: true,
+        clickToPlay: true,
+        keyboard: { focused: true, global: false },
+        tooltips: { controls: true, seek: true },
+        fullscreen: { enabled: true, fallback: true, iosNative: false },
+        storage: { enabled: false },
+        ratio: "16:9"
       };
       if (!isDrive) plyrOptions.quality = { default: pvQuality, options: PV_QUALITIES, forced: true, onChange: () => {} };
 
@@ -4726,11 +4809,15 @@ html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
           controls: 0,
           disablekb: 1,
           autoplay: 1,
-          playsinline: 1
+          playsinline: 1,
+          fs: 0,
+          enablejsapi: 1,
+          customControls: true
         };
       }
 
       pvPlayerInstance = new Plyr(playerDiv, plyrOptions);
+      if (!isDrive) pvBindChromeCrop(pvPlayerInstance, playerHost);
       // اختيار الطالب من قائمة الجودة (حدث "qualityrequested" يصدر فقط عند اختياره هو، لا عند تغيّر يوتيوب التلقائي)
       if (!isDrive) pvPlayerInstance.on("qualityrequested", (e) => { const q = e && e.detail && e.detail.quality; if (q != null) pvApplyQuality(q); });
 
@@ -4774,18 +4861,7 @@ html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
         playerDiv.addEventListener("error", () => { clearTimeout(failTimer); fallback(); });
       }
 
-      const cornerPositions = [
-        { top: "8%", right: "5%" },
-        { top: "8%", right: "70%" },
-        { top: "75%", right: "5%" },
-        { top: "75%", right: "70%" }
-      ];
-      let currentCorner = 0;
-      pvWatermarkInterval = setInterval(() => {
-        currentCorner = (currentCorner + 1) % cornerPositions.length;
-        watermarkDiv.style.top = cornerPositions[currentCorner].top;
-        watermarkDiv.style.right = cornerPositions[currentCorner].right;
-      }, 6000);
+      pvWatermarkInterval = pvStartWmDrift(watermarkDiv);
 
       pvPlayerInstance.on("loadedmetadata", () => {
         const duration = pvPlayerInstance.duration;
@@ -4916,11 +4992,11 @@ html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
       zoneCenter.replaceWith(newCenter);
  
       newRight.addEventListener("click", () => {
-        if (pvPlayerInstance) pvPlayerInstance.forward(10);
+        if (pvPlayerInstance) pvPlayerInstance.forward(PV_SEEK);
         pvTriggerFeedback(document.getElementById("pvFeedbackRight"));
       });
       newLeft.addEventListener("click", () => {
-        if (pvPlayerInstance) pvPlayerInstance.rewind(10);
+        if (pvPlayerInstance) pvPlayerInstance.rewind(PV_SEEK);
         pvTriggerFeedback(document.getElementById("pvFeedbackLeft"));
       });
       newCenter.addEventListener("click", () => {
@@ -5298,6 +5374,16 @@ html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
       m.style.display = "flex";
     }
 
+    // بيحوّل واجهة الفيديو لزرار "شاهد على يوتيوب" بدل تشغيله جوه المنصة
+    function pvShowYtLink(v) {
+      pvPendingVideoId = null; // يمنع تشغيل المشغّل لو الطالب داس على الصورة
+      const f = document.getElementById("pvFacade"); if (!f) return;
+      f.classList.add("pv-yt-ext"); f.style.display = "flex";
+      let a = f.querySelector(".pv-yt-link");
+      if (!a) { a = document.createElement("a"); a.className = "pv-yt-link"; a.target = "_blank"; a.rel = "noopener noreferrer"; a.onclick = (e) => e.stopPropagation(); f.appendChild(a); }
+      a.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(v.yid);
+      a.innerHTML = '<b>▶ شاهد المحاضرة على يوتيوب</b><small>الملفات والامتحانات موجودة تحت 👇</small>';
+    }
     async function openLectureById(id, vidIdx) {
       const l = lectureIndex[id]; if (!l) return;
       if (!requireActivated()) return; // غير مشترك: عرض العناوين فقط ومنع التشغيل
@@ -5319,7 +5405,9 @@ html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
       await ytMarkPublic(vids);
       if (vidIdx == null && vids[vi].pub) { const k = vids.findIndex(function (v) { return !v.pub; }); if (k >= 0) vi = k; }
       cmPlayerLec = id;
-      if (vids[vi].pub) { ytOpenModal(vids[vi], l.title); return; } // علني على يوتيوب: زرار فتح بدل التشغيل جوه المنصة
+      if (vids[vi].pub) { // علني على يوتيوب: صفحة المحاضرة كاملة (PDF/امتحانات) + زرار يفتح الفيديو على يوتيوب بدل التشغيل
+        lpOpen(id, vids, vi); openProtectedPlayer(vids[vi].url, l.title); pvShowYtLink(vids[vi]); return;
+      }
       lpOpen(id, vids, vi);
       openProtectedPlayer(vids[vi].url, l.title);
       { // تشغيل فوري زي يوتيوب (إلا درايف على الموبايل لأنه بيفتح تطبيق الدرايف)
@@ -11272,5 +11360,193 @@ window.addEventListener("load",function(){
   };
 })();
 </script>
+<style id="upStyle">
+/* ===== ملف المستخدم (تصميم بسايدبار) ===== */
+#accountPage.up-on{max-width:1180px}
+.up-band{height:120px;border-radius:14px 14px 0 0;background:linear-gradient(135deg,#1b5e20,#43a047);margin-top:8px}
+.up-wrap{background:var(--card-bg,#fff);border-radius:14px;margin:-60px 14px 20px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.1);position:relative}
+.up-pill{display:flex;width:max-content;margin:0 auto 18px;align-items:center;gap:10px;padding:6px 8px 6px 18px;border-radius:999px;background:var(--card-bg,#fff);box-shadow:0 3px 12px rgba(0,0,0,.14);font-weight:800}
+.up-pill i{width:32px;height:32px;border-radius:50%;background:#1b5e20;color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal}
+.up-grid{display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:start}
+.up-nav{display:flex;flex-direction:column;gap:8px;position:sticky;top:80px}
+.up-nav button{font-family:inherit;font-size:13.5px;font-weight:700;text-align:right;padding:10px 14px;border-radius:8px;border:1px solid rgba(128,128,128,.2);background:var(--card-bg,#fff);color:inherit;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.up-nav button.on{background:#1b5e20;color:#fff;border-color:#1b5e20}
+.up-nav button.out{color:#c62828}
+.up-main{min-width:0}
+.up-card{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid rgba(128,128,128,.2);padding-bottom:14px}
+.up-card h3{margin:0 0 8px;font-size:1.15rem}.up-card p{margin:3px 0;font-size:13.5px;opacity:.85}
+.up-av{width:110px;height:110px;border-radius:14px;border:3px solid #1b5e20;background:#e8f5e9 center/cover;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:800;color:#1b5e20;flex-shrink:0}
+.up-h{text-align:center;font-weight:800;font-size:1.2rem;margin:22px 0 14px}.up-h b{color:#2e7d32}
+.up-rings{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
+.up-ring{--p:0;--c:#e53935;width:96px;height:96px;margin:0 auto 8px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(128,128,128,.18) 0);display:flex;align-items:center;justify-content:center}
+.up-ring span{width:76px;height:76px;border-radius:50%;background:var(--card-bg,#fff);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.up-rings small{display:block;font-weight:700;font-size:12.5px}.up-rings em{display:inline-block;margin-top:5px;font-style:normal;font-size:11.5px;border:1px solid var(--c);border-radius:999px;padding:1px 10px}
+.up-line{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid rgba(128,128,128,.15);font-size:14px}
+.up-line b{border:2px solid var(--c,#1b5e20);border-radius:999px;padding:2px 12px;font-size:12.5px;white-space:nowrap}
+.up-form{max-width:440px;margin:0 auto}.up-form .btn-submit{margin-top:6px}
+.up-tw{overflow-x:auto;border-radius:10px;border:1px solid rgba(128,128,128,.2)}
+.up-t{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+.up-t th{padding:11px 8px;text-align:center;font-weight:800;background:rgba(128,128,128,.08)}
+.up-t td{padding:10px 8px;text-align:center;border-top:1px solid rgba(128,128,128,.15)}
+.up-t tr:nth-child(even) td{background:rgba(128,128,128,.07)}
+.up-red{color:#c62828}.up-tag{background:#1b5e20;color:#fff;border-radius:6px;padding:2px 8px;font-size:11.5px}
+.up-pg{display:flex;gap:10px;justify-content:flex-start;align-items:center;padding:10px;font-size:12.5px}
+.up-pg button{border:0;background:none;color:inherit;cursor:pointer;font-size:16px;padding:2px 6px}.up-pg button:disabled{opacity:.3}
+.up-xl{background:#26a69a;color:#fff;border:0;border-radius:6px;padding:7px 14px;font-family:inherit;font-weight:700;cursor:pointer;margin-bottom:12px}
+.up-empty{text-align:center;padding:40px 10px;opacity:.75;font-weight:700}
+.up-cs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.up-c{border:1px solid rgba(128,128,128,.25);border-radius:12px;overflow:hidden;cursor:pointer}
+.up-c div{height:120px;background:#1b5e20 center/cover;display:flex;align-items:center;justify-content:center;font-size:44px}
+.up-c p{margin:0;padding:10px 12px;font-weight:800;font-size:14px}
+.up-alert{border-radius:8px;padding:6px 12px;color:#fff;font-size:13px;font-weight:700;display:inline-block;margin:4px 0}
+@media(max-width:760px){.up-grid{grid-template-columns:1fr}.up-nav{position:static;flex-direction:row;overflow-x:auto;padding-bottom:4px}.up-nav button{flex:0 0 auto}.up-rings{grid-template-columns:1fr 1fr 1fr}.up-ring{width:78px;height:78px}.up-ring span{width:62px;height:62px;font-size:13px}.up-wrap{margin:-60px 6px 16px;padding:12px}}
+</style>
+<script>
+/* ===== ملف المستخدم: نفس فكرة صفحة الحساب في المنصات الكبيرة (سايدبار + إحصائيات + جداول) ===== */
+(function () {
+  "use strict";
+  const esc = (x) => (typeof escapeHtml === "function" ? escapeHtml(String(x == null ? "" : x)) : String(x));
+  const TABS = [["profile", "ملف المستخدم"], ["code", "شحن كود"], ["pass", "تغيير كلمة المرور"], ["courses", "كورساتي"], ["security", "الأمان وتاريخ تسجيل الدخول"], ["views", "تفاصيل المشاهدات"], ["subs", "الاشتراكات"], ["exams", "نتائج الامتحانات"]];
+  let tab = "profile", page = 0;
+  const ph = () => (currentStudent ? normalizePhone(currentStudent.phone || "") : "");
+  const trk = () => { try { return JSON.parse(localStorage.getItem("trk_v1_" + ph()) || "null") || { lec: {} }; } catch (_) { return { lec: {} }; } };
+  const rsum = (r) => (r || []).reduce((a, x) => a + Math.max(0, (x[1] || 0) - (x[0] || 0)), 0);
+  const fmtD = (t) => t ? new Date(t).toLocaleString("ar-EG", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "—";
+  const fmtM = (s) => { const m = Math.round(s / 60); return m < 1 ? "أقل من دقيقة" : m < 60 ? m + " دقيقة" : (m / 60).toFixed(1) + " ساعة"; };
+
+  // سجل الدخول على هذا الجهاز (أول فتح في كل جلسة)
+  const logKey = () => "acc_log_" + ph();
+  function device() {
+    const u = navigator.userAgent;
+    const os = /Windows NT 10/.test(u) ? "Windows 10/11" : /Windows/.test(u) ? "Windows" : /Android ([\d.]+)/.test(u) ? "Android " + RegExp.$1 : /iPhone|iPad/.test(u) ? "iOS" : /Mac OS X/.test(u) ? "macOS" : /Linux/.test(u) ? "Linux" : "غير معروف";
+    const br = /Edg\/(\d+)/.test(u) ? "Edge " + RegExp.$1 : /OPR\/(\d+)/.test(u) ? "Opera " + RegExp.$1 : /SamsungBrowser\/(\d+)/.test(u) ? "Samsung " + RegExp.$1 : /Chrome\/(\d+)/.test(u) ? "Chrome " + RegExp.$1 : /Firefox\/(\d+)/.test(u) ? "Firefox " + RegExp.$1 : /Safari/.test(u) ? "Safari" : "متصفح";
+    const type = /iPad|Tablet/.test(u) ? "Tablet" : /Mobi|Android|iPhone/.test(u) ? "Mobile" : "Desktop";
+    return { type, os, br };
+  }
+  function getLog() { try { return JSON.parse(localStorage.getItem(logKey()) || "[]"); } catch (_) { return []; } }
+  function logVisit() {
+    if (!currentStudent || sessionStorage.getItem("acc_logged")) return;
+    const l = getLog(), d = device(); l.unshift(Object.assign(d, { at: Date.now(), last: Date.now() }));
+    try { localStorage.setItem(logKey(), JSON.stringify(l.slice(0, 30))); sessionStorage.setItem("acc_logged", "1"); } catch (_) {}
+  }
+  setInterval(() => { if (!currentStudent || document.hidden) return; const l = getLog(); if (l[0]) { l[0].last = Date.now(); try { localStorage.setItem(logKey(), JSON.stringify(l)); } catch (_) {} } else logVisit(); }, 60000);
+
+  // حفظ أماكن النماذج الأصلية (كود التفعيل/كلمة المرور) عشان نعرضها جوه الصفحة ونرجّعها لمكانها
+  const homes = {};
+  function borrow(id, host) { const f = document.getElementById(id); if (!f || !host) return; if (!homes[id]) homes[id] = f.parentNode; host.appendChild(f); }
+  function giveBack() { Object.keys(homes).forEach((id) => { const f = document.getElementById(id); if (f && f.parentNode !== homes[id]) homes[id].appendChild(f); }); }
+
+  function table(cols, rows, name) {
+    const n = rows.length, P = 10, pages = Math.max(1, Math.ceil(n / P)); if (page >= pages) page = pages - 1;
+    const sl = rows.slice(page * P, page * P + P);
+    return `<button class="up-xl" onclick="upCsv('${name}')">تحميل ملف اكسل</button><div class="up-tw"><table class="up-t"><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr>${sl.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>
+      <div class="up-pg"><span>صفوف الصفحة: ${P}</span><span>${n ? page * P + 1 : 0}–${Math.min(n, page * P + P)} من ${n}</span>
+      <button ${page ? "" : "disabled"} onclick="upPage(-1)">›</button><button ${page < pages - 1 ? "" : "disabled"} onclick="upPage(1)">‹</button></div></div>`;
+  }
+  let csvData = {};
+  window.upCsv = function (name) {
+    const d = csvData[name]; if (!d) return;
+    const strip = (x) => String(x).replace(/<[^>]*>/g, "").replace(/"/g, '""');
+    const csv = "\ufeff" + [d.cols].concat(d.rows).map((r) => r.map((c) => `"${strip(c)}"`).join(",")).join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = name + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  window.upPage = function (d) { page += d; draw(); };
+  window.upTab = function (t) { tab = t; page = 0; draw(); const m = document.querySelector(".up-main"); if (m && innerWidth < 760) m.scrollIntoView({ behavior: "smooth", block: "start" }); };
+
+  function ring(p, c, top, lbl, tag) { return `<div><div class="up-ring" style="--p:${p};--c:${c}"><span>${p}%</span></div><small>${lbl}</small><em style="--c:${c}">${tag}</em></div>`; }
+
+  function viewsRows() {
+    const T = trk(), ids = Object.keys(T.lec || {});
+    return ids.map((id) => ({ id, r: T.lec[id] })).sort((a, b) => (b.r.updated || 0) - (a.r.updated || 0));
+  }
+
+  function body() {
+    const s = currentStudent || {}, img = typeof getAvatar === "function" ? getAvatar() : "";
+    if (tab === "profile") {
+      const vr = viewsRows(), watched = vr.filter((x) => x.r.done || x.r.legacy).length, tot = Math.max(vr.length, watched);
+      const st = typeof profileStats === "function" ? profileStats() : { pct: 0 };
+      const q = Object.values(typeof quizResults === "object" ? quizResults : {}), qp = q.filter((r) => r.passed).length;
+      const avg = q.length ? Math.round(q.reduce((a, r) => a + Number(r.firstPercent || r.bestPercent || 0), 0) / q.length) : 0;
+      const secs = vr.reduce((a, x) => a + rsum(x.r.ranges), 0);
+      return `<div class="up-card"><div><h3>${esc(s.name || "طالب")}</h3><p>📞 <span dir="ltr">${esc(s.phone || "—")}</span></p><p>👨‍👩‍👦 ولي الأمر: <span dir="ltr">${esc(s.parentPhone || "—")}</span></p>
+        <p>📍 ${esc(s.governorate || "—")} — 🎓 ${esc(typeof gradeLabel === "function" ? gradeLabel(resolveGrade(s)) : "")}</p>
+        <p><a href="javascript:void 0" onclick="renderAccountEdit()">✏️ تعديل البيانات</a> · <a href="javascript:void 0" onclick="upTab('pass')">🔒 تغيير كلمة المرور</a></p></div>
+        <div class="up-av" style="${img ? `background-image:url('${img}')` : ""}">${img ? "" : esc((s.name || "ط").charAt(0))}</div></div>
+        <div class="up-h">⭐ احصائيات <b>كورساتك</b> ⭐</div>
+        <div class="up-rings">${ring(st.pct || 0, "#e53935", 0, "نسبة المحاضرات اللي خلصتها", (st.done || 0) + " محاضرة")}${ring(q.length ? Math.round(qp / q.length * 100) : 0, "#00acc1", 0, "الاختبارات اللي نجحت فيها", qp + " من " + q.length)}${ring(avg, "#8e24aa", 0, "متوسط درجاتك", avg >= 85 ? "شاطر جداً 💚" : avg >= 50 ? "كمّل 💪" : "يلا بينا")}</div>
+        <div class="up-h">⭐ احصائياتك على <b>المنصة</b> ⭐</div>
+        <div class="up-line">إجمالي مدة مشاهدة المحاضرات<b style="--c:#e53935">${fmtM(secs)}</b></div>
+        <div class="up-line">عدد الفيديوهات اللي فتحتها<b style="--c:#fbc02d">${vr.length} فيديو</b></div>
+        <div class="up-line">عدد الفيديوهات اللي خلصتها<b style="--c:#00acc1">${watched} من ${tot}</b></div>
+        <div class="up-line">عدد الاختبارات اللي حليتها<b style="--c:#8e24aa">${q.length} اختبار</b></div>
+        <div class="acc-sync" id="accSync"></div>`;
+    }
+    if (tab === "code") return `<div class="up-form"><div class="up-h">شحن كود</div><p style="text-align:center;opacity:.8">اكتب كود التفعيل اللي معاك هنا عشان نشحنه على الأكونت بتاعك</p><div id="upCodeHost"></div></div>`;
+    if (tab === "pass") return `<div class="up-form"><div class="up-h">🔒 تعديل <b>كلمة المرور</b></div><div id="upPassHost"></div></div>`;
+    if (tab === "courses") {
+      const on = COURSES.filter((c) => c.isActive(s));
+      return on.length ? `<div class="up-cs">${on.map((c) => `<div class="up-c" onclick="closeAccount();enterCourse('${c.id}')"><div style="${c.cover ? `background-image:url('${c.cover}')` : ""}">${c.cover ? "" : c.icon}</div><p>${esc(c.title)}</p></div>`).join("")}</div>`
+        : `<div class="up-empty">📚 مش مشترك في أي كورس لحد دلوقتي</div>`;
+    }
+    if (tab === "security") {
+      const l = getLog(), today = new Date().toDateString(), wk = Date.now() - 7 * 864e5;
+      const nT = l.filter((x) => new Date(x.at).toDateString() === today).length, nW = l.filter((x) => x.at > wk).length;
+      const cols = ["نوع الجهاز", "نظام التشغيل", "المتصفح", "آخر نشاط", "تاريخ تسجيل الدخول"], rows = l.map((x) => [x.type, x.os, x.br, fmtD(x.last), fmtD(x.at)]);
+      csvData.security = { cols, rows };
+      return `<div style="text-align:center;margin-bottom:14px"><div>مرات الدخول خلال اليوم</div><span class="up-alert" style="background:#e53935">${nT} مرة</span>
+        <div>مرات الدخول خلال الأسبوع</div><span class="up-alert" style="background:#e53935">${nW} مرة</span>
+        <div><span class="up-alert" style="background:#f9a825">⚠️ الحساب مسموح على عدد محدود من الأجهزة — متدّيش بياناتك لحد</span></div></div>${table(cols, rows, "security")}`;
+    }
+    if (tab === "views") {
+      const cols = ["المحاضرة", "المادة", "مدة المشاهدة", "نسبة المشاهدة", "وقت المشاهدة"];
+      const rows = viewsRows().map(({ r }) => { const sec = rsum(r.ranges), p = r.legacy ? 100 : r.dur ? Math.min(100, Math.round(sec / r.dur * 100)) : (r.done ? 100 : 0);
+        return [esc(r.title || "محاضرة"), esc(r.subject || "—"), sec ? fmtM(sec) : `<span class="up-red">— لم يتم تشغيل الفيديو —</span>`, p + "%", fmtD(r.updated || r.first)]; });
+      csvData.views = { cols, rows };
+      return rows.length ? table(cols, rows, "views") : `<div class="up-empty">🎬 لسه ما اتفرجتش على أي محاضرة</div>`;
+    }
+    if (tab === "subs") {
+      const cols = ["اسم الطالب", "اسم الكورس", "طريقة الاشتراك", "الحالة"];
+      const rows = COURSES.filter((c) => c.isActive(s)).map((c) => [esc(s.name || ""), esc(c.title), `<span class="up-tag">${c.free ? "مجاني" : "كود تفعيل"}</span>`, "مُفعّل ✅"]);
+      csvData.subs = { cols, rows };
+      return rows.length ? table(cols, rows, "subs") : `<div class="up-empty">لا يوجد اشتراكات مفعّلة</div>`;
+    }
+    if (tab === "exams") {
+      const map = typeof quizResults === "object" ? quizResults : {}, idx = typeof lectureIndex === "object" ? lectureIndex : {};
+      const cols = ["المحاضرة", "درجتك أول مرة", "النسبة", "عدد المحاولات", "الحالة"];
+      const rows = Object.keys(map).map((id) => { const r = map[id]; return [esc((idx[id] && idx[id].title) || "واجب"), (r.firstScore != null ? r.firstScore + " / " + r.total : "—"), (r.firstPercent != null ? r.firstPercent : r.bestPercent || 0) + "%", r.attempts || 1, r.passed ? `<span class="up-tag">ناجح</span>` : `<span class="up-red">لم يجتز</span>`]; });
+      csvData.exams = { cols, rows };
+      let ex = ""; try { if (window.Exams && Exams.pageHTML) ex = `<div class="up-h">📝 امتحانات المنصة</div>` + Exams.pageHTML(); } catch (_) {}
+      return (rows.length ? `<div class="up-h">نتائج الواجبات</div>` + table(cols, rows, "exams") : "") + ex || `<div class="up-empty">📝 مفيش نتائج امتحانات لحد دلوقتي</div>`;
+    }
+    return "";
+  }
+
+  function draw() {
+    giveBack();
+    const el = document.getElementById("accountPage"); if (!el) return;
+    el.classList.add("up-on");
+    el.innerHTML = `<button class="acc-back" onclick="closeAccount()">← رجوع للمنصة</button><div class="up-band"></div><div class="up-wrap">
+      <div class="up-pill"><i>👤</i>ملف المستخدم</div><div class="up-grid">
+      <nav class="up-nav">${TABS.map((t) => `<button class="${t[0] === tab ? "on" : ""}" onclick="upTab('${t[0]}')">${t[1]}</button>`).join("")}<button class="out" onclick="logout()">تسجيل خروج</button></nav>
+      <section class="up-main">${body()}</section></div></div>`;
+    if (tab === "code") borrow("codeForm", document.getElementById("upCodeHost"));
+    if (tab === "pass") { const f = document.querySelector("#passModal form"); if (f) { f.id = f.id || "passForm"; borrow(f.id, document.getElementById("upPassHost")); } }
+  }
+
+  // استبدال عرض الحساب القديم بالتصميم الجديد (التعديل وحفظ البيانات وكلمة المرور بنفس الدوال الأصلية)
+  window.renderAccountView = renderAccountView = function () { accMode = "view"; draw(); };
+  const _edit = renderAccountEdit;
+  window.renderAccountEdit = renderAccountEdit = function () { giveBack(); const el = document.getElementById("accountPage"); if (el) el.classList.remove("up-on"); _edit.apply(this, arguments); };
+  const _close = closeAccount;
+  window.closeAccount = closeAccount = function () { giveBack(); _close.apply(this, arguments); };
+  const _cp = closePass; window.closePass = closePass = function () { _cp(); if (view === "account" && tab === "pass") { tab = "profile"; draw(); } };
+  const _oc = openCodeModal; window.openCodeModal = openCodeModal = function () { giveBack(); _oc.apply(this, arguments); };
+  const _op = openPass; window.openPass = openPass = function () { giveBack(); _op.apply(this, arguments); };
+  window.upOpen = function (t) { tab = t || "profile"; openAccount(); };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) logVisit(); });
+  setTimeout(logVisit, 3000);
+})();
+</script>
+
 </body>
 </html>
