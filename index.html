@@ -2612,6 +2612,76 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
 }
 </style>
 
+<style id="shfAdminShellCss">
+/* SHF-ADMIN-SHELL:START — كل الكلاسات تبدأ بـ shf-adm عشان ما تتعارضش مع أي كلاس موجود */
+html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
+#admin-dashboard-view.shf-admin{padding:0!important;background:var(--bg-color)!important;align-items:stretch!important;justify-content:stretch!important;z-index:1500}
+#admin-dashboard-view .shf-adm-shell{display:flex;width:100%;height:100%;min-height:0;color:var(--text-color)}
+#admin-dashboard-view .shf-adm-side{flex:0 0 250px;display:flex;flex-direction:column;gap:6px;padding:20px 12px;background:#13361e;color:#e3f0e6;overflow-y:auto}
+[data-theme="dark"] #admin-dashboard-view .shf-adm-side{background:#0a1810;border-inline-end:1px solid var(--border-color)}
+#admin-dashboard-view .shf-adm-brand{padding:4px 12px 18px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.12)}
+#admin-dashboard-view .shf-adm-brand b{display:block;font-size:20px}
+#admin-dashboard-view .shf-adm-brand small{display:block;opacity:.7;font-size:13px;margin-top:2px}
+#admin-dashboard-view .shf-adm-nav{display:flex;flex-direction:column;gap:4px}
+#admin-dashboard-view .shf-adm-tab,#admin-dashboard-view .shf-adm-return{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:15px;text-align:start;cursor:pointer;transition:background-color .15s}
+#admin-dashboard-view .shf-adm-tab svg,#admin-dashboard-view .shf-adm-return svg{flex:none;opacity:.85}
+#admin-dashboard-view .shf-adm-tab:hover{background:rgba(255,255,255,.07)}
+#admin-dashboard-view .shf-adm-tab.is-active{background:rgba(255,255,255,.13);box-shadow:inset -3px 0 0 #8fd6a0;font-weight:700}
+#admin-dashboard-view .shf-adm-tab:focus-visible,#admin-dashboard-view .shf-adm-return:focus-visible{outline:2px solid #8fd6a0;outline-offset:2px}
+#admin-dashboard-view .shf-adm-return{margin-top:auto;border:1px solid rgba(255,255,255,.22)}
+#admin-dashboard-view .shf-adm-return:hover{background:rgba(255,255,255,.1)}
+#admin-dashboard-view .shf-adm-main{flex:1;min-width:0;overflow-y:auto;padding:28px}
+#admin-dashboard-view #adminBody{max-width:960px!important;width:100%;margin:0 auto;max-height:none!important;overflow:visible!important;animation:none!important;box-shadow:none!important;border:1px solid var(--border-color);border-radius:14px;background:var(--card-bg)!important;color:var(--text-color);padding:26px}
+#admin-dashboard-view .adm-item-row{flex-wrap:wrap}
+#admin-dashboard-view .shf-ytp{flex:1 1 100%;display:flex;gap:12px;align-items:center;padding:8px;border:1px dashed var(--border-color);border-radius:10px;font-size:13px;line-height:1.6}
+#admin-dashboard-view .shf-ytp img{width:128px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;flex:none;background:#000}
+#admin-dashboard-view .shf-ytp small{display:block;opacity:.75}
+#admin-dashboard-view .shf-ytp a{color:var(--accent-color)}
+#admin-dashboard-view .shf-ytp.is-bad{color:var(--danger-color);border-color:var(--danger-color)}
+#admin-dashboard-view .shf-ytp.is-note{opacity:.85}
+@media (max-width:760px){
+  #admin-dashboard-view .shf-adm-shell{flex-direction:column}
+  #admin-dashboard-view .shf-adm-side{flex:0 0 auto;flex-direction:row;align-items:center;gap:4px;padding:8px;overflow-x:auto;overflow-y:hidden}
+  #admin-dashboard-view .shf-adm-brand{display:none}
+  #admin-dashboard-view .shf-adm-nav{flex-direction:row;gap:4px}
+  #admin-dashboard-view .shf-adm-tab,#admin-dashboard-view .shf-adm-return{width:auto;white-space:nowrap;padding:9px 11px;font-size:14px}
+  #admin-dashboard-view .shf-adm-tab.is-active{box-shadow:inset 0 -3px 0 #8fd6a0}
+  #admin-dashboard-view .shf-adm-return{margin-top:0;margin-inline-start:auto}
+  #admin-dashboard-view .shf-adm-main{padding:12px}
+  #admin-dashboard-view #adminBody{padding:16px}
+  #admin-dashboard-view .shf-ytp img{width:96px}
+}
+/* SHF-ADMIN-SHELL:END */
+</style>
+<style id="shfAdminExtCss">
+/* SHF-ADMIN-EXT:START — نماذج توليد الأكواد ووضع الصيانة (كلاسات shf-x فقط) */
+#admin-dashboard-view .shf-x-form textarea,#admin-dashboard-view .shf-x-out textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-color);color:var(--text-color);font:inherit;resize:vertical}
+#admin-dashboard-view .shf-x-out textarea{min-height:180px;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.7}
+#admin-dashboard-view .shf-x-switch{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;margin:12px 0;border:1px solid var(--border-color);border-radius:12px;cursor:pointer}
+#admin-dashboard-view .shf-x-switch input{position:absolute;opacity:0;width:1px;height:1px}
+#admin-dashboard-view .shf-x-track{flex:none;position:relative;width:48px;height:28px;border-radius:28px;background:#8d8d8d;transition:background-color .2s}
+#admin-dashboard-view .shf-x-track::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:inset-inline-start .2s}
+#admin-dashboard-view .shf-x-switch input:checked + .shf-x-track{background:var(--danger-color,#c62828)}
+#admin-dashboard-view .shf-x-switch input:checked + .shf-x-track::after{inset-inline-start:23px}
+#admin-dashboard-view .shf-x-switch input:focus-visible + .shf-x-track{outline:2px solid var(--accent-color,#2e7d32);outline-offset:2px}
+#admin-dashboard-view .shf-x-state{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:700}
+#admin-dashboard-view .shf-x-state.on{background:#fdecea;color:#b71c1c}
+#admin-dashboard-view .shf-x-state.off{background:#e8f5e9;color:#1b5e20}
+[data-theme="dark"] #admin-dashboard-view .shf-x-state.on{background:#3b1514;color:#ffb4ab}
+[data-theme="dark"] #admin-dashboard-view .shf-x-state.off{background:#14301b;color:#a5d6a7}
+#admin-dashboard-view .shf-x-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#admin-dashboard-view .shf-x-actions .btn-submit{flex:1 1 140px;margin:0}
+#admin-dashboard-view .shf-x-note{font-size:13px;opacity:.8;line-height:1.8;margin:6px 0}
+#admin-dashboard-view .shf-x-msg{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--border-color);line-height:1.8}
+#admin-dashboard-view .shf-x-msg.is-bad{color:var(--danger-color,#c62828);border-color:var(--danger-color,#c62828)}
+#shfMaint{position:fixed;inset:0;z-index:2147482000;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;direction:rtl;background:var(--bg-color,#f4f7f5);color:var(--text-color,#1b1b1b)}
+#shfMaint .shf-m-box{max-width:440px}
+#shfMaint svg{width:72px;height:72px;margin-bottom:8px}
+#shfMaint h2{margin:8px 0 12px}
+#shfMaint p{line-height:2;font-size:17px;margin:0 0 18px;white-space:pre-line}
+@media (prefers-reduced-motion:reduce){#admin-dashboard-view .shf-x-track,#admin-dashboard-view .shf-x-track::after{transition:none}}
+/* SHF-ADMIN-EXT:END */
+</style>
 </head>
 <body>
 <div id="hlIntro" aria-hidden="true">
@@ -2968,9 +3038,24 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
     <div class="modal-content qz-modal" id="quizBody"></div>
   </div>
 
-  <div class="modal-overlay" id="adminModal" style="display: none;">
-    <div class="modal-content adm-modal" id="adminBody"></div>
-  </div>
+  <!-- SHF-ADMIN-SHELL: لوحة التحكم بملء الشاشة (نفس id القديم عشان كل الدوال تفضل شغالة) -->
+  <section class="modal-overlay shf-admin" id="admin-dashboard-view" dir="rtl" lang="ar" style="display: none;" role="dialog" aria-modal="true" aria-label="لوحة التحكم">
+    <div class="shf-adm-shell">
+      <aside class="shf-adm-side">
+        <div class="shf-adm-brand"><b>لوحة التحكم</b><small>منصة الشافعي الصغير</small></div>
+        <nav class="shf-adm-nav" aria-label="أقسام لوحة التحكم">
+          <button type="button" class="shf-adm-tab" data-shf-tab="videos"><svg stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg><span>الفيديوهات</span></button>
+          <button type="button" class="shf-adm-tab" data-shf-tab="students"><svg stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 14.5c1.4.7 2.3 2.2 2.6 4.5"/></svg><span>الطلاب</span></button>
+          <button type="button" class="shf-adm-tab" data-shf-tab="codes"><svg stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2"/></svg><span>الأكواد</span></button>
+          <button type="button" class="shf-adm-tab" data-shf-tab="settings"><svg stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>الإعدادات / الحماية</span></button>
+        </nav>
+        <button type="button" class="shf-adm-return" onclick="closeAdminPanel()"><svg stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg><span>العودة للموقع</span></button>
+      </aside>
+      <main class="shf-adm-main">
+        <div class="modal-content adm-modal" id="adminBody"></div>
+      </main>
+    </div>
+  </section>
  
   <!-- نافذة مشغل الفيديو المحمي (يفتح داخل المنصة عند الدخول للمحاضرة) -->
   <div class="pv-overlay" id="pvOverlay">
@@ -3233,6 +3318,7 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
         if (!data || typeof data !== "object") return { type: "transient" };
         if (data.code === "LOCKED" && url === GOOGLE_SCRIPT_URL) { try { setDeviceWarn(3); } catch (_) {} }
         else if (data.code && /^(BANNED)$/.test(data.code) && url === GOOGLE_SCRIPT_URL) { try { handleBlocked(data.code, data.message, payload); } catch (_) {} }
+        else if (data.code === "MAINTENANCE" && url === GOOGLE_SCRIPT_URL) { try { if (window.shfShowMaintenance) window.shfShowMaintenance(data.message); } catch (_) {} }
         if (url === GOOGLE_SCRIPT_URL && data.status === "success" && (data.devWarn || payload.action === "checkStatus" || payload.action === "login")) { try { setDeviceWarn(data.devWarn ? Number(data.devWarn) : 0); } catch (_) {} }
         if (data.status === "success") return { type: "ok", data };
         const msg = String(data.message || "");
@@ -5629,6 +5715,7 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
           '<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end"><button class="adm-btn adm-edit" onclick="admStu(\'edit\',' + i + ')">تعديل</button>' +
           '<button class="adm-btn adm-edit" onclick="admStu(\'pass\',' + i + ')">كلمة سر</button>' +
           (isActivatedValue(u.code) ? '<button class="adm-btn adm-del" onclick="admStu(\'deact\',' + i + ')">إلغاء التفعيل</button>' : '') +
+          '<button class="adm-btn adm-edit" onclick="admStu(\'devreset\',' + i + ')">ريسيت الجهاز</button>' +
           (blocked ? '<button class="adm-btn adm-edit" onclick="admStu(\'unban\',' + i + ')">فك الحظر</button>' : '<button class="adm-btn adm-del" onclick="admStu(\'ban\',' + i + ')">حظر</button>') +
           '<button class="adm-btn adm-del" onclick="admStu(\'del\',' + i + ')">حذف</button></div></div>';
       }).join("") || '<p style="text-align:center;color:#666;padding:14px">لا توجد نتائج.</p>';
@@ -5661,6 +5748,10 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
         if (!confirm("إلغاء تفعيل " + u.name + "؟")) return;
         const rel = confirm("هل تريد إتاحة الكود للاستخدام مرة أخرى؟ (موافق = نعم، إلغاء = يبقى مستهلكاً)");
         if (await admDo({ action: "adminDeactivate", phone: u.phone, releaseCode: rel })) renderStudentsAdmin(); return;
+      }
+      if (op === "devreset") {
+        if (!confirm("مسح الأجهزة المسجلة لـ " + u.name + "؟ سيتمكن من الدخول من جهاز جديد.")) return;
+        if (await admDo({ action: "adminResetDevice", phone: u.phone }, "تم مسح الأجهزة المسجلة.")) renderStudentsAdmin(); return;
       }
       if (op === "ban") {
         const why = prompt("سبب الحظر (اختياري):"); if (why === null) return;
@@ -5805,10 +5896,10 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
  
     function openAdminPanel() {
       if (!isAdminUser() || !lecturesConfigured()) return;
-      document.getElementById("adminModal").style.display = "flex"; admGrade = null; admCourseId = null; admSection = null;
+      document.getElementById("admin-dashboard-view").style.display = "flex"; admGrade = null; admCourseId = null; admSection = null;
       if (adminToken) loadAdminList(); else renderAdminLogin();
     }
-    function closeAdminPanel() { document.getElementById("adminModal").style.display = "none"; }
+    function closeAdminPanel() { document.getElementById("admin-dashboard-view").style.display = "none"; }
  
     function renderAdminLogin(msg) {
       adminBody().innerHTML = `
@@ -10956,6 +11047,222 @@ window.addEventListener("load",function(){
   });
   window.addEventListener("pagehide",function(){mm.revert()});
 });
+</script>
+<script id="shfAdminShellJs">
+/* SHF-ADMIN-SHELL — بيلف لوحة التحكم الموجودة بس، وما بيعيدش تعريف أي دالة قديمة */
+(function () {
+  var modal = document.getElementById("admin-dashboard-view"), body = document.getElementById("adminBody");
+  if (!modal || !body) return;
+  var tabs = modal.querySelectorAll(".shf-adm-tab");
+
+  function setActive(k) { tabs.forEach(function (t) { var on = t.dataset.shfTab === k; t.classList.toggle("is-active", on); if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); }); }
+
+  function hub(title, btns) {
+    body.innerHTML = '<h3 class="modal-title">' + title + '</h3>' + btns.map(function (b) {
+      return '<button class="btn-submit" style="background:' + b[0] + '" onclick="' + b[1] + '">' + b[2] + '<small style="display:block;opacity:.85;font-weight:normal">' + b[3] + '</small></button>';
+    }).join("");
+  }
+
+  var OPEN = {
+    videos: function () { admGrade = null; admCourseId = null; admSection = null; loadAdminList(); },
+    students: function () { admGrade = null; renderStudentsAdmin(); },
+    codes: function () {
+      hub("الأكواد والحسابات", [
+        ["#b71c1c", "renderBlockedAdmin()", "🚨 الحظر وتنبيهات مشاركة الأكواد", "محاولات التسجيل الجديد وتجاوز حد الأجهزة، وقائمة الأرقام المحظورة"],
+        ["#00695c", "admGrade=null;renderStudentsAdmin()", "🔑 تفعيلات الطلاب", "إلغاء تفعيل كود طالب أو تغيير كلمة السر من قائمة الطلاب"],
+        ["#1b5e20", "shfAdmCodes()", "توليد أكواد التفعيل", "إنشاء دفعة أكواد جديدة مع تاريخ انتهاء اختياري"]
+      ]);
+    },
+    settings: function () {
+      hub("الإعدادات والحماية", [
+        ["#0d47a1", "fxOpenAdmin()", "🛡️ الحماية والمؤثرات", "تشغيل وإيقاف الحماية والمؤثرات لكل الطلاب"],
+        ["#4a148c", "renderAnnouncementsAdmin()", "📣 التنبيهات العامة", "الإعلانات اللي بتظهر للطلاب في الموقع"],
+        ["#e65100", "shfAdmMaintenance()", "وضع الصيانة", "إيقاف دخول الطلاب مؤقتاً مع رسالة توضيحية"]
+      ]);
+    }
+  };
+
+  tabs.forEach(function (t) {
+    t.addEventListener("click", function () {
+      var k = t.dataset.shfTab;
+      if (!adminToken) { renderAdminLogin(); return; }
+      setActive(k); OPEN[k](); modal.querySelector(".shf-adm-main").scrollTop = 0;
+    });
+  });
+
+  // التاب النشط بيتحدد من عنوان الصفحة المعروضة، فيفضل صح حتى لو اتنقلت من جوه اللوحة
+  function syncTab() {
+    var h = body.querySelector(":scope > h3.modal-title"); if (!h) return;
+    var t = h.textContent.trim();
+    if (t === "لوحة التحكم") setActive("");
+    else if (/الطلاب|الطالب/.test(t)) setActive("students");
+    else if (/الحظر|الأكواد/.test(t)) setActive("codes");
+    else if (/الحماية|التنبيهات العامة|الإعدادات|الصيانة/.test(t)) setActive("settings");
+    else setActive("videos");
+  }
+
+  // ---------- معاينة فيديو يوتيوب ----------
+  // watch?v= (حتى لو v مش أول باراميتر) / youtu.be / embed / shorts / live / m. / music. / nocookie
+  function shfYtId(u) {
+    u = String(u || "").trim(); if (!u) return "";
+    var m = u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/|v\/|e\/))([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/i);
+    if (m) return m[1];
+    return /^[A-Za-z0-9_-]{11}$/.test(u) ? u : "";
+  }
+  window.shfYtId = shfYtId;
+
+  function preview(input) {
+    var row = input.closest(".adm-item-row"); if (!row || !row.closest("#admBox_yt")) return;
+    var box = row.querySelector(".shf-ytp"), v = input.value.trim();
+    if (!v) { if (box) box.remove(); return; }
+    if (!box) { box = document.createElement("div"); box.setAttribute("aria-live", "polite"); row.appendChild(box); }
+    var id = shfYtId(v);
+    if (id) {
+      if (box.dataset.id === id) return;
+      box.dataset.id = id; box.className = "shf-ytp"; box.innerHTML = "";
+      var img = document.createElement("img");
+      img.src = "https://img.youtube.com/vi/" + id + "/hqdefault.jpg"; img.alt = "صورة الفيديو"; img.loading = "lazy";
+      img.onerror = function () { box.className = "shf-ytp is-bad"; box.textContent = "مفيش صورة لرقم الفيديو ده. راجع الرابط."; box.dataset.id = ""; };
+      var info = document.createElement("div");
+      info.innerHTML = "<b>معاينة الفيديو</b><small dir=\"ltr\">ID: " + id + "</small>";
+      var a = document.createElement("a");
+      a.href = "https://www.youtube.com/watch?v=" + id; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "فتح الفيديو";
+      info.appendChild(a); box.appendChild(img); box.appendChild(info);
+      return;
+    }
+    box.dataset.id = "";
+    if (/drive\.google\.com|docs\.google\.com/i.test(v)) { box.className = "shf-ytp is-note"; box.textContent = "رابط Google Drive: مفيش معاينة، وهيشتغل بمشغّل درايف."; }
+    else if (/youtu/i.test(v)) { box.className = "shf-ytp is-bad"; box.textContent = "رابط يوتيوب ناقص: رقم الفيديو (11 حرف) مش موجود فيه."; }
+    else { box.className = "shf-ytp is-bad"; box.textContent = "الرابط ده مش يوتيوب ولا درايف."; }
+  }
+
+  modal.addEventListener("input", function (e) { if (e.target.matches && e.target.matches("#admBox_yt .ai-url")) preview(e.target); });
+
+  new MutationObserver(function () {
+    syncTab();
+    body.querySelectorAll("#admBox_yt .ai-url").forEach(preview);
+  }).observe(body, { childList: true });
+
+  // قفل سكرول الموقع وهي مفتوحة (openAdminPanel/closeAdminPanel بيغيروا display زي ما هما)
+  new MutationObserver(function () {
+    var open = modal.style.display !== "none";
+    document.documentElement.classList.toggle("shf-adm-open", open);
+    if (open) setActive("videos");
+  }).observe(modal, { attributes: true, attributeFilter: ["style"] });
+})();
+</script>
+<script id="shfAdminExtJs">
+/* SHF-ADMIN-EXT — يضيف صفحات (توليد الأكواد / وضع الصيانة) وشاشة الصيانة للطلاب. لا يعيد تعريف أي دالة قديمة */
+(function () {
+  if (window.__shfAdminExt) return; window.__shfAdminExt = true;
+  var box = function () { return document.getElementById("adminBody"); };
+  var esc = function (v) { return escapeHtml(v == null ? "" : String(v)); };
+  var BACK = function (tab) { return '<button class="btn-submit" type="button" style="background:#757575" onclick="shfAdmBack(\'' + tab + '\')">رجوع</button>'; };
+  var LOADING = '<p style="text-align:center;padding:20px">جاري التحميل...</p>';
+
+  window.shfAdmBack = function (tab) {
+    var t = document.querySelector('#admin-dashboard-view [data-shf-tab="' + tab + '"]');
+    if (t) t.click(); else renderAdminList();
+  };
+
+  // ---------- توليد أكواد التفعيل ----------
+  window.shfAdmCodes = function () {
+    box().innerHTML = '<h3 class="modal-title">توليد أكواد التفعيل</h3>' +
+      '<form class="shf-x-form" onsubmit="shfAdmGenerate(event)" novalidate>' +
+      '<div class="form-group"><label for="shfGenCount">عدد الأكواد (من 1 إلى 500):</label><input id="shfGenCount" type="number" min="1" max="500" value="10" inputmode="numeric" required></div>' +
+      '<div class="form-group"><label for="shfGenExp">تاريخ انتهاء الصلاحية (اختياري):</label><input id="shfGenExp" type="date"></div>' +
+      '<div class="form-group"><label for="shfGenNote">ملاحظة للدفعة (اختياري):</label><input id="shfGenNote" maxlength="60" autocomplete="off"></div>' +
+      '<button class="btn-submit" type="submit" id="shfGenBtn">توليد الأكواد</button>' + BACK("codes") +
+      '</form><div id="shfGenOut" class="shf-x-out" aria-live="polite"></div>';
+  };
+
+  function showMsg(id, text, bad) {
+    var o = document.getElementById(id); if (!o) return;
+    o.innerHTML = '<div class="shf-x-msg' + (bad ? ' is-bad' : '') + '" role="' + (bad ? 'alert' : 'status') + '">' + esc(text) + '</div>';
+  }
+
+  window.shfAdmGenerate = async function (e) {
+    e.preventDefault();
+    var n = parseInt(document.getElementById("shfGenCount").value, 10);
+    var exp = document.getElementById("shfGenExp").value;
+    var note = document.getElementById("shfGenNote").value.trim();
+    if (!(n >= 1 && n <= 500)) return showMsg("shfGenOut", "اكتب عدداً صحيحاً بين 1 و 500.", true);
+    if (exp) {
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(exp) || new Date(exp + "T00:00:00") < today) return showMsg("shfGenOut", "تاريخ الانتهاء لازم يكون اليوم أو بعده.", true);
+    }
+    var btn = document.getElementById("shfGenBtn"); btn.disabled = true; btn.textContent = "جاري التوليد...";
+    var r = await mAdmin({ action: "adminGenerateCodes", count: n, expiry: exp, note: note });
+    if (!r) return;
+    var b2 = document.getElementById("shfGenBtn"); if (b2) { b2.disabled = false; b2.textContent = "توليد الأكواد"; }
+    if (r.type === "transient") return showMsg("shfGenOut", "لم يصل رد من السيرفر. افتح شيت الأكواد وتأكد هل اتضافت أكواد قبل ما تعيد المحاولة، عشان ما يتكررش التوليد.", true);
+    if (r.type !== "ok") return showMsg("shfGenOut", admErrMsg(r), true);
+    var codes = Array.isArray(r.data.codes) ? r.data.codes : [];
+    var out = document.getElementById("shfGenOut");
+    out.innerHTML = '<div class="shf-x-msg" role="status">تم إنشاء ' + codes.length + ' كود.</div>' +
+      '<div class="form-group"><label for="shfGenList">الأكواد:</label><textarea id="shfGenList" readonly dir="ltr"></textarea></div>' +
+      '<div class="shf-x-actions"><button type="button" class="btn-submit" id="shfGenCopy">نسخ الكل</button><button type="button" class="btn-submit" id="shfGenDl" style="background:#37474f">تحميل ملف نصي</button></div>';
+    var ta = document.getElementById("shfGenList"); ta.value = codes.join("\n");
+    document.getElementById("shfGenCopy").onclick = function () {
+      var done = function () { showMsgKeep("تم النسخ."); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); try { document.execCommand("copy"); done(); } catch (_) {} });
+      else { ta.select(); try { document.execCommand("copy"); done(); } catch (_) {} }
+    };
+    document.getElementById("shfGenDl").onclick = function () {
+      var a = document.createElement("a"), url = URL.createObjectURL(new Blob([ta.value + "\n"], { type: "text/plain;charset=utf-8" }));
+      a.href = url; a.download = "codes-" + new Date().toISOString().slice(0, 10) + ".txt"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    };
+    function showMsgKeep(t) { var m = out.querySelector(".shf-x-msg"); if (m) m.textContent = t; }
+  };
+
+  // ---------- وضع الصيانة ----------
+  window.shfAdmMaintenance = async function () {
+    box().innerHTML = LOADING;
+    var r = await mAdmin({ action: "adminGetMaintenance" }); if (!r) return;
+    if (r.type !== "ok") { box().innerHTML = '<h3 class="modal-title">وضع الصيانة</h3><p style="text-align:center;color:#c62828;padding:16px">' + esc(GENERIC_ERROR) + '</p><button class="btn-submit" onclick="shfAdmMaintenance()">إعادة المحاولة</button>' + BACK("settings"); return; }
+    var on = !!r.data.enabled, msg = r.data.message || "";
+    box().innerHTML = '<h3 class="modal-title">وضع الصيانة</h3>' +
+      '<p>الحالة الحالية: <span class="shf-x-state ' + (on ? 'on' : 'off') + '" id="shfMaintState">' + (on ? 'مفعّل' : 'متوقف') + '</span></p>' +
+      '<p class="shf-x-note">عند التفعيل يظهر للطلاب شاشة صيانة ولا يستطيعون تسجيل الدخول أو المتابعة. حساب الأدمن يفضل شغال.</p>' +
+      '<form class="shf-x-form" onsubmit="shfAdmSaveMaintenance(event)">' +
+      '<label class="shf-x-switch" for="shfMaintOn"><input type="checkbox" id="shfMaintOn" role="switch"' + (on ? ' checked' : '') + '><span class="shf-x-track" aria-hidden="true"></span><span>تفعيل وضع الصيانة</span></label>' +
+      '<div class="form-group"><label for="shfMaintMsg">الرسالة اللي تظهر للطلاب (اختياري):</label><textarea id="shfMaintMsg" rows="3" maxlength="200" placeholder="الموقع تحت الصيانة حالياً، نعود قريباً.">' + esc(msg) + '</textarea></div>' +
+      '<button class="btn-submit" type="submit" id="shfMaintSave">حفظ</button>' + BACK("settings") + '</form><div id="shfMaintOut" aria-live="polite"></div>';
+  };
+
+  window.shfAdmSaveMaintenance = async function (e) {
+    e.preventDefault();
+    var on = document.getElementById("shfMaintOn").checked, msg = document.getElementById("shfMaintMsg").value.trim();
+    if (on && !confirm("تفعيل الصيانة هيمنع كل الطلاب من الدخول فوراً. متأكد؟")) return;
+    var btn = document.getElementById("shfMaintSave"); btn.disabled = true;
+    var r = await mAdmin({ action: "adminSetMaintenance", enabled: on, message: msg });
+    if (!r) return;
+    btn = document.getElementById("shfMaintSave"); if (btn) btn.disabled = false;
+    if (r.type !== "ok") return showMsg("shfMaintOut", r.type === "transient" ? GENERIC_ERROR : admErrMsg(r), true);
+    var st = document.getElementById("shfMaintState"); if (st) { st.className = "shf-x-state " + (on ? "on" : "off"); st.textContent = on ? "مفعّل" : "متوقف"; }
+    showMsg("shfMaintOut", on ? "تم تفعيل وضع الصيانة." : "تم إيقاف وضع الصيانة.", false);
+  };
+
+  // ---------- شاشة الصيانة للطلاب ----------
+  var pollTimer = null;
+  function overlay() {
+    var o = document.getElementById("shfMaint");
+    if (o) return o;
+    o = document.createElement("div"); o.id = "shfMaint"; o.setAttribute("role", "alertdialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "shfMaintTitle");
+    o.innerHTML = '<div class="shf-m-box"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M40 12a14 14 0 0 0-12 20L10 50a5 5 0 0 0 7 7l18-18a14 14 0 0 0 20-12l-8 8-7-1-1-7z"/></svg><h2 id="shfMaintTitle">الموقع تحت الصيانة</h2><p id="shfMaintText"></p><button type="button" class="btn-submit" id="shfMaintRetry">إعادة المحاولة</button></div>';
+    document.body.appendChild(o);
+    document.getElementById("shfMaintRetry").onclick = function () { location.reload(); };
+    return o;
+  }
+  window.shfShowMaintenance = function (msg) {
+    var o = overlay(); document.getElementById("shfMaintText").textContent = msg || "نقوم ببعض التحديثات الآن. برجاء المحاولة بعد قليل.";
+    o.style.display = "flex"; document.body.style.overflow = "hidden";
+    if (!pollTimer) pollTimer = setInterval(async function () {
+      var r = await callScript(GOOGLE_SCRIPT_URL, { action: "maintenanceStatus" });
+      if (r.type === "ok" && !r.data.enabled) { clearInterval(pollTimer); pollTimer = null; location.reload(); }
+    }, 60000);
+  };
+})();
 </script>
 </body>
 </html>
