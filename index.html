@@ -3206,7 +3206,7 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
     // بيانات الطالب تبقى محفوظة في المتصفح، ولا يُسجَّل الخروج إلا بضغط زر "تسجيل الخروج".
     function clearSession() {
       try { localStorage.removeItem("shafeei_student"); localStorage.removeItem("shafeei_session"); } catch (_) {}
-      try { Object.keys(localStorage).filter((k) => /^(shafeei_qt_|quiz_state_)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (_) {}
+      try { Object.keys(localStorage).filter((k) => /^(shafeei_qt_|quiz_state_|shafeei_exams_)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (_) {}
     }
     function mergeUser(u) {
       if (!u || !currentStudent) return;
@@ -4035,6 +4035,7 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
         loadAttendance();
         // توزيع الطلبات بدل ما كلها تضرب السيرفر مع بعض لحظة الدخول (Apps Script بيتزحم)
         quizBootstrap();
+        try { Exams.init(); } catch (_) {} // مزامنة امتحاناتي: فتح المنصة
         setTimeout(() => verifyAccountAlive(true), 400 + Math.random() * 600);
         const __idle = (fn, ms) => setTimeout(() => { try { (window.requestIdleCallback || ((f) => f()))(fn); } catch (_) { fn(); } }, ms);
         __idle(loadForumPosts, 3500 + Math.random() * 2500);
@@ -4147,6 +4148,7 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
           loadForumPosts();
           renderAll();
           quizBootstrap();
+          try { Exams.onLogin(); } catch (_) {} // مزامنة امتحاناتي: بعد تسجيل الدخول
           if (isRegisterMode) pushNotif(`تم إنشاء حسابك بنجاح، ${greetWord()} يا ${firstName()}، مرحباً بك في منصة الشافعي الصغير`);
           if (!isRegisterMode) pushNotif(`${greetWord()} يا ${firstName()}، سعدنا بعودتك إلى منصة الشافعي الصغير`);
           showWelcome(runPendingAfterAuth);
@@ -4274,7 +4276,7 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
           actionButtonHTML = lockedBy
             ? `<div class="qz-note bad">🔒 هذه المحاضرة مغلقة — اجتز اختبار «${escapeHtml(lockedBy.title)}» بنسبة ${quizPass}% أو أكثر لفتحها</div>
                <button type="button" class="btn-open-lecture" style="background-color:#757575;" onclick="qzLockedAlert('${escapeHtml(lockedBy.id)}')">🔒 مغلقة حتى اجتياز الاختبار السابق</button>`
-            : subButtonsHTML(lecture, homeworkLink, isAttended) + (lpSubActive(lecture.id) ? "" : qzButtonHTML(lecture));
+            : subButtonsHTML(lecture, homeworkLink, isAttended) + (lpSubActive(lecture.id) ? "" : qzButtonHTML(lecture)) + ((lecture.quizId && window.Exams) ? Exams.lectureButton(lecture) : "");
         }
 
         html += `
@@ -5411,7 +5413,7 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
         timeOffset = isFinite(off) ? off : 0;
         sheetLectures = r.data.lectures.map((l) => ({
           id: String(l.id), title: String(l.title || ""), subject: l.subject, link: l.link || "",
-          homeworkLink: l.homeworkLink || "", pdfLink: l.pdfLink || "", releaseAt: l.releaseAt, remote: true, courses: normCourses(l.courses != null && l.courses !== "" ? l.courses : (l.course_id != null ? l.course_id : l.courseId)), quiz: l.quiz || null
+          homeworkLink: l.homeworkLink || "", pdfLink: l.pdfLink || "", releaseAt: l.releaseAt, remote: true, courses: normCourses(l.courses != null && l.courses !== "" ? l.courses : (l.course_id != null ? l.course_id : l.courseId)), quiz: l.quiz || null, quizId: String(l.quizId || "").trim()
         }));
         lastFetchAt = Date.now();
         try { window.__skelOff && window.__skelOff(); } catch (_) {}
@@ -5989,6 +5991,7 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
           ${admItemsBox("hw", l.homeworkLink)}
           ${admItemsBox("pdf", l.pdfLink)}
           <div class="form-group"><label>أو ارفع ملفات PDF مباشرة (تقدر تختار أكتر من ملف، كل ملف حتى 8 ميجا):</label><input id="admPdfFile" type="file" accept="application/pdf,.pdf" multiple><small id="admPdfStatus" style="color:#666"></small></div>
+          <div class="form-group"><label>معرّف الامتحان الخارجي Quiz ID (اختياري — مثال: EXAM-8921):</label><input id="admQuizId" dir="ltr" maxlength="40" placeholder="EXAM-8921" value="${escapeHtml(l.quizId || "")}"></div>
           <fieldset class="adm-quiz"><legend>📝 إضافة اختبار يدوي (اختياري)</legend>
             <small style="display:block;color:#555;margin-bottom:6px">الاختبار يظهر للطلاب تلقائياً في نفس تاريخ وساعة نزول المحاضرة تماماً. الإجابات الصحيحة لا تصل للطلاب أبداً.</small>
             <div id="admQuizList"></div>
@@ -6008,6 +6011,8 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
       const courses = Array.from(document.querySelectorAll(".admCourse:checked")).map((x) => x.value);
       if (!courses.length) { showErr("اختر كورساً واحداً على الأقل."); return; }
       const quizPayload = admQCollect(showErr); if (quizPayload === false) return;
+      const examId = ((document.getElementById("admQuizId") || {}).value || "").trim().toUpperCase();
+      if (examId && !/^[A-Z0-9_-]{3,40}$/.test(examId)) { showErr("معرّف الامتحان غير صحيح (حروف إنجليزية وأرقام وشرطة فقط)."); return; }
       const at = new Date(document.getElementById("admAt").value);
       if (isNaN(at)) { showErr("موعد النزول غير صحيح."); return; }
       btn.disabled = true; btn.innerText = "جاري الحفظ...";
@@ -6024,7 +6029,7 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
       const pdfLink = lpSerialize(pdfItems);
       const r = await adminCall({ action: "save", lecture: {
         id: id, title: document.getElementById("admTitle").value, subject: document.getElementById("admSubject").value,
-        youtubeUrl: lpSerialize(ytItems.length === 1 ? [{ url: ytItems[0].url }] : ytItems), releaseAt: at.toISOString(), homeworkLink: lpSerialize(hwItems), pdfLink: pdfLink, courses: courses, course: courses.join(","), quiz: quizPayload
+        youtubeUrl: lpSerialize(ytItems.length === 1 ? [{ url: ytItems[0].url }] : ytItems), releaseAt: at.toISOString(), homeworkLink: lpSerialize(hwItems), pdfLink: pdfLink, courses: courses, course: courses.join(","), quiz: quizPayload, quizId: examId
       } });
       if (!r) return;
       if (r.type === "ok") { admQDraftClear(id); await loadAdminList(); fetchLectures(); return; }
@@ -7635,7 +7640,7 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
   /* ============ القائمة الجانبية ============ */
   const SB_ITEMS = [
     ["courses", "📚", "كورساتك"], ["eval", "⭐", "تقييمك"], ["status", "🚦", "حالة الطالب"],
-    ["certs", "🏆", "شهاداتي"], ["schedule", "🗓️", "الجدول"], ["forum", "💬", "المنتدى"], ["chat", "✉️", "كلّم الشيخ / الدعم"]
+    ["certs", "🏆", "شهاداتي"], ["exams", "📝", "امتحاناتي"], ["schedule", "🗓️", "الجدول"], ["forum", "💬", "المنتدى"], ["chat", "✉️", "كلّم الشيخ / الدعم"]
   ];
   const isDesktop = () => window.matchMedia("(min-width: 900px)").matches;
   function buildSidebar() {
@@ -7752,10 +7757,10 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
     const el = $("dashPage"); if (!el) return;
     if (!tracked()) { el.innerHTML = `<button class="acc-back" onclick="goHome()">← الكورسات</button><div class="trk-card trk-empty"><div class="trk-empty-ico">🛠️</div><h3>هذه الصفحة تظهر لحسابات الطلاب فقط</h3><p>سجّل الدخول بحساب طالب لمعاينتها.</p></div>`; return; }
     load();
-    const tabs = [["status", "🚦 حالة الطالب"], ["eval", "⭐ تقييمك"], ["certs", "🏆 شهاداتي"]];
+    const tabs = [["status", "🚦 حالة الطالب"], ["eval", "⭐ تقييمك"], ["certs", "🏆 شهاداتي"], ["exams", "📝 امتحاناتي"]];
     el.innerHTML = `<button class="acc-back" onclick="goHome()">← الكورسات</button>
       <div class="trk-tabs">${tabs.map((t) => `<button type="button" class="${t[0] === dashTab ? "on" : ""}" onclick="TRK.open('${t[0]}')">${t[1]}</button>`).join("")}</div>
-      ${noteHTML()}${dashTab === "eval" ? evalHTML() : dashTab === "certs" ? certsHTML() : statusHTML()}`;
+      ${noteHTML()}${dashTab === "eval" ? evalHTML() : dashTab === "certs" ? certsHTML() : dashTab === "exams" ? (window.Exams ? Exams.pageHTML() : "") : statusHTML()}`;
     sbSync();
   }
   async function refresh() {
@@ -8109,6 +8114,7 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed}
   const _saveSched = window.saveSchedule;
   window.saveSchedule = function () { _saveSched.apply(this, arguments); soon(); };
 
+  document.addEventListener("exams:updated", function () { try { if (view === "dash" && dashTab === "exams") renderDash(); } catch (_) {} });
   window.TRK = {
     nav, open: openDash, sbToggle, refresh, askToggle, askMode: setAskMode, askSend,
     restart: function () { if (cur && cur.p) { cur.resuming = false; try { cur.p.currentTime = 0; } catch (_) {} setNote("", false); } }
@@ -10195,6 +10201,7 @@ window.lpPopGuard = function () {
 
 <script src="pdf-viewer.js?v=1"></script>
 <script src="fajr-widget.js?v=1"></script>
+<script src="exams-client.js?v=1"></script>
 <script>
 /* ===== ربط عارض الـ PDF بالمنصة =====
    - أي رابط عليه data-pdf (أو ينتهي بـ .pdf) يفتح داخل المنصة بدل تاب جديد.
