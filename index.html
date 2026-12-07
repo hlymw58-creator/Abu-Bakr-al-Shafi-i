@@ -9580,10 +9580,16 @@ function lpRender(id) {
     add(rowTag("", "✅", "qz", "اختبار المحاضرة (" + n + " سؤال)", sub, okQ ? "تم" : (r ? Number(r.firstPercent) + "%" : ""), okQ,
       'onclick="openQuiz(\'' + eid + '\')"', "div"), okQ);
   }
+  if (l.quizId && window.Exams && !isAdminUser()) { // ★ الامتحان الخارجي (Quiz ID)
+    var er = Exams.resultFor ? Exams.resultFor(l.quizId) : null;
+    add(rowTag("", "📝", "qz", "امتحان المحاضرة", er ? "نتيجتك: " + er.score + " / " + er.total + " (" + er.percent + "%)" : "ابدأ الامتحان وسلّم إجاباتك", er ? "تم" : "", !!er,
+      'onclick="Exams.open(\'' + escapeHtml(l.quizId) + '\',\'' + eid + '\')"', "div"), !!er);
+  }
   var timer = "";
   try { var S = subState(id); if (SUBS_ON() && S.st === "active") timer = '<div class="sub-timer" data-exp="' + S.until + '">⏳ ' + fmtDhms(S.left) + '</div>'; } catch (_) {}
   box.innerHTML = '<div class="lp-box-h"><span>محتويات المحاضرة — ' + escapeHtml(l.title) + '</span><small>' + doneN + ' / ' + rows.length + '</small></div>' + timer + rows.join("");
 }
+document.addEventListener("exams:updated", function () { try { if (lpCurId && lectureIndex[lpCurId] && document.getElementById("lpContents")) lpRender(lpCurId); } catch (_) {} });
 function lpPlayVideo(i) { if (lpState) openLectureById(lpState.id, i); }
 function lpToTop() { var s = document.getElementById("lpScroll"); if (s) s.scrollTo({ top: 0, behavior: "smooth" }); }
 function lpPush() { try { if (!lpPushed) { history.pushState({ lp: 1 }, "", location.href); lpPushed = true; } } catch (_) {} }
@@ -10211,7 +10217,7 @@ window.lpPopGuard = function () {
 
 <script src="pdf-viewer.js?v=1"></script>
 <script src="fajr-widget.js?v=1"></script>
-<script src="exams-client.js?v=1"></script>
+<script src="exams-client.js?v=2"></script>
 <script>
 /* ===== ربط عارض الـ PDF بالمنصة =====
    - أي رابط عليه data-pdf (أو ينتهي بـ .pdf) يفتح داخل المنصة بدل تاب جديد.

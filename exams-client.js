@@ -264,5 +264,7 @@
   ].join("");
   document.head.appendChild(css);
 
-  window.Exams = { init: init, onLogin: onLogin, open: open, close: close, lectureButton: lectureButton, pageHTML: pageHTML, _start: start, _pick: pick, _submit: submit };
+  function resultFor(quizId) { if (!cache.loaded) loadCache(); return cache.history.filter(function (x) { return x.quizId === quizId; })[0] || null; }
+
+  window.Exams = { resultFor: resultFor, init: init, onLogin: onLogin, open: open, close: close, lectureButton: lectureButton, pageHTML: pageHTML, _start: start, _pick: pick, _submit: submit };
 })();
