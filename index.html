@@ -12225,8 +12225,8 @@ html[data-theme="dark"] .sj-title{color:#c6f08a}
 (function () {
   // مسارات الصور: غيّرها لو رفعتها في مكان تاني (ممكن تحط رابط كامل)
   var IMG = {
-    fiqhTab: "img/subj-fiqh.webp", tawheedTab: "img/subj-tawheed.webp", tafseerTab: "img/subj-tafseer.webp",
-    osoolTab: "img/subj-hadith.webp", reviewTab: "img/subj-review.webp", quranQuizTab: "img/subj-quiz.webp"
+    fiqhTab: "subj-fiqh.webp", tawheedTab: "subj-tawheed.webp", tafseerTab: "subj-tafseer.webp",
+    osoolTab: "subj-hadith.webp", reviewTab: "subj-review.webp", quranQuizTab: "subj-quiz.webp"
   };
   // كروت مراجعة كل مادة تاخد صورة المادة نفسها
   var REV_IMG = { revTawheed: IMG.tawheedTab, revTafseer: IMG.tafseerTab, revHadith: IMG.osoolTab, revFiqh: IMG.fiqhTab };
@@ -12277,5 +12277,20 @@ html[data-theme="dark"] .sj-title{color:#c6f08a}
 </script>
 <!-- ===== END: MODULE (JS) ===== -->
 
+<!-- ===== START: MODULE (JS) بديل احتياطي لو صورة الغلاف فشلت ===== -->
+<script>
+(function(){
+  document.addEventListener('error',function(e){
+    var img=e.target; if(!img||img.tagName!=='IMG') return;
+    var box=img.closest('.sj-media'); if(!box||box.classList.contains('sj-noimg')) return;
+    box.classList.add('sj-noimg');
+    box.style.background='linear-gradient(135deg,#1f5c1f,#0f3d14)';
+    var b=document.createElement('b'); b.textContent=img.alt||'';
+    img.style.display='none';
+    box.insertBefore(b,box.firstChild);
+  },true);
+})();
+</script>
+<!-- ===== END: MODULE ===== -->
 </body>
 </html>
