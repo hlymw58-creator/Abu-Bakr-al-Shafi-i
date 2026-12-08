@@ -11548,5 +11548,734 @@ window.addEventListener("load",function(){
 })();
 </script>
 
+<!-- ============================================================
+     FLAT PALETTE — خلفية محايدة (60%) + أخضر #4F7D32 للهيكل (30%) + لمسات عنبري/أصفر/أحمر (10%)
+     بدون لمعة ولا تدرجات ولا ظلال نص. مفيش تعديل في أي JS أو id أو class.
+     ============================================================ -->
+<style id="green-vibrant-theme">
+  /* ===== 1) الألوان ===== */
+  :root,
+  html:not([data-theme="dark"]) {
+    --c-green: #4f7d32;
+    --c-green-lo: #3e6a26;
+    --c-green-hi: #6fa83f;
+    --c-green-soft: #edf4e6;
+    --c-yellow: #ffd16a;
+    --c-yellow-soft: #fff6dc;
+    --c-amber: #f5b52e;
+    --c-red: #d9361e;
+    --c-red-soft: #fdebe7;
+    --c-ink-on-amber: #3a2a00;
+
+    --primary-color: #4f7d32;
+    --primary-hover: #3e6a26;
+    --accent-color: #4f7d32;
+    --accent-hover: #3e6a26;
+    --bg-color: #f5f6f3;
+    --card-bg: #ffffff;
+    --text-color: #222b22;
+    --text-muted: #5f6b5c;
+    --border-color: #e2e6dc;
+    --danger-color: #d9361e;
+    --danger-bg: #fdebe7;
+    --success-color: #3e6a26;
+    --success-bg: #edf4e6;
+
+    --brand: #4f7d32;
+    --brand-light: #6fa83f;
+    --accent: #f5b52e;
+    --offwhite: #f5f6f3;
+    --slate: #222b22;
+    --ink: #222b22;
+
+    --u-deep: #3e6a26;
+    --u-deeper: #33501f;
+    --u-gold: #f5b52e;
+    --u-gold-soft: #ffe9a8;
+    --u-line: #e2e6dc;
+    --u-hair: rgba(34, 43, 34, 0.12);
+    --u-shadow: 0 1px 3px rgba(34, 43, 34, 0.08);
+    --u-shadow-up: 0 4px 12px rgba(34, 43, 34, 0.12);
+    --u-r-card: 16px;
+    --u-r-ctl: 12px;
+    --u-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html[data-theme="dark"] {
+    --primary-color: #8fd14f;
+    --primary-hover: #a8e06c;
+    --accent-color: #ffd16a;
+    --accent-hover: #ffe08f;
+    --bg-color: #151c12;
+    --card-bg: #1f2a1a;
+    --text-color: #eef3e8;
+    --text-muted: #aebba3;
+    --border-color: #33432c;
+    --danger-color: #ff8a6b;
+    --danger-bg: rgba(217, 54, 30, 0.22);
+    --success-color: #a8e06c;
+    --success-bg: rgba(111, 168, 63, 0.22);
+    --brand: #8fd14f;
+    --brand-light: #b6e87f;
+    --accent: #ffd16a;
+    --u-gold: #ffd16a;
+    --u-line: #33432c;
+    --u-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --u-shadow-up: 0 4px 12px rgba(0, 0, 0, 0.5);
+  }
+
+  /* ===== 2) الخلفية والنص: محايد ونظيف ===== */
+  html:not([data-theme="dark"]) body::before { background: #f5f6f3 !important; }
+  html[data-theme="dark"] body::before { background: #151c12 !important; }
+  body { color: var(--text-color) !important; }
+
+  /* العناوين: غامق محايد، ولمسة أخضر على كروت المواد والكورسات فقط */
+  .section-title, .lecture-title, .pc-title, .acc-card h3, .modal-title, .up-h b,
+  .trk-card h3, .sched-day-name, .author-name, .teacher-reply-title, .acc-row b {
+    color: var(--text-color) !important;
+    text-shadow: none !important;
+  }
+  .subject-title, .course-body h3 { color: var(--c-green-lo) !important; text-shadow: none !important; }
+  html[data-theme="dark"] .subject-title, html[data-theme="dark"] .course-body h3 { color: #c6f08a !important; }
+  .section-title .hl, .pc-head b { color: var(--c-green) !important; }
+  .pc-desc, .course-body p, .subject-body p { color: var(--text-muted) !important; }
+
+  /* ===== 3) الهيدر والشرائط ===== */
+  header {
+    background: var(--c-green) !important;
+    border-bottom: 0 !important;
+    box-shadow: 0 1px 4px rgba(34, 43, 34, 0.2) !important;
+    padding: 12px 0 !important;
+  }
+  html[data-theme="dark"] header { background: #2f4a20 !important; }
+  header::after { display: block !important; height: 3px !important; background: var(--c-amber) !important; animation: none !important; }
+  .brand-title span, #brandHome span {
+    color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+    background: none !important; font-weight: 900 !important; text-shadow: none !important;
+  }
+  .brand-logo { border: 2px solid #ffffff !important; box-shadow: none !important; }
+  .user-info {
+    background: rgba(255, 255, 255, 0.15) !important;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px !important; color: #ffffff !important;
+  }
+  .icon-btn {
+    background: rgba(255, 255, 255, 0.15) !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    color: #ffffff !important;
+    transition: background-color .2s var(--u-ease), transform .2s var(--u-ease) !important;
+  }
+  .icon-btn:hover { background: rgba(255, 255, 255, 0.28) !important; transform: translateY(-2px) !important; }
+  .avatar { background: var(--c-amber) !important; color: var(--c-ink-on-amber) !important; border: 2px solid #ffffff; }
+  .dropdown {
+    background: var(--card-bg) !important; color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important; border-radius: 12px !important;
+    box-shadow: 0 8px 24px rgba(34, 43, 34, 0.18) !important;
+  }
+  .dropdown button:hover { background: var(--c-green-soft) !important; color: var(--c-green-lo) !important; }
+  html[data-theme="dark"] .dropdown button:hover { background: rgba(143, 209, 79, 0.14) !important; color: #c6f08a !important; }
+  .notif-item.new { background: var(--c-yellow-soft) !important; }
+  html[data-theme="dark"] .notif-item.new { background: rgba(255, 209, 106, 0.12) !important; }
+
+  /* شريط الآية: فاتح بلمسة أخضر */
+  .verse-banner { background: var(--c-green-soft) !important; color: var(--c-green-lo) !important; border-bottom: 2px solid var(--c-green) !important; box-shadow: none !important; }
+  .vb-ref { color: var(--c-green) !important; }
+  html[data-theme="dark"] .verse-banner { background: #1f2a1a !important; color: #c6f08a !important; }
+  /* شريط الإعلانات: عنبري لأنه تنبيه */
+  .ann-wrap { background: var(--c-amber) !important; color: var(--c-ink-on-amber) !important; }
+  .ann-cta { background: var(--c-green-lo) !important; color: #ffffff !important; font-weight: 800 !important; }
+  .lecture-alert, .trk-warn-bar { background: var(--c-red) !important; color: #ffffff !important; }
+
+  /* ===== 4) القائمة الجانبية ===== */
+  #sideNav {
+    background: var(--c-green) !important;
+    border-left: 0 !important;
+    box-shadow: -2px 0 10px rgba(34, 43, 34, 0.18) !important;
+  }
+  html[data-theme="dark"] #sideNav { background: #2f4a20 !important; }
+  .sb-item, .sb-hamb {
+    border-radius: 10px !important; color: #ffffff !important;
+    transition: background-color .2s var(--u-ease), transform .2s var(--u-ease) !important;
+  }
+  .sb-item:hover, .sb-hamb:hover { background: rgba(255, 255, 255, 0.16) !important; }
+  .sb-item.active { background: rgba(255, 255, 255, 0.2) !important; box-shadow: inset -4px 0 0 var(--c-amber) !important; color: #ffffff !important; }
+  @media (max-width: 899px) {
+    body.sb-on #sbPeek { background: var(--c-green) !important; color: #ffffff !important; box-shadow: -2px 2px 8px rgba(34, 43, 34, 0.3) !important; }
+  }
+  .hl-av-plate { background: rgba(255, 255, 255, 0.12) !important; border: 1px solid rgba(255, 255, 255, 0.35) !important; }
+  .hl-av-tip { background: var(--c-green-lo) !important; border: 1px solid rgba(255, 255, 255, 0.4) !important; }
+  .hl-av-tip::after { background: var(--c-green-lo) !important; border-color: rgba(255, 255, 255, 0.4) !important; }
+  .hl-av-tip span { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+
+  /* ===== 5) البانر الرئيسي: أخضر مسطح وكروت بثلاث ألوان مختلفة ===== */
+  .hero-banner {
+    background: var(--c-green) !important;
+    border: 0 !important; border-radius: 28px !important;
+    box-shadow: 0 4px 14px rgba(34, 43, 34, 0.18) !important;
+  }
+  .hero-text h2 { color: #ffffff !important; font-weight: 900 !important; text-shadow: none !important; }
+  .hero-text p { color: var(--c-yellow) !important; font-weight: 700 !important; }
+  .gc {
+    border: 0 !important; border-radius: 20px !important;
+    box-shadow: 0 4px 12px rgba(34, 43, 34, 0.22) !important;
+    transition: transform .25s var(--u-ease) !important;
+    animation: none !important;
+  }
+  .gc:hover { transform: translateY(-6px) !important; }
+  .g1 { background: var(--c-green-lo) !important; }
+  .g2 { background: var(--c-amber) !important; }
+  .g2 small, .g2 .gc-num { color: var(--c-ink-on-amber) !important; text-shadow: none !important; }
+  .g3 { background: #ffffff !important; }
+  .g3 small { color: var(--c-green-lo) !important; text-shadow: none !important; }
+  .g3 .gc-num { color: var(--c-green) !important; }
+  .gc-num { text-shadow: none !important; }
+  .g1 .gc-num { color: rgba(255, 255, 255, 0.9) !important; }
+
+  /* ===== 6) عناوين الأقسام ===== */
+  .section-title, .pc-head { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+  .section-title::after, .pc-head::before, .pc-head::after { background: var(--c-amber) !important; height: 4px !important; border-radius: 99px !important; }
+
+  /* ===== 7) الأزرار: ألوان مسطحة بدور واضح لكل لون ===== */
+  .btn-submit, .btn-open-lecture, .btn-subscribe, .btn-activate-code, .btn-admin,
+  .pc-btn, .acc-back, .sub-btn, .adm-btn {
+    border-radius: var(--u-r-ctl) !important; font-weight: 800 !important; border: 0 !important;
+    text-shadow: none !important; filter: none !important;
+    transition: transform .2s var(--u-ease), background-color .2s, box-shadow .2s !important;
+  }
+  .btn-submit, .pc-btn, .btn-subscribe, .btn-open-lecture, .adm-btn {
+    background: var(--c-green) !important; color: #ffffff !important; box-shadow: none !important;
+  }
+  .pc-btn.free { background: var(--c-green-hi) !important; color: #ffffff !important; }
+  .pc-btn.pay, .btn-activate-code { background: var(--c-amber) !important; color: var(--c-ink-on-amber) !important; }
+  .adm-del { background: var(--c-red) !important; color: #ffffff !important; border-radius: 10px !important; }
+  .adm-edit { background: var(--c-amber) !important; color: var(--c-ink-on-amber) !important; border-radius: 10px !important; }
+  .pc-btn.sec {
+    background: transparent !important; color: var(--c-green-lo) !important;
+    border: 1.5px solid var(--border-color) !important; box-shadow: none !important;
+  }
+  html[data-theme="dark"] .pc-btn.sec { color: #c6f08a !important; border-color: #4d6e39 !important; }
+  .btn-admin { background: #ffffff !important; color: var(--c-green-lo) !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18) !important; }
+  .btn-homework { background: var(--c-amber) !important; color: var(--c-ink-on-amber) !important; border-radius: var(--u-r-ctl) !important; }
+  .acc-back {
+    background: var(--card-bg) !important; color: var(--c-green-lo) !important;
+    border: 1px solid var(--border-color) !important; box-shadow: var(--u-shadow) !important;
+  }
+  html[data-theme="dark"] .acc-back { color: #c6f08a !important; }
+  .btn-submit:hover:not(:disabled), .pc-btn:hover:not(:disabled), .btn-open-lecture:hover:not(:disabled),
+  .btn-subscribe:hover:not(:disabled), .adm-btn:hover:not(:disabled) { background: var(--c-green-lo) !important; transform: translateY(-2px) !important; }
+  .pc-btn.free:hover:not(:disabled) { background: var(--c-green) !important; }
+  .pc-btn.pay:hover:not(:disabled), .btn-activate-code:hover:not(:disabled), .btn-homework:hover:not(:disabled),
+  .adm-edit:hover:not(:disabled) { background: #e6a213 !important; transform: translateY(-2px) !important; }
+  .adm-del:hover:not(:disabled) { background: #b92c17 !important; }
+  .btn-submit:active:not(:disabled), .pc-btn:active:not(:disabled), .btn-open-lecture:active:not(:disabled),
+  .btn-subscribe:active:not(:disabled), .btn-activate-code:active:not(:disabled) { transform: translateY(1px) !important; }
+
+  /* ===== 8) التبويبات والكروت ===== */
+  .pc-seg { background: var(--card-bg) !important; border: 1px solid var(--border-color) !important; border-radius: 14px !important; box-shadow: none !important; }
+  .pc-pill { color: var(--text-muted) !important; border-radius: 10px !important; }
+  .pc-pill.on, .grade-tab.on { background: var(--c-green) !important; color: #ffffff !important; border-color: transparent !important; box-shadow: none !important; }
+  .grade-tab {
+    background: var(--card-bg) !important; color: var(--c-green-lo) !important;
+    border: 1.5px solid var(--border-color) !important; border-radius: 999px !important;
+    transition: all .2s var(--u-ease) !important;
+  }
+  .grade-tab:hover { border-color: var(--c-green) !important; }
+  .grade-bar-fixed { background: var(--card-bg) !important; color: var(--c-green-lo) !important; border: 1px solid var(--border-color); box-shadow: var(--u-shadow); }
+  html[data-theme="dark"] .grade-tab:not(.on), html[data-theme="dark"] .grade-bar-fixed { color: #c6f08a !important; }
+  .tab-btn.active { color: var(--c-green-lo) !important; border-bottom-color: var(--c-amber) !important; }
+  html[data-theme="dark"] .tab-btn.active { color: #c6f08a !important; }
+
+  .course-card, .pc-body, .subject-card, .lecture-card, .forum-form-card, .forum-post-card,
+  .trk-card, .trk-stat, .sched-day, .sched-toolbar, .acc-card, .up-card, #myProg .mp-card {
+    background: var(--card-bg) !important; color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important; border-radius: var(--u-r-card) !important;
+    box-shadow: var(--u-shadow) !important;
+    transition: transform .2s var(--u-ease), box-shadow .2s var(--u-ease), border-color .2s !important;
+  }
+  .course-card:hover, .pc-card:hover .pc-body, .subject-card:hover, .lecture-card:hover {
+    border-color: var(--c-green) !important; box-shadow: var(--u-shadow-up) !important; transform: translateY(-3px) !important;
+  }
+  .course-cover, .pc-cover { background: var(--c-green) !important; border-radius: 14px !important; }
+  .pc-tag, .course-cover .badge.on { background: var(--c-amber) !important; color: var(--c-ink-on-amber) !important; font-weight: 800 !important; }
+  .pc-card.on .pc-body { border-color: var(--c-green) !important; }
+  .pc-body hr, .course-body h3::after { border-top-color: var(--border-color) !important; background: var(--border-color) !important; }
+
+  /* كروت الإحصائيات: لمسة لون مختلفة لكل كرت في الحافة العلوية فقط */
+  .stat-card {
+    background: var(--card-bg) !important; border: 1px solid var(--border-color) !important;
+    border-top: 4px solid var(--c-green) !important; color: var(--text-color) !important; box-shadow: var(--u-shadow) !important;
+  }
+  .stat-card:nth-child(2n) { border-top-color: var(--c-amber) !important; }
+  .stat-card:nth-child(3n) { border-top-color: var(--c-green-hi) !important; }
+
+  /* كروت المواد: حافة جانبية بلون متبدّل */
+  .subject-card { border-right: 5px solid var(--c-green) !important; }
+  .subject-card:nth-child(3n+2) { border-right-color: var(--c-amber) !important; }
+  .subject-card:nth-child(3n) { border-right-color: var(--c-green-hi) !important; }
+  .subject-banner { background: var(--c-green) !important; }
+  .sc-bar, .pg-bar, .trk-mini { background: #e6ebe0 !important; }
+  html[data-theme="dark"] .sc-bar, html[data-theme="dark"] .pg-bar, html[data-theme="dark"] .trk-mini { background: #33432c !important; }
+  .sc-fill, .pg-fill, .trk-mini i, .trk-seg { background: var(--c-green) !important; }
+
+  .lecture-card.lc-row { border-right: 5px solid var(--c-green) !important; }
+  .lecture-card.lc-row.locked { border-right-color: #c5c9bd !important; }
+  .lc-row .lecture-header::before { background: var(--c-green-soft) !important; color: var(--c-green-lo) !important; box-shadow: none !important; }
+  .lc-row .lc-main { background: var(--c-green) !important; color: #ffffff !important; box-shadow: none !important; }
+  .lc-row .lc-main[style*="757575"] { background: #8a9084 !important; color: #ffffff !important; }
+  .lc-chev { background: var(--c-green-soft) !important; color: var(--c-green-lo) !important; }
+  html[data-theme="dark"] .lc-chev { background: rgba(143, 209, 79, 0.14) !important; color: #c6f08a !important; }
+  .lc-more { background: transparent !important; }
+  .attendance-badge { background: var(--c-red-soft) !important; color: var(--c-red) !important; }
+  .attendance-badge.attended { background: var(--c-green-soft) !important; color: var(--c-green-lo) !important; }
+  .btn-cm { border: 1.5px solid var(--border-color) !important; color: var(--c-green-lo) !important; border-radius: 10px !important; }
+  html[data-theme="dark"] .btn-cm { color: #c6f08a !important; }
+
+  /* ===== 9) مستوى تقدمك ===== */
+  #myProg .mp-top { background: var(--c-green) !important; border: 0 !important; box-shadow: 0 4px 14px rgba(34, 43, 34, 0.18) !important; }
+  #myProg .mp-level { background: rgba(255, 255, 255, 0.16) !important; border-color: rgba(255, 255, 255, 0.6) !important; color: #ffffff !important; }
+  #myProg .mp-fill { background: var(--c-amber) !important; }
+  #myProg .mp-node.on .mp-dot { background: var(--c-amber) !important; color: var(--c-ink-on-amber) !important; }
+  #myProg .mp-node.on span, #myProg .mp-msg, #myProg .mp-head h2 span { color: var(--c-yellow) !important; }
+  #myProg .mp-me { color: var(--c-green-lo) !important; }
+
+  /* ===== 10) المنتدى والحقول والنوافذ ===== */
+  .teacher-reply-box { background: var(--c-yellow-soft) !important; border-right: 4px solid var(--c-amber) !important; }
+  html[data-theme="dark"] .teacher-reply-box { background: rgba(255, 209, 106, 0.12) !important; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {
+    background: #ffffff !important; color: var(--text-color) !important;
+    border: 1.5px solid #d5dacd !important; border-radius: 10px !important;
+    transition: border-color .2s, box-shadow .2s !important;
+  }
+  html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  html[data-theme="dark"] select, html[data-theme="dark"] textarea { background: #151c12 !important; border-color: #4d6e39 !important; }
+  input:focus, select:focus, textarea:focus { border-color: var(--c-green) !important; box-shadow: 0 0 0 3px rgba(79, 125, 50, 0.18) !important; outline: none !important; }
+  .modal-content {
+    background: var(--card-bg) !important; color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important; border-top: 4px solid var(--c-green) !important;
+    border-radius: 18px !important; box-shadow: 0 12px 36px rgba(34, 43, 34, 0.25) !important;
+  }
+
+  /* ===== 11) صفحة الدخول ===== */
+  #authModal {
+    --au-bg: var(--bg-color); --au-text: var(--text-color); --au-mute: var(--text-muted); --au-line: var(--border-color);
+    --au-field: #f1f3ed; --au-field-f: #ffffff; --au-green: #4f7d32; --au-green-d: #3e6a26; --au-orange: #f5b52e;
+  }
+  html[data-theme="dark"] #authModal {
+    --au-bg: #151c12; --au-text: #eef3e8; --au-mute: #aebba3; --au-line: #33432c;
+    --au-field: #1f2a1a; --au-field-f: #2a3924; --au-green: #8fd14f; --au-green-d: #c6f08a; --au-orange: #ffd16a;
+  }
+  .au-top::after { background: var(--c-amber) !important; }
+  .au-hero { background: var(--c-green) !important; box-shadow: 0 6px 18px rgba(34, 43, 34, 0.22) !important; }
+  .au-cap { background: rgba(62, 106, 38, 0.9) !important; border-color: rgba(255, 255, 255, 0.5) !important; }
+  .au-cap b { color: var(--c-yellow) !important; -webkit-text-fill-color: var(--c-yellow) !important; }
+  #authModal[data-mode="login"] .au-tab-login, #authModal[data-mode="reg"] .au-tab-reg { background: var(--c-green) !important; border-color: transparent !important; color: #ffffff !important; }
+  #authModal .btn-submit { background: var(--c-green) !important; }
+  #authModal .auth-toggle span { color: var(--c-green) !important; }
+
+  /* ===== 12) صفحات الطالب ===== */
+  .up-band, .acc-hero, .sched-hero { background: var(--c-green) !important; color: #ffffff !important; }
+  .up-pill i, .up-nav button.on, .trk-tabs button.on { background: var(--c-green) !important; border-color: transparent !important; color: #ffffff !important; }
+  .up-tag { background: var(--c-amber) !important; border-color: transparent !important; color: var(--c-ink-on-amber) !important; font-weight: 800; }
+  .up-av { border-color: var(--c-amber) !important; color: var(--c-green-lo) !important; background-color: var(--c-green-soft) !important; }
+  .trk-stat .v { color: var(--c-green-lo) !important; }
+  html[data-theme="dark"] .trk-stat .v { color: #c6f08a !important; }
+  .sched-day.today { border: 2px solid var(--c-amber) !important; box-shadow: none !important; }
+  .sched-today-badge { background: var(--c-amber) !important; color: var(--c-ink-on-amber) !important; }
+  .sched-time { background: var(--c-green) !important; color: #ffffff !important; }
+  .sched-big-btn.pdf { background: var(--c-green) !important; }
+  .sched-big-btn.logs { background: var(--c-amber) !important; color: var(--c-ink-on-amber) !important; }
+  .sched-big-btn.fresh { background: #2f3a2b !important; color: #ffffff !important; }
+
+  /* ===== 13) صفحة المحاضرة ===== */
+  #pvOverlay {
+    --lp-bg: var(--bg-color); --lp-card: var(--card-bg); --lp-text: var(--text-color); --lp-sub: var(--text-muted);
+    --lp-line: var(--border-color); --lp-cur: var(--c-green-soft); --lp-accent: #4f7d32; --plyr-color-main: #4f7d32;
+  }
+  html[data-theme="dark"] #pvOverlay { --lp-cur: rgba(143, 209, 79, 0.14); --lp-accent: #8fd14f; --plyr-color-main: #8fd14f; }
+  .lp-top { border-top: 4px solid var(--c-green) !important; }
+  #pvOverlay .pv-facade-play { background: var(--c-green) !important; }
+  .trk-watch-btn { background: var(--c-green) !important; box-shadow: none !important; }
+  .pv-support-btn, .trk-ask-toggle { background: var(--card-bg) !important; color: var(--text-color) !important; border: 1.5px solid var(--border-color) !important; }
+
+  /* ===== 14) الشات والدعم ===== */
+  #chatFab, .support-main-btn { background: var(--c-green) !important; color: #ffffff !important; border: 0 !important; box-shadow: 0 4px 12px rgba(34, 43, 34, 0.3) !important; animation: none !important; }
+  .support-item { background: var(--c-green-lo) !important; color: #ffffff !important; }
+  #chatPanel { background: var(--card-bg) !important; color: var(--text-color) !important; border: 1px solid var(--border-color); }
+  #chatPanel .ch-head, #chatPanel .ch-tab.on, #chatPanel .ch-b.me { background: var(--c-green) !important; color: #ffffff !important; }
+  #chatPanel .ch-tabs { background: var(--c-green-soft) !important; }
+  #chatPanel .ch-tab { border-color: var(--c-green) !important; color: var(--c-green-lo) !important; }
+  #chatPanel .ch-msgs { background: var(--bg-color) !important; }
+  #chatPanel .ch-b.st { background: var(--card-bg) !important; color: var(--text-color) !important; border-color: var(--border-color) !important; }
+  #chatPanel .ch-send { background: var(--c-amber) !important; color: var(--c-ink-on-amber) !important; }
+
+  /* ===== 15) لوحة التحكم ===== */
+  #admin-dashboard-view .shf-adm-side { background: var(--c-green-lo) !important; color: #ffffff !important; box-shadow: none !important; }
+  html[data-theme="dark"] #admin-dashboard-view .shf-adm-side { background: #1f2a1a !important; }
+  #admin-dashboard-view .shf-adm-brand b { color: #ffffff !important; text-shadow: none !important; }
+  #admin-dashboard-view .shf-adm-brand small { color: #ffffff; opacity: .8; }
+  #admin-dashboard-view .shf-adm-tab:hover, #admin-dashboard-view .shf-adm-return:hover { background: rgba(255, 255, 255, 0.12) !important; }
+  #admin-dashboard-view .shf-adm-tab.is-active { background: rgba(255, 255, 255, 0.16) !important; box-shadow: inset -4px 0 0 var(--c-amber) !important; color: #ffffff !important; }
+  #admin-dashboard-view .shf-adm-return { border-color: rgba(255, 255, 255, 0.4) !important; }
+  #admin-dashboard-view .shf-adm-tab:focus-visible, #admin-dashboard-view .shf-adm-return:focus-visible { outline-color: var(--c-amber) !important; }
+  @media (max-width: 760px) { #admin-dashboard-view .shf-adm-tab.is-active { box-shadow: inset 0 -4px 0 var(--c-amber) !important; } }
+  #admin-dashboard-view .shf-adm-main { background: transparent !important; }
+  #admin-dashboard-view #adminBody { background: var(--card-bg) !important; border: 1px solid var(--border-color) !important; box-shadow: var(--u-shadow) !important; }
+  #admin-dashboard-view .shf-x-state.on { background: var(--c-red-soft) !important; color: var(--c-red) !important; }
+  #admin-dashboard-view .shf-x-state.off { background: var(--c-green-soft) !important; color: var(--c-green-lo) !important; }
+  #admin-dashboard-view .shf-x-switch input:checked + .shf-x-track { background: var(--c-red) !important; }
+  #admin-dashboard-view .shf-x-msg { background: var(--c-yellow-soft); border-color: #f1dca0; }
+  #admin-dashboard-view .shf-x-msg.is-bad { background: var(--c-red-soft); border-color: var(--c-red); color: var(--c-red); }
+
+  /* ===== 16) الفوتر والانترو ===== */
+  .site-footer { background: var(--c-green-lo) !important; border-top: 3px solid var(--c-amber) !important; color: #ffffff !important; }
+  .ft-link { background: rgba(255, 255, 255, 0.12) !important; border-color: rgba(255, 255, 255, 0.3) !important; color: #ffffff !important; }
+  .ft-link:hover { background: rgba(255, 255, 255, 0.22) !important; color: #ffffff !important; }
+  .ft-credit { color: var(--c-yellow) !important; }
+  #hlIntro, #welcomeScreen { background: var(--c-green) !important; }
+  #hlIntro img { border-color: #ffffff !important; }
+  #hlIntro h1 { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  #hlIntro h2, #hlIntro small { color: var(--c-yellow) !important; -webkit-text-fill-color: var(--c-yellow) !important; }
+
+  /* ===== 17) الموبايل ===== */
+  @media (max-width: 767px) {
+    .hero-banner { border-radius: 22px !important; padding: 20px 14px 0 !important; }
+    .course-body, .pc-body, .lecture-card, .trk-card { border-radius: 14px !important; }
+    .header-container { gap: 10px !important; }
+    .user-info { padding: 6px 10px !important; }
+  }
+</style>
+<style id="light-pass">
+  /* ===== مرحلة التفتيح: الأخضر في الفوتر فقط + إلغاء أي بلور أو توهّج ===== */
+  *, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .hero-glow, .dd, .hero-banner::before, .hero-banner::after { display: none !important; }
+
+  /* الهيدر: أبيض نظيف */
+  header { background: #ffffff !important; border-bottom: 1px solid #e2e6dc !important; box-shadow: 0 1px 3px rgba(34, 43, 34, 0.06) !important; }
+  html[data-theme="dark"] header { background: #1f2a1a !important; border-bottom-color: #33432c !important; }
+  .brand-title span, #brandHome span { color: #3e6a26 !important; -webkit-text-fill-color: #3e6a26 !important; }
+  html[data-theme="dark"] .brand-title span, html[data-theme="dark"] #brandHome span { color: #c6f08a !important; -webkit-text-fill-color: #c6f08a !important; }
+  .brand-logo { border: 2px solid #d6e4c3 !important; }
+  .user-info { background: #f1f5ea !important; border: 1px solid #e2e6dc !important; color: var(--text-color) !important; }
+  .user-info span, .user-info b { color: var(--text-color) !important; }
+  .icon-btn { background: #eef3e7 !important; border: 1px solid #e2e6dc !important; color: #3e6a26 !important; }
+  .icon-btn:hover { background: #e0ebd1 !important; }
+  html[data-theme="dark"] .icon-btn { background: #2a3924 !important; border-color: #33432c !important; color: #c6f08a !important; }
+
+  /* القائمة الجانبية: بيضاء */
+  #sideNav { background: #ffffff !important; border-left: 1px solid #e2e6dc !important; box-shadow: -1px 0 6px rgba(34, 43, 34, 0.06) !important; }
+  html[data-theme="dark"] #sideNav { background: #1f2a1a !important; border-left-color: #33432c !important; }
+  .sb-item, .sb-hamb { color: #3e6a26 !important; }
+  .sb-item:hover, .sb-hamb:hover { background: #eef3e7 !important; }
+  .sb-item.active { background: #e8f1dd !important; color: #3e6a26 !important; box-shadow: inset -4px 0 0 var(--c-amber) !important; }
+  html[data-theme="dark"] .sb-item, html[data-theme="dark"] .sb-hamb { color: #c6f08a !important; }
+  html[data-theme="dark"] .sb-item.active, html[data-theme="dark"] .sb-item:hover { background: #2a3924 !important; }
+  @media (max-width: 899px) {
+    body.sb-on #sbPeek { background: #ffffff !important; color: #3e6a26 !important; border: 1px solid #e2e6dc !important; box-shadow: 0 2px 8px rgba(34, 43, 34, 0.12) !important; }
+  }
+  .hl-av-plate { background: #f1f5ea !important; border: 1px solid #e2e6dc !important; }
+
+  /* البانر الرئيسي: فاتح */
+  .hero-banner { background: #e9f2de !important; border: 1px solid #d6e4c3 !important; box-shadow: none !important; }
+  html[data-theme="dark"] .hero-banner { background: #243619 !important; border-color: #33432c !important; }
+  .hero-text h2 { color: #2f4a20 !important; }
+  .hero-text p { color: #5f6b5c !important; }
+  html[data-theme="dark"] .hero-text h2 { color: #eef3e8 !important; }
+  html[data-theme="dark"] .hero-text p { color: #aebba3 !important; }
+  .gc { box-shadow: 0 1px 4px rgba(34, 43, 34, 0.12) !important; }
+  .g1 { background: #ffffff !important; }
+  .g1 small { color: #3e6a26 !important; text-shadow: none !important; }
+  .g1 .gc-num { color: #4f7d32 !important; }
+  .g2 { background: #ffd987 !important; }
+  .g3 { background: #cfe5b8 !important; }
+  .g3 small { color: #2f4a20 !important; }
+  .g3 .gc-num { color: #3e6a26 !important; }
+
+  /* كروت المواد: بنر فاتح بدل الأخضر الغامق (الصور تفضل زي ما هي) */
+  .subject-banner:not([style*="url"]) { background: #edf4e6 !important; color: var(--text-color) !important; }
+  .subject-card:nth-child(3n+2) .subject-banner:not([style*="url"]) { background: #fff3cf !important; }
+  .subject-card:nth-child(3n) .subject-banner:not([style*="url"]) { background: #e6f0d6 !important; }
+  .subject-banner:not([style*="url"])::before { display: none !important; }
+  .subject-banner:not([style*="url"]) .subject-title { color: #2f4a20 !important; text-shadow: none !important; }
+  .subject-banner:not([style*="url"]) .subject-meta { color: #5f6b5c !important; }
+  .subject-banner[style*="url"] .subject-title, .subject-banner[style*="url"] .subject-meta { color: #ffffff !important; }
+  html[data-theme="dark"] .subject-banner:not([style*="url"]) { background: #2a3924 !important; }
+  html[data-theme="dark"] .subject-banner:not([style*="url"]) .subject-title { color: #eef3e8 !important; }
+  html[data-theme="dark"] .subject-banner:not([style*="url"]) .subject-meta { color: #aebba3 !important; }
+  .course-cover, .pc-cover { background: #edf4e6 !important; }
+
+  /* مستوى تقدمك: كارت أبيض واضح */
+  #myProg .mp-top { background: #ffffff !important; border: 1px solid #e2e6dc !important; box-shadow: var(--u-shadow) !important; color: var(--text-color) !important; }
+  html[data-theme="dark"] #myProg .mp-top { background: #1f2a1a !important; border-color: #33432c !important; }
+  #myProg .mp-head h2, #myProg .mp-st, #myProg .mp-st *, #myProg .mp-foot { color: var(--text-color) !important; }
+  #myProg .mp-head h2 span { color: #3e6a26 !important; }
+  html[data-theme="dark"] #myProg .mp-head h2 span { color: #c6f08a !important; }
+  #myProg .mp-msg, #myProg .mp-sub, #myProg .mp-note { color: var(--text-muted) !important; }
+  #myProg .mp-st { background: #f5f6f3 !important; border: 1px solid #e2e6dc !important; }
+  html[data-theme="dark"] #myProg .mp-st { background: #2a3924 !important; border-color: #33432c !important; }
+  #myProg .mp-level { background: #fff3cf !important; border: 1px solid var(--c-amber) !important; color: #3a2a00 !important; }
+  #myProg .mp-line { background: #e2e6dc !important; }
+  #myProg .mp-node span { color: var(--text-muted) !important; }
+  #myProg .mp-node.on span { color: #3e6a26 !important; font-weight: 700; }
+  #myProg .mp-node.on .mp-dot { background: var(--c-amber) !important; color: #3a2a00 !important; }
+
+  /* صفحات الطالب والجدول: فاتحة */
+  .up-band, .acc-hero, .sched-hero { background: #edf4e6 !important; color: var(--text-color) !important; border-bottom: 1px solid #d6e4c3; }
+  html[data-theme="dark"] .up-band, html[data-theme="dark"] .acc-hero, html[data-theme="dark"] .sched-hero { background: #243619 !important; border-bottom-color: #33432c; }
+
+  /* الدخول والانترو: فاتح */
+  .au-hero { background: #edf4e6 !important; box-shadow: none !important; }
+  #hlIntro, #welcomeScreen { background: #edf4e6 !important; }
+  #hlIntro img { border-color: #d6e4c3 !important; }
+  #hlIntro h1 { color: #2f4a20 !important; -webkit-text-fill-color: #2f4a20 !important; }
+  #hlIntro h2, #hlIntro small { color: #5f6b5c !important; -webkit-text-fill-color: #5f6b5c !important; }
+
+  /* الشات وأزرار الدعم العائمة: بيضاء بحافة */
+  #chatFab, .support-main-btn { background: #ffffff !important; color: #3e6a26 !important; border: 1.5px solid #d6e4c3 !important; box-shadow: 0 2px 8px rgba(34, 43, 34, 0.18) !important; }
+  .support-item { background: #ffffff !important; color: #3e6a26 !important; border: 1px solid #d6e4c3 !important; }
+  #chatPanel .ch-head { background: #edf4e6 !important; color: var(--text-color) !important; border-bottom: 1px solid #d6e4c3; }
+
+  /* لوحة التحكم: قائمة بيضاء */
+  #admin-dashboard-view .shf-adm-side { background: #ffffff !important; color: var(--text-color) !important; border-inline-end: 1px solid #e2e6dc; }
+  html[data-theme="dark"] #admin-dashboard-view .shf-adm-side { background: #1f2a1a !important; border-inline-end-color: #33432c; }
+  #admin-dashboard-view .shf-adm-brand { border-bottom-color: #e2e6dc !important; }
+  #admin-dashboard-view .shf-adm-brand b { color: #3e6a26 !important; }
+  #admin-dashboard-view .shf-adm-brand small { color: var(--text-muted) !important; }
+  #admin-dashboard-view .shf-adm-tab, #admin-dashboard-view .shf-adm-return { color: #3e6a26 !important; }
+  #admin-dashboard-view .shf-adm-return { border-color: #d6e4c3 !important; }
+  #admin-dashboard-view .shf-adm-tab:hover, #admin-dashboard-view .shf-adm-return:hover { background: #eef3e7 !important; }
+  #admin-dashboard-view .shf-adm-tab.is-active { background: #e8f1dd !important; color: #3e6a26 !important; }
+  html[data-theme="dark"] #admin-dashboard-view .shf-adm-brand b, html[data-theme="dark"] #admin-dashboard-view .shf-adm-tab,
+  html[data-theme="dark"] #admin-dashboard-view .shf-adm-return { color: #c6f08a !important; }
+
+  /* الفوتر: الوحيد الأخضر */
+  .site-footer { background: #4f7d32 !important; border-top: 3px solid var(--c-amber) !important; color: #ffffff !important; }
+</style>
+<style id="hero-gold">
+  /* البانر: أخضر الغامق بتاع المنصة + كتابة مذهبة + كروت بألوان تليق بالأخضر */
+  html:not([data-theme="dark"]) body .hero-banner { background: #1b5e20 !important; border: 1px solid rgba(245, 181, 46, 0.55) !important; box-shadow: none !important; }
+  html[data-theme="dark"] body .hero-banner { background: #15301a !important; }
+  html body .hero-text h2, html body .hero-text p {
+    background: linear-gradient(180deg, #ffe9a0 0%, #f5b52e 52%, #d9971a 100%) !important;
+    -webkit-background-clip: text !important; background-clip: text !important;
+    -webkit-text-fill-color: transparent !important; color: transparent !important;
+    text-shadow: none !important; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+  }
+  html body .hero-text h2 { font-weight: 900 !important; }
+  html body .hero-text p { font-weight: 800 !important; }
+
+  /* كروت الصفوف: نعناعي / ذهبي / أخضر ورقي */
+  .gc { border: 2px solid rgba(255, 255, 255, 0.35) !important; }
+  .g1 { background: #e4f1d2 !important; }
+  .g2 { background: #f5c04a !important; }
+  .g3 { background: #9fcf74 !important; }
+  .g1 small, .g3 small { color: #1f3d12 !important; text-shadow: none !important; }
+  .g2 small { color: #3a2a00 !important; text-shadow: none !important; }
+  .g1 .gc-num, .g3 .gc-num { color: #2f5a1c !important; text-shadow: none !important; }
+  .g2 .gc-num { color: #5a3d00 !important; text-shadow: none !important; }
+  .g1 .gc-ico, .g3 .gc-ico { color: rgba(31, 61, 18, 0.7) !important; }
+  .g2 .gc-ico { color: rgba(58, 42, 0, 0.7) !important; }
+</style>
+
+<!-- ===== شكل «محتوى الكورس» + أبيض ناصع ===== -->
+<style id="cx-course-content">
+html:not([data-theme="dark"]){--bg-color:#ffffff!important;--card-bg:#ffffff!important;--border-color:#eceef0!important}
+html:not([data-theme="dark"]) body,html:not([data-theme="dark"]) body::before{background:#ffffff!important}
+.cx-heading{font-size:clamp(24px,5vw,32px);font-weight:800;margin:6px 4px 18px;color:var(--text-color);text-align:right}
+.lecture-card.lc-row{background:var(--card-bg)!important;border:1px solid var(--border-color)!important;border-right-width:1px!important;border-radius:10px!important;box-shadow:0 1px 3px rgba(0,0,0,.04)!important;transform:none!important;margin-bottom:14px!important}
+.lc-row .lecture-header{padding:18px 20px!important;cursor:pointer;gap:14px}
+.lc-row .lecture-header::before{content:""!important;width:28px!important;height:28px!important;min-width:28px;border-radius:0!important;background:#ef3b5d!important;box-shadow:none!important;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Crect x='3' y='3' width='7' height='7' rx='1'/%3E%3Crect x='14' y='3' width='7' height='7' rx='1'/%3E%3Crect x='3' y='14' width='7' height='7' rx='1'/%3E%3Cpath d='M17.5 14v7M14 17.5h7'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Crect x='3' y='3' width='7' height='7' rx='1'/%3E%3Crect x='14' y='3' width='7' height='7' rx='1'/%3E%3Crect x='3' y='14' width='7' height='7' rx='1'/%3E%3Cpath d='M17.5 14v7M14 17.5h7'/%3E%3C/svg%3E") center/contain no-repeat}
+.lc-row .lecture-title{font-size:clamp(16px,3.6vw,20px)!important;font-weight:800!important}
+.lc-row .lc-chev{background:none!important;border:0!important;box-shadow:none!important;font-size:22px;color:var(--text-color)!important;transition:transform .3s ease;padding:0 6px}
+.lc-row.open .lc-chev{transform:rotate(180deg)}
+.lc-row .lc-main{background:#3fd9bb!important;color:#fff!important;border:0!important;border-radius:8px!important;padding:6px 16px!important;font-size:13px!important;box-shadow:none!important;flex:0 0 auto!important}
+.lc-row .lc-main[style*="757575"]{background:#b8bcc2!important}
+.lc-row .lc-more{display:block!important;max-height:0;overflow:hidden;padding:0 20px!important;transition:max-height .4s ease,padding .3s ease}
+.lc-row.open .lc-more{max-height:1400px;padding:2px 20px 16px!important}
+.lc-row .lc-more .actions-group{display:flex!important;flex-direction:column;gap:0!important}
+.lc-row .lc-more .actions-group>button,.lc-row .lc-more .actions-group>a{--rc:#ff3b6b;display:flex!important;align-items:center;gap:10px;width:100%!important;margin:0!important;background:transparent!important;color:var(--text-color)!important;
+ border:0!important;border-bottom:2px solid var(--rc)!important;border-radius:0!important;box-shadow:none!important;padding:13px 4px!important;text-align:right;font-size:14px!important;font-weight:600}
+.lc-row .lc-more .actions-group>:nth-child(4n+2){--rc:#ffc93c}.lc-row .lc-more .actions-group>:nth-child(4n+3){--rc:#3fd9bb}.lc-row .lc-more .actions-group>:nth-child(4n+4){--rc:#7c8cff}
+.lc-row .lc-more .actions-group>button::before,.lc-row .lc-more .actions-group>a::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--rc);flex:0 0 auto}
+.lc-row .lc-more .actions-group>button:disabled{opacity:.6}
+</style>
+<script id="cx-course-content-js">
+(function(){
+  function scan(){
+    document.querySelectorAll('.lecture-card.lc-row').forEach(function(card){
+      var p=card.parentElement;
+      if(p&&!p.getAttribute('data-cxh')){p.setAttribute('data-cxh','1');var h=document.createElement('h2');h.className='cx-heading';h.textContent='محتوى الكورس';p.parentNode.insertBefore(h,p);}
+      var head=card.querySelector('.lecture-header');
+      if(head&&!head.getAttribute('data-cx')){head.setAttribute('data-cx','1');
+        head.addEventListener('click',function(e){if(e.target.closest('button,a,input'))return;e.stopPropagation();card.classList.toggle('open');});}
+    });
+  }
+  var s=false;new MutationObserver(function(){if(!s){s=true;requestAnimationFrame(function(){s=false;scan();});}}).observe(document.body,{childList:true,subtree:true});scan();
+})();
+</script>
+
+<!-- ===== إصلاح: أزرار ظاهرة على الأبيض + أيقونة الشات + محتويات المحاضرة تحت السهم ===== -->
+<style id="cx-fix2">
+html:not([data-theme="dark"]) .acc-back,html:not([data-theme="dark"]) .lp-back,html:not([data-theme="dark"]) .pvr-back,html:not([data-theme="dark"]) #courseBackBtn{background:#4f7d32!important;color:#fff!important;border:0!important;box-shadow:0 2px 6px rgba(0,0,0,.15)!important}
+html:not([data-theme="dark"]) .icon-btn,html:not([data-theme="dark"]) .mini-btn{border:1px solid #dfe3da!important;box-shadow:0 1px 4px rgba(0,0,0,.08)!important}
+html:not([data-theme="dark"]) .support-main-btn{background:#4f7d32!important;color:#fff!important;border:0!important}
+#chatFab{background:#4f7d32!important;color:#fff!important;border:0!important;font-size:0!important;align-items:center;justify-content:center}
+#chatFab::before{content:"";width:28px;height:28px;background:#fff;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 6.5a1.5 1.5 0 1 0 0 .01zm5 0a1.5 1.5 0 1 0 0 .01zm5 0a1.5 1.5 0 1 0 0 .01z'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 6.5a1.5 1.5 0 1 0 0 .01zm5 0a1.5 1.5 0 1 0 0 .01zm5 0a1.5 1.5 0 1 0 0 .01z'/%3E%3C/svg%3E") center/contain no-repeat}
+.cx-contents{--lp-card:var(--card-bg);--lp-text:var(--text-color);--lp-sub:#667069;--lp-line:#e6e3dc;--lp-cur:#eef3f0;--lp-accent:#1f6f54;color:var(--text-color);margin:4px 0 10px;border:1px solid var(--border-color);border-radius:10px;overflow:hidden}
+.cx-contents:empty{display:none}
+.cx-has .lc-more .actions-group{display:none!important}
+.cx-watch{display:block;width:100%;margin:0 0 10px;padding:12px;border:0;border-radius:10px;background:#4f7d32;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+html[data-theme="dark"] .cx-contents{--lp-sub:#9fb0a4;--lp-line:#2b3f32;--lp-cur:#1d2c23}
+</style>
+<script id="cx-fix2-js">
+(function(){
+  function fill(card){
+    var id=card.id.replace(/^card-/,''), more=card.querySelector('.lc-more');
+    if(!more||card.classList.contains('locked')||typeof lpRender!=='function'||!window.lectureIndex&&typeof lectureIndex==='undefined')return;
+    var box=more.querySelector('.cx-contents');
+    if(!box){
+      var w=document.createElement('button');w.type='button';w.className='cx-watch';var tt=card.querySelector('.lecture-title');w.innerHTML='<span></span>';w.firstChild.textContent=(tt?tt.textContent.replace('✓','').trim():'مشاهدة الفيديو');
+      w.addEventListener('click',function(e){e.stopPropagation();var m=card.querySelector('.lc-main,.btn-open-lecture');if(m)m.click();});
+      box=document.createElement('div');box.className='cx-contents';
+      box.addEventListener('click',function(e){e.stopPropagation();setTimeout(function(){fill(card);},400);});
+      more.insertBefore(box,more.firstChild);more.insertBefore(w,box);
+    }
+    var real=document.getElementById('lpContents');if(real&&real!==box)real.id='lpContents__tmp';
+    box.id='lpContents';
+    try{lpRender(id);}catch(_){box.innerHTML='';}
+    box.removeAttribute('id');if(real&&real!==box)real.id='lpContents';
+    card.classList.toggle('cx-has',!!box.innerHTML);
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target.closest&&e.target.closest('.lc-row .lecture-header,.lc-row .lc-chev');if(!t)return;
+    var card=t.closest('.lecture-card');setTimeout(function(){if(card.classList.contains('open'))fill(card);},0);
+  },true);
+})();
+</script>
+
+<!-- ===== شكل المحاضرة المفتوحة زي الصورة المرجعية ===== -->
+<style id="cx-open-look">
+.lc-row.open .lecture-header{background:#fde2e4!important;border-radius:8px}
+html[data-theme="dark"] .lc-row.open .lecture-header{background:#3a2228!important}
+.lc-row.open .lc-more{background:#f1f2f4!important;padding:16px!important;margin:10px 0 0}
+html[data-theme="dark"] .lc-row.open .lc-more{background:#121c16!important}
+.cx-contents{border:0!important;background:transparent!important;margin:0!important;overflow:visible!important}
+.cx-contents .lp-box-h,.cx-contents .sub-timer{display:none}
+.cx-contents .lp-row,.cx-watch{display:flex!important;align-items:center;gap:12px;min-height:64px;margin:0 0 12px!important;padding:8px 16px!important;
+ background:var(--card-bg)!important;border:0!important;border-bottom:5px solid #d4d6db!important;border-radius:6px!important;color:var(--text-color)!important;
+ text-decoration:none;font-weight:700;font-size:16px;text-align:right;cursor:pointer;width:100%;box-shadow:none!important}
+.cx-contents .lp-row:has(.lp-st.ok){border-bottom-color:#22c55e!important}
+.cx-contents .lp-t{flex:1;min-width:0}.cx-contents .lp-t small{display:block;font-size:12px;font-weight:500;color:var(--lp-sub)}
+.cx-contents .lp-st:empty{display:none}
+.cx-contents .lp-st{background:#dcfce7;color:#15803d;border-radius:6px;padding:3px 10px;font-size:12px}
+.cx-contents .lp-ico{font-size:0!important;width:30px;height:30px;flex:0 0 30px;background:none!important}
+.cx-contents .lp-ico::before,.cx-watch::before{content:"";display:block;width:30px;height:30px;flex:0 0 30px;background:var(--ic);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.cx-contents .lp-ico,.cx-watch{--ic:#3b6fd8;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M5 3h11l3 3v15H5z'/%3E%3Cpath d='M8 9h8M8 13h8M8 17h5'/%3E%3C/svg%3E")}
+.cx-contents .lp-ico.vid,.cx-watch{--ic:#eab308;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Crect x='2' y='6' width='14' height='12' rx='2'/%3E%3Cpath d='M16 10l6-3v10l-6-3z'/%3E%3C/svg%3E")}
+.cx-contents .lp-ico.hw,.cx-contents .lp-ico.qz{--ic:#2fc9b3;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Crect x='4' y='3' width='16' height='18' rx='2'/%3E%3Cpath d='M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01'/%3E%3C/svg%3E")}
+.cx-contents .lp-row::after,.cx-watch::after{content:"فتح";order:9;flex:0 0 auto;border-radius:6px;padding:8px 18px;font-size:13px;font-weight:800;color:#fff;background:#3b6fd8}
+.cx-contents .lp-row:has(.lp-ico.vid)::after,.cx-watch::after{content:"مشاهدة الفيديو";background:#facc15}
+.cx-contents .lp-row:has(.lp-ico.hw)::after{content:"فتح الواجب";background:#2fd3bd}
+.cx-contents .lp-row:has(.lp-ico.qz)::after{content:"ابدأ الاختبار";background:#2fd3bd}
+.cx-contents .lp-row:has(.lp-ico.pdf)::after{content:"فتح الملف"}
+.cx-watch::before{order:0}.cx-watch span{flex:1}
+</style>
+
+<!-- ===== START: MODULE (CSS) كروت المواد بصور مثل المنصة المرجعية ===== -->
+<style id="sjCardsCss">
+/* الشبكة: كروت جنب بعض (عمودين على الموبايل) بدل المستطيلات */
+#subjectGrid.subject-grid,#revGrid.subject-grid{
+  grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;gap:20px!important;max-width:1100px!important;margin-inline:auto}
+@media (max-width:640px){
+  #subjectGrid.subject-grid,#revGrid.subject-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+}
+/* الكارت */
+.subject-card.sj-card{flex-direction:column!important;border:1px solid #e2e6dc!important;border-right:1px solid #e2e6dc!important;
+  border-radius:20px!important;overflow:hidden;padding:0;min-height:0;background:var(--card-bg,#fff)}
+.subject-card.sj-card:hover,.subject-card.sj-card:focus-visible{transform:translateY(-4px)!important}
+/* الصورة */
+.sj-media{position:relative;aspect-ratio:1/1;overflow:hidden;background:#123d1a;display:flex;align-items:center;justify-content:center}
+.sj-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+.sj-card:hover .sj-media img{transform:scale(1.05)}
+.sj-pill{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.95);color:#1b5e20;font-size:12px;font-weight:800;
+  padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.sj-media.sj-noimg{aspect-ratio:16/10;color:#fff;text-align:center;padding:12px}
+.sj-noimg b{font-family:'Aref Ruqaa','Amiri',serif;font-size:clamp(24px,5vw,34px);line-height:1.5}
+/* بيانات الكارت */
+.sj-info{display:flex;flex-direction:column;gap:8px;padding:14px 14px 16px;flex:1}
+.sj-teacher{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--text-muted,#666)}
+.sj-teacher::before{content:"";width:8px;height:8px;border-radius:50%;background:#c9a24b;flex:none}
+.sj-title{margin:0;font-size:17px;font-weight:800;color:var(--primary-color,#1b5e20);line-height:1.5}
+.sj-desc{margin:0;font-size:12.5px;line-height:1.7;color:var(--text-muted,#666);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sj-prog{display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted,#666)}
+.sj-info .sc-bar{width:100%;margin:0;flex:none}
+.sj-card .subject-enter{width:100%!important;margin:auto 0 0!important;padding:10px 12px!important}
+html[data-theme="dark"] .subject-card.sj-card{border-color:#2b3f32!important}
+html[data-theme="dark"] .sj-title{color:#c6f08a}
+@media (max-width:640px){.sj-title{font-size:15px}.sj-desc{font-size:12px}}
+</style>
+<!-- ===== END: MODULE (CSS) ===== -->
+
+<!-- ===== START: MODULE (JS) رسم كروت المواد والمراجعات بالصور ===== -->
+<script id="sjCardsJs">
+(function () {
+  // مسارات الصور: غيّرها لو رفعتها في مكان تاني (ممكن تحط رابط كامل)
+  var IMG = {
+    fiqhTab: "img/subj-fiqh.webp", tawheedTab: "img/subj-tawheed.webp", tafseerTab: "img/subj-tafseer.webp",
+    osoolTab: "img/subj-hadith.webp", reviewTab: "img/subj-review.webp", quranQuizTab: "img/subj-quiz.webp"
+  };
+  // كروت مراجعة كل مادة تاخد صورة المادة نفسها
+  var REV_IMG = { revTawheed: IMG.tawheedTab, revTafseer: IMG.tafseerTab, revHadith: IMG.osoolTab, revFiqh: IMG.fiqhTab };
+  var MOVED = ["scheduleTab", "forumTab"]; // بتظهر في القائمة الجانبية مش في الشبكة
+
+  function media(src, title, grad, icon, pill) {
+    var p = pill ? '<span class="sj-pill">' + escapeHtml(pill) + "</span>" : "";
+    if (src) return '<div class="sj-media"><img src="' + src + '" alt="' + escapeHtml(title) + '" loading="lazy" draggable="false">' + p + "</div>";
+    return '<div class="sj-media sj-noimg" style="background:' + grad + '"><b>' + (icon || "") + " " + escapeHtml(title) + "</b>" + p + "</div>";
+  }
+
+  window.renderSubjectGrid = function () {
+    var g = document.getElementById("subjectGrid"); if (!g) return;
+    var list = SUBJECT_CARDS.filter(function (c) { return MOVED.indexOf(c.tab) < 0 && (!c.courses || c.courses.indexOf(currentCourse) >= 0); });
+    g.innerHTML = list.map(function (c, i) {
+      var ls = subjectLectures(c), total = ls.length, done = ls.filter(function (l) { return attendanceRecords[l.id]; }).length;
+      var pct = total ? Math.round((done / total) * 100) : 0;
+      var plain = c.forum || c.schedule || c.quiz;
+      var pill = c.schedule ? "جدولك الأسبوعي" : c.quiz ? "10 أسئلة" : c.forum ? "نقاش مباشر" : total + " محاضرة";
+      var prog = plain ? "" : '<div class="sj-prog"><span>أتممت ' + done + " من " + total + "</span><b>" + pct + '%</b></div><div class="sc-bar"><div class="sc-fill" style="width:' + pct + '%"></div></div>';
+      return '<article class="subject-card sj-card" role="button" tabindex="0" style="animation-delay:' + (i * 60) + 'ms" onclick="openSubject(\'' + c.tab + '\')" onkeydown="if(event.key===\'Enter\')openSubject(\'' + c.tab + '\')">' +
+        media(c.banner || IMG[c.tab], c.title, c.grad, c.icon, pill) +
+        '<div class="sj-info"><div class="sj-teacher"><span>أ. أبو بكر الشافعي</span></div><h3 class="sj-title">' + escapeHtml(c.title) + '</h3><p class="sj-desc">' + escapeHtml(c.desc) + "</p>" + prog +
+        '<button type="button" class="btn-submit btn-3d subject-enter">الدخول</button></div></article>';
+    }).join("");
+  };
+
+  window.renderReviewCards = function () {
+    var g = document.getElementById("revGrid"); if (!g) return;
+    g.style.display = revOpen ? "none" : "";
+    var h = document.querySelector("#reviewTab > .section-title"); if (h) h.style.display = revOpen ? "none" : "";
+    g.innerHTML = revCardsFor().map(function (c, i) {
+      var s = SUBJECTS.find(function (x) { return x.name === c.subj; }), ls = s ? visibleFor(s) : [];
+      var total = ls.length, done = ls.filter(function (l) { return attendanceRecords[l.id]; }).length, pct = total ? Math.round((done / total) * 100) : 0;
+      return '<article class="subject-card rev-card sj-card" role="button" tabindex="0" style="animation-delay:' + (i * 60) + 'ms" onclick="pickReview(\'' + c.id + '\')" onkeydown="if(event.key===\'Enter\')pickReview(\'' + c.id + '\')">' +
+        media(REV_IMG[c.id], c.title, c.grad, "", total + " محاضرة") +
+        '<div class="sj-info"><div class="sj-teacher"><span>أ. أبو بكر الشافعي</span></div><h3 class="sj-title">' + escapeHtml(c.title) + '</h3>' +
+        '<div class="sj-prog"><span>أتممت ' + done + " من " + total + "</span><b>" + pct + '%</b></div><div class="sc-bar"><div class="sc-fill" style="width:' + pct + '%"></div></div>' +
+        '<button type="button" class="btn-submit subject-enter">الدخول</button></div></article>';
+    }).join("");
+    document.querySelectorAll("#reviewTab .sub-content").forEach(function (e) { e.classList.toggle("active", e.id === revOpen); });
+  };
+
+  // لو الشبكة اترسمت قبل تحميل الموديول، ارسمها تاني بالشكل الجديد
+  try { var sg = document.getElementById("subjectGrid"); if (sg && sg.children.length) renderSubjectGrid(); } catch (e) {}
+  try { var rg = document.getElementById("revGrid"); if (rg && rg.children.length) renderReviewCards(); } catch (e) {}
+})();
+</script>
+<!-- ===== END: MODULE (JS) ===== -->
+
 </body>
 </html>
