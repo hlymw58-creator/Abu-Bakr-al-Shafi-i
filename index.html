@@ -3537,6 +3537,14 @@ html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
     }
  
     try { warmUpServices(); } catch (_) {} // تسخين السيرفر فور فتح الصفحة (قبل ما الطالب يكتب بياناته)
+    // ★ إبقاء سكربت الطلاب "ساخن" طول ما الصفحة مفتوحة (يلغي تأخير أول تسجيل دخول/إنشاء حساب بعد فترة خمول)
+    try {
+      setInterval(function () {
+        if (document.visibilityState === "visible" && navigator.onLine !== false && !currentStudent) {
+          try { fetch(GOOGLE_SCRIPT_URL, { method: "GET", mode: "no-cors", cache: "no-store" }).catch(function () {}); } catch (_) {}
+        }
+      }, 240000);
+    } catch (_) {}
 
     // ===== المحاضرات اليدوية =====
     // أضف سطراً جديداً داخل أي مصفوفة. الحقل releaseAt اختياري: لو كتبته (مثال "2026-10-05T20:00:00+03:00")
