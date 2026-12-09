@@ -3456,7 +3456,7 @@ html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
     // ---- إنشاء الحساب: تجنّب الازدواج لو ضاع الرد ----
     async function robustRegister(payload, password) {
       let ambiguous = false;
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 6; i++) {
         const r = await callScript(GOOGLE_SCRIPT_URL, payload);
         if (r.type === "ok") return r;
         if (r.type === "fail") {
@@ -4257,7 +4257,23 @@ html.shf-adm-open,html.shf-adm-open body{overflow:hidden!important}
       submitBtn.innerText = isRegisterMode ? "جاري إنشاء الحساب..." : "جاري التحقق...";
  
       try {
-        const result = isRegisterMode ? await robustRegister(registerPayload, password) : await robustLogin(rawPhone, password);
+        let result;
+        if (isRegisterMode) {
+          // ★ فتح فوري: ندخل الطالب المنصة فوراً، والتسجيل الحقيقي يكمل في الخلفية (ولو فشل يُخرَج برسالة)
+          const regPromise = robustRegister(registerPayload, password);
+          result = { type: "ok", data: { user: { name: registerPayload.studentName, phone: phone, parentPhone: registerPayload.parentPhone, governorate: registerPayload.governorate, nationality: registerPayload.nationality, code: "غير مفعل", grade: registerPayload.grade, courses: [], ct: "" } } };
+          regPromise.then((r) => {
+            if (r.type === "ok" && r.data && r.data.user) {
+              try { mergeUser(r.data.user); saveStudentLocal(); renderAll(); } catch (_) {}
+            } else {
+              const m = r.type === "fail" ? safeMsg(r.message, "تعذر إنشاء الحساب.") : "تعذر تأكيد إنشاء الحساب بسبب ضعف الاتصال. سجّل الدخول للتأكد، ولو لم يعمل أنشئ الحساب مرة أخرى.";
+              try { clearSession(); sessionCreds = null; } catch (_) {}
+              alert(m); location.reload();
+            }
+          });
+        } else {
+          result = await robustLogin(rawPhone, password);
+        }
  
         if (result.type === "ok" && result.data && result.data.user) {
           currentStudent = result.data.user;
