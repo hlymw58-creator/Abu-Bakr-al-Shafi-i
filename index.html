@@ -873,9 +873,9 @@
       position: relative;
       cursor: pointer;
     }
-    .pv-touch-zone.pv-seek-right { width: 15%; }
-    .pv-touch-zone.pv-play-center { width: 70%; }
-    .pv-touch-zone.pv-seek-left { width: 15%; }
+    .pv-touch-zone.pv-seek-right { width: 30%; }
+    .pv-touch-zone.pv-play-center { width: 40%; }
+    .pv-touch-zone.pv-seek-left { width: 30%; }
  
     .pv-seek-feedback {
       position: absolute;
@@ -3326,11 +3326,11 @@ html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"
               <div class="pv-facade-play">&#9654;</div>
             </div>
             <div class="pv-touch-overlay" id="pvTouchOverlay">
-              <div class="pv-touch-zone pv-seek-right" id="pvZoneRight" title="تقديم 10 ثوانٍ">
+              <div class="pv-touch-zone pv-seek-right" id="pvZoneRight" title="اضغط مرتين للتقديم 15 ثانية">
                 <div class="pv-seek-feedback" id="pvFeedbackRight">+15s</div>
               </div>
-              <div class="pv-touch-zone pv-play-center" id="pvZoneCenter" title="تشغيل / إيقاف"></div>
-              <div class="pv-touch-zone pv-seek-left" id="pvZoneLeft" title="تأخير 10 ثوانٍ">
+              <div class="pv-touch-zone pv-play-center" id="pvZoneCenter" title="اضغط للتشغيل / الإيقاف"></div>
+              <div class="pv-touch-zone pv-seek-left" id="pvZoneLeft" title="اضغط مرتين للتأخير 15 ثانية">
                 <div class="pv-seek-feedback" id="pvFeedbackLeft">-15s</div>
               </div>
             </div>
@@ -4994,7 +4994,7 @@ html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"
     }
     let pvStarting = false, pvNetTimer = null;
     // سرعة الفيديو: بتتحفظ وتتطبّق تلقائياً على أي فيديو بتشغّله
-    const PV_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+    const PV_SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
     function pvSavedSpeed() { try { const v = Number(localStorage.getItem("pv_speed")); return PV_SPEEDS.includes(v) ? v : 1; } catch (_) { return 1; } }
     function pvBindSpeed(pl) {
       if (!pl) return;
@@ -5031,11 +5031,11 @@ html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"
         seekTime: PV_SEEK,
         title: pvPendingTitle || "المحاضرة",
         settings: ["speed"],
-        speed: { selected: pvSavedSpeed(), options: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] },
+        speed: { selected: pvSavedSpeed(), options: PV_SPEEDS },
         i18n: { quality: "Video Quality", speed: "السرعة", normal: "عادي", rewind: "رجوع {seektime} ثانية", fastForward: "تقديم {seektime} ثانية", play: "تشغيل", pause: "إيقاف", mute: "كتم", unmute: "إلغاء الكتم", enterFullscreen: "ملء الشاشة", exitFullscreen: "خروج من ملء الشاشة", settings: "الإعدادات" },
         hideControls: true,
         clickToPlay: true,
-        keyboard: { focused: true, global: false },
+        keyboard: { focused: false, global: false }, // التحكم بالكيبورد بنعمله بنفسنا (pvBindKeyboard)
         tooltips: { controls: true, seek: true },
         fullscreen: { enabled: true, fallback: true, iosNative: false },
         storage: { enabled: false },
@@ -5251,20 +5251,64 @@ html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"
       const newCenter = zoneCenter.cloneNode(true);
       zoneCenter.replaceWith(newCenter);
  
-      newRight.addEventListener("click", () => {
-        if (pvPlayerInstance) pvPlayerInstance.forward(PV_SEEK);
-        pvTriggerFeedback(document.getElementById("pvFeedbackRight"));
-      });
-      newLeft.addEventListener("click", () => {
-        if (pvPlayerInstance) pvPlayerInstance.rewind(PV_SEEK);
-        pvTriggerFeedback(document.getElementById("pvFeedbackLeft"));
-      });
+      // ضغطتين متتاليتين (خلال 350ms) على اليمين = تقديم، وعلى الشمال = تأخير. ولو كمّل ضغط تاني يكمّل نفس الاتجاه. الضغطة الواحدة في النص = تشغيل/إيقاف
+      const DOUBLE_MS = 350;
+      const bindSeekZone = (zone) => {
+        let last = 0;
+        zone.addEventListener("click", () => {
+          const now = Date.now();
+          if (now - last > DOUBLE_MS) { last = now; try { if (pvPlayerInstance) pvPlayerInstance.toggleControls(true); } catch (_) {} return; } // أول ضغطة: بس نظهر الشريط
+          last = now;
+          const ov = zone.parentElement.getBoundingClientRect(), zr = zone.getBoundingClientRect();
+          const isRight = (zr.left + zr.width / 2) > (ov.left + ov.width / 2); // يمين الشاشة فعلياً
+          if (pvPlayerInstance) { if (isRight) pvPlayerInstance.forward(PV_SEEK); else pvPlayerInstance.rewind(PV_SEEK); }
+          const fb = zone.querySelector(".pv-seek-feedback"); if (fb) pvTriggerFeedback(fb);
+        });
+      };
+      bindSeekZone(newRight);
+      bindSeekZone(newLeft);
       newCenter.addEventListener("click", () => {
         if (pvPlayerInstance) pvPlayerInstance.togglePlay();
       });
     }
  
  
+
+    // ===== التحكم بالكيبورد في الكمبيوتر =====
+    // → تقديم | ← تأخير | ↑ رفع الصوت | ↓ خفض الصوت | المسطرة (Space) تشغيل/إيقاف
+    const PV_KEY_SEEK = 5;      // ثواني التقديم/التأخير بالأسهم
+    const PV_KEY_VOL = 0.1;     // مقدار تغيير الصوت بالسهم (10%)
+    function pvBindKeyboard() {
+      if (window.__pvKeysBound) return; window.__pvKeysBound = true;
+      document.addEventListener("keydown", (e) => {
+        const pl = pvPlayerInstance;
+        if (!pl || !pvIsOpen()) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const t = e.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return; // الطالب بيكتب
+        const modal = document.getElementById("pvAttentionModal");
+        if (modal && modal.classList.contains("active")) return; // سؤال الانتباه ظاهر
+        const k = e.code;
+        if (k !== "Space" && k !== "ArrowRight" && k !== "ArrowLeft" && k !== "ArrowUp" && k !== "ArrowDown") return;
+        e.preventDefault(); e.stopPropagation();
+        const ae = document.activeElement; if (ae && ae !== document.body && ae.closest && ae.closest("#pvVideoBox")) { try { ae.blur(); } catch (_) {} } // يمنع زرار مركّز يتفعّل بالمسطرة
+        if (e.repeat && k === "Space") return;
+        try {
+          if (k === "Space") pl.togglePlay();
+          else if (k === "ArrowRight") { pl.forward(PV_KEY_SEEK); pvNetToast("⏩ +" + PV_KEY_SEEK + " ثواني"); }
+          else if (k === "ArrowLeft") { pl.rewind(PV_KEY_SEEK); pvNetToast("⏪ −" + PV_KEY_SEEK + " ثواني"); }
+          else {
+            const cur = pl.muted ? 0 : (Number(pl.volume) || 0);
+            const nv = Math.max(0, Math.min(1, Math.round((cur + (k === "ArrowUp" ? PV_KEY_VOL : -PV_KEY_VOL)) * 100) / 100));
+            if (nv > 0) pl.muted = false;
+            pl.volume = nv;
+            pvNetToast((nv === 0 ? "🔇 " : "🔊 ") + Math.round(nv * 100) + "%");
+          }
+        } catch (_) {}
+      }, true);
+    }
+    pvBindKeyboard();
+
     // ============================================================
     // ======  نظام المحاضرات (يدوي + لوحة تحكم) والمؤقت والتنبيه  ======
     // ============================================================
@@ -6635,8 +6679,11 @@ html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"
       document.querySelectorAll("#pvVideoBox .pv-q-menu button").forEach((b) => b.classList.toggle("on", Number(b.dataset.q) === q));
       const emb = pvPlayerInstance && pvPlayerInstance.embed;
       if (!emb) return;
-      const name = pvPickLevel(emb, PV_YT_Q[q]);
-      if (silent) { // عند فتح المحاضرة: محاولة هادئة بدون إعادة تحميل
+      let name = pvPickLevel(emb, PV_YT_Q[q]);
+      if (silent) {
+        // لو الطالب ما اختارش جودة قبل كده: نطلب أعلى جودة متاحة للفيديو، ويوتيوب نفسه بيهبّط حسب سرعة النت لو ضعيفة
+        let chosen = null; try { chosen = localStorage.getItem("pv_quality"); } catch (_) {}
+        if (chosen === null && !pvSlowNet()) { try { const av = emb.getAvailableQualityLevels() || []; const top = PV_YT_ORDER.find((n) => av.includes(n)); name = top || "highres"; } catch (_) { name = "highres"; } } // عند فتح المحاضرة: محاولة هادئة بدون إعادة تحميل
         try { if (name !== "default" && typeof emb.setPlaybackQualityRange === "function") emb.setPlaybackQualityRange(name, name); } catch (_) {}
         try { if (typeof emb.setPlaybackQuality === "function") emb.setPlaybackQuality(name); } catch (_) {}
         return;
