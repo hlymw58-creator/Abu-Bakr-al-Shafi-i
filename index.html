@@ -2941,6 +2941,37 @@ html body #pvOverlay .pv-video-container .plyr__controls .plyr__volume{flex:0 0 
 html body #pvOverlay .pv-video-container .plyr__controls .plyr__menu{margin-inline-start:6px !important;margin-inline-end:4px !important;position:relative}
 html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"]{margin-inline-start:4px !important}
 </style>
+<style id="esSpeedMenu">
+/* ===== ترتيب أزرار التحكم + قائمة السرعة (الترس) ===== */
+html body #pvOverlay .pv-video-container .plyr__controls{justify-content:flex-end !important;align-items:center !important;gap:4px 6px !important}
+html body #pvOverlay .pv-video-container .plyr__controls .plyr__volume{flex:0 0 112px !important;width:112px !important;min-width:112px !important;max-width:112px !important;margin:0 14px 0 4px !important;padding:0 !important;box-sizing:border-box !important;overflow:visible !important}
+html body #pvOverlay .pv-video-container .plyr__controls .plyr__volume input[type=range]{width:100% !important;min-width:0 !important;max-width:none !important;margin:0 !important}
+html body #pvOverlay .pv-video-container .pv-spd{position:relative;display:inline-flex;align-items:center;flex:0 0 auto !important;margin:0 4px 0 0 !important}
+html body #pvOverlay .pv-video-container .pv-spd-btn svg{width:20px;height:20px}
+html body #pvOverlay .pv-video-container .pv-spd-btn[aria-expanded="true"]{background:rgba(255,255,255,.18) !important}
+html body #pvOverlay .pv-video-container .pv-spd-menu{position:absolute;bottom:calc(100% + 12px);right:-6px;z-index:90;width:216px;max-width:calc(100vw - 24px);padding:10px;border-radius:14px;background:rgba(16,20,18,.97);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 34px rgba(0,0,0,.6);direction:rtl;text-align:center}
+html body #pvOverlay .pv-video-container .pv-spd-menu[hidden]{display:none !important}
+html body #pvOverlay .pv-video-container .pv-spd-title{font-size:12px;font-weight:800;color:#cfe9dc;margin:0 0 8px;line-height:1.2}
+html body #pvOverlay .pv-video-container .pv-spd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+html body #pvOverlay .pv-video-container .pv-spd-grid button{min-height:34px;padding:0 2px;border:0;border-radius:9px;background:rgba(255,255,255,.09);color:#fff;font-family:inherit;font-size:12.5px;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+html body #pvOverlay .pv-video-container .pv-spd-grid button:hover{background:rgba(255,255,255,.18)}
+html body #pvOverlay .pv-video-container .pv-spd-grid button.on{background:#2f9e6e;color:#fff}
+html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"]{margin:0 !important}
+</style>
+<style id="pvFsFill">
+/* ملء الشاشة على الكمبيوتر: الفيديو بيغطي الشاشة كلها (من غير شريط أسود تحت)، وشريط التحكم فوق الفيديو.
+   بيطبّق بس على الشاشات العريضة بنسبة بين 3:2 و16:9 (زي 16:10) وبالماوس، فالقص الجانبي بسيط. لو عايز تلغيه امسح البلوك ده كله. */
+@media (hover:hover) and (pointer:fine) and (min-aspect-ratio:3/2) and (max-aspect-ratio:16/9){
+  html body #pvOverlay .pv-video-container .plyr:fullscreen .plyr__video-wrapper,
+  html body #pvOverlay .pv-video-container .plyr.plyr--fullscreen-fallback .plyr__video-wrapper{
+    position:absolute !important;left:50% !important;top:50% !important;right:auto !important;bottom:auto !important;
+    width:max(100vw,calc(100vh * 16 / 9)) !important;height:max(100vh,calc(100vw * 9 / 16)) !important;max-height:none !important;max-width:none !important;
+    margin-left:calc(max(100vw,calc(100vh * 16 / 9)) / -2) !important;margin-top:calc(max(100vh,calc(100vw * 9 / 16)) / -2) !important;
+    padding:0 !important;flex:none !important}
+  html body #pvOverlay .pv-video-container .plyr:fullscreen,
+  html body #pvOverlay .pv-video-container .plyr.plyr--fullscreen-fallback{overflow:hidden !important}
+}
+</style>
 </head>
 <body>
 <div id="hlIntro" aria-hidden="true">
@@ -4828,6 +4859,7 @@ html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"
     // بيوقف أي تشغيل حالي وينظّف الفيديو الثقيل من الصفحة (iframe + مؤقتات العلامة المائية)
     // بدون ما يقفل نافذة المشغل نفسها
     function pvResetPlayer() {
+      { const _o = document.getElementById("pvTouchOverlay"), _b = document.getElementById("pvVideoBox"); if (_o && _b && _o.parentElement !== _b) { const _f = document.getElementById("pvFacade"); if (_f && _f.parentElement === _b && _f.nextSibling) _b.insertBefore(_o, _f.nextSibling); else _b.appendChild(_o); } } // نرجّع طبقة اللمس مكانها قبل ما Plyr يتدمّر
       clearTimeout(pvYtPauseTimer); clearTimeout(pvNetTimer); pvStarting = false;
       { const _f = document.getElementById("pvFacade"); if (_f) _f.classList.remove("pv-loading", "pv-yt-ext"); }
       document.querySelectorAll(".pv-drive-frame,.pv-drive-shield,.pv-yt-cover,.pv-yt-mask,#pv-watermark").forEach((n) => n.remove());
@@ -5003,6 +5035,42 @@ html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"
       pl.on("playing", apply);
       pl.on("ratechange", () => { try { const v = Number(pl.speed); if (PV_SPEEDS.includes(v)) localStorage.setItem("pv_speed", String(v)); } catch (_) {} });
     }
+    // قائمة السرعة (الترس): مستقلة عن قائمة Plyr عشان تفضل شغالة حتى لو يوتيوب لسه بيحمّل أو رجّع خطأ
+    function pvInjectSpeedMenu(pl, host) {
+      if (!pl || !host) return;
+      const GEAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
+      const build = () => {
+        const bar = host.querySelector(".plyr__controls"); if (!bar) return false;
+        if (bar.querySelector(".pv-spd")) return true;
+        const wrap = document.createElement("div"); wrap.className = "pv-spd";
+        wrap.innerHTML = '<button type="button" class="plyr__control pv-spd-btn" aria-haspopup="true" aria-expanded="false" aria-label="سرعة الفيديو" title="سرعة الفيديو">' + GEAR + '</button>' +
+          '<div class="pv-spd-menu" role="menu" hidden><div class="pv-spd-title">سرعة الفيديو</div><div class="pv-spd-grid">' +
+          PV_SPEEDS.map((v) => '<button type="button" role="menuitemradio" data-spd="' + v + '">' + (v === 1 ? "عادي" : v + "×") + '</button>').join("") + '</div></div>';
+        const btn = wrap.querySelector(".pv-spd-btn"), menu = wrap.querySelector(".pv-spd-menu");
+        const mark = () => { const cur = pvSavedSpeed(); menu.querySelectorAll("button[data-spd]").forEach((b) => { const on = Number(b.dataset.spd) === cur; b.classList.toggle("on", on); b.setAttribute("aria-checked", on ? "true" : "false"); }); };
+        const close = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+        const open = () => { mark(); menu.hidden = false; btn.setAttribute("aria-expanded", "true"); try { pl.toggleControls(true); } catch (_) {} };
+        btn.addEventListener("click", (e) => { e.stopPropagation(); menu.hidden ? open() : close(); });
+        menu.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const b = e.target.closest("button[data-spd]"); if (!b) return;
+          const v = Number(b.dataset.spd); if (!PV_SPEEDS.includes(v)) return;
+          try { localStorage.setItem("pv_speed", String(v)); } catch (_) {}
+          try { pl.speed = v; } catch (_) {}
+          mark(); close();
+        });
+        const outside = (e) => { if (!wrap.isConnected) { document.removeEventListener("click", outside, true); return; } if (!wrap.contains(e.target)) close(); };
+        document.addEventListener("click", outside, true);
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) close(); });
+        try { pl.on("controlshidden", close); } catch (_) {}
+        const fsBtn = bar.querySelector('[data-plyr="fullscreen"]');
+        fsBtn ? bar.insertBefore(wrap, fsBtn) : bar.appendChild(wrap);
+        return true;
+      };
+      build();
+      try { pl.on("ready", build); } catch (_) {}
+      [150, 500, 1500, 4000].forEach((ms) => setTimeout(build, ms));
+    }
     async function pvStartPlayback() {
       if (pvStarting) return;
       const isDrive = !!pvPendingDriveId;
@@ -5026,7 +5094,7 @@ html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"
         controls: [
           "play-large", "rewind", "play", "fast-forward",
           "progress", "current-time", "mute", "volume",
-          "settings", "fullscreen"
+          "fullscreen"
         ],
         seekTime: PV_SEEK,
         title: pvPendingTitle || "المحاضرة",
@@ -5076,7 +5144,8 @@ html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"
         };
       }
 
-      pvPlayerInstance = new Plyr(playerDiv, plyrOptions); pvBindSpeed(pvPlayerInstance);
+      pvPlayerInstance = new Plyr(playerDiv, plyrOptions); pvBindSpeed(pvPlayerInstance); pvInjectSpeedMenu(pvPlayerInstance, playerHost);
+      try { const _ov = document.getElementById("pvTouchOverlay"), _root = playerHost.querySelector(".plyr"); if (_ov && _root && _ov.parentElement !== _root) _root.appendChild(_ov); } catch (_) {} // جوه .plyr عشان يفضل شغال في ملء الشاشة
       if (!isDrive) pvBindChromeCrop(pvPlayerInstance, playerHost);
       // اختيار الطالب من قائمة الجودة (حدث "qualityrequested" يصدر فقط عند اختياره هو، لا عند تغيّر يوتيوب التلقائي)
       if (!isDrive) pvPlayerInstance.on("qualityrequested", (e) => { const q = e && e.detail && e.detail.quality; if (q != null) pvApplyQuality(q); });
