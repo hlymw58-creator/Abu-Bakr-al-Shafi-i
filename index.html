@@ -2972,6 +2972,14 @@ html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"
   html body #pvOverlay .pv-video-container .plyr.plyr--fullscreen-fallback{overflow:hidden !important}
 }
 </style>
+<style id="pvNoPoster">
+/* بدون أي صورة مصغّرة فوق الفيديو (بوستر Plyr) */
+.pv-video-container .plyr__poster,.pv-video-container .plyr--stopped .plyr__poster,.pv-video-container .plyr--paused .plyr__poster{display:none !important;opacity:0 !important;background-image:none !important}
+</style>
+<style id="lecDurCss">
+.lecture-header .lec-dur{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:#5f6b64;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px;white-space:nowrap;direction:ltr;unicode-bidi:isolate;flex:0 0 auto;line-height:1.4}
+html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(255,255,255,.08)}
+</style>
 </head>
 <body>
 <div id="hlIntro" aria-hidden="true">
@@ -4635,6 +4643,138 @@ html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"
  
     }
  
+    // ===== مدة المحاضرة على الكارت =====
+    // المصدر الأول: حقل duration جاي من الشيت (ثواني، أو نص بصيغة 1:08:04). والاحتياطي: مدة الفيديو اللي اتسجلت على الجهاز لما اتفتح قبل كده
+    function pvParseDur(v) {
+      if (v == null || v === "") return 0;
+      if (typeof v === "number") return isFinite(v) && v > 0 ? Math.round(v) : 0;
+      const t = String(v).trim();
+      if (/^\d+(\.\d+)?$/.test(t)) return Math.round(Number(t));
+      const m = t.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$/);
+      return m ? (Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3])) : 0;
+    }
+    function pvFmtDur(sec) {
+      sec = Math.round(sec); if (!(sec > 0)) return "";
+      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60, pad = (n) => String(n).padStart(2, "0");
+      return h ? h + ":" + pad(m) + ":" + pad(x) : m + ":" + pad(x);
+    }
+    function pvDurCache() { try { return JSON.parse(localStorage.getItem("pv_dur") || "{}") || {}; } catch (_) { return {}; } }
+    function pvLectureDurHTML(lecture) {
+      let sec = pvParseDur(lecture.duration);
+      if (!sec) {
+        try {
+          let items = typeof lpParseItems === "function" ? lpParseItems(lecture.link) : [];
+          if (!items.length && lecture.link) items = [{ url: String(lecture.link).trim() }];
+          const cache = pvDurCache(), ids = items.map((i) => extractYouTubeId(i.url)).filter(Boolean);
+          if (ids.length && ids.every((id) => cache[id] > 0)) sec = ids.reduce((a, id) => a + cache[id], 0);
+        } catch (_) {}
+      }
+      const txt = pvFmtDur(sec);
+      return txt ? `<span class="lec-dur" title="مدة المحاضرة">⏱ ${txt}</span>` : "";
+    }
+
+    // ===== جلب مدة المحاضرة من يوتيوب نفسه (من غير ما حد يشغّل الفيديو) =====
+    // الطريقة 1 (الأفضل والأسرع): مفتاح YouTube Data API مجاني → طلب واحد يجيب مدة كل المحاضرات.
+    //   احصل على مفتاح من Google Cloud Console (فعّل YouTube Data API v3) وقيّده بدومين المنصة، وحطه هنا.
+    // الطريقة 2 (تلقائية لو المفتاح فاضي): مشغّل يوتيوب مخفي بيقرأ المدة لكل فيديو واحد ورا التاني وهو مكتوم، وبتتحفظ في الجهاز مرة واحدة.
+    const PV_YT_API_KEY = "";
+    let pvDurQueue = [], pvDurBusy = false, pvDurPlayer = null, pvDurTried = {}, pvDurLecs = {}, pvDurTimer = null;
+    function pvLecVideoIds(l) {
+      let items = typeof lpParseItems === "function" ? lpParseItems(l.link) : [];
+      if (!items.length && l.link) items = [{ url: String(l.link).trim() }];
+      return items.map((i) => extractYouTubeId(i.url)).filter(Boolean);
+    }
+    function pvDurSave(id, sec) {
+      sec = Math.round(Number(sec)); if (!(sec > 0)) return;
+      try { const m = pvDurCache(); if (m[id] !== sec) { m[id] = sec; localStorage.setItem("pv_dur", JSON.stringify(m)); } } catch (_) {}
+    }
+    function pvDurRefreshChips() {
+      Object.keys(pvDurLecs).forEach((lid) => {
+        const card = document.getElementById("card-" + lid); if (!card) return;
+        const head = card.querySelector(".lecture-header"); if (!head) return;
+        const html = pvLectureDurHTML(pvDurLecs[lid]); if (!html) return;
+        const old = head.querySelector(".lec-dur"); if (old) old.remove();
+        head.insertAdjacentHTML("beforeend", html);
+      });
+    }
+    function pvIsoToSec(iso) {
+      const m = String(iso || "").match(/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+      return m ? (Number(m[1] || 0) * 86400 + Number(m[2] || 0) * 3600 + Number(m[3] || 0) * 60 + Number(m[4] || 0)) : 0;
+    }
+    function pvDurEnsure(list) {
+      try {
+        const cache = pvDurCache(), ids = [];
+        (list || []).forEach((l) => { pvDurLecs[l.id] = l; pvLecVideoIds(l).forEach((id) => { if (!(cache[id] > 0) && !pvDurTried[id] && !ids.includes(id)) ids.push(id); }); });
+        pvDurRefreshChips();
+        if (!ids.length) return;
+        ids.forEach((id) => { pvDurTried[id] = 1; });
+        pvDurQueue.push(...ids);
+        clearTimeout(pvDurTimer); pvDurTimer = setTimeout(pvDurRun, 300);
+      } catch (_) {}
+    }
+    async function pvDurRun() {
+      if (!pvDurQueue.length) return;
+      const c = navigator.connection || {};
+      if (c.saveData || document.hidden || (typeof pvIsOpen === "function" && pvIsOpen())) { pvDurTimer = setTimeout(pvDurRun, 6000); return; } // نستنى لما المحاضرة تتقفل / الصفحة تظهر
+      if (PV_YT_API_KEY) {
+        while (pvDurQueue.length) {
+          const batch = pvDurQueue.splice(0, 50);
+          try {
+            const r = await fetch("https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=" + batch.join(",") + "&key=" + encodeURIComponent(PV_YT_API_KEY));
+            const j = await r.json();
+            (j.items || []).forEach((it) => pvDurSave(it.id, pvIsoToSec(it.contentDetails && it.contentDetails.duration)));
+          } catch (_) {}
+        }
+        pvDurRefreshChips(); return;
+      }
+      if (typeof pvSlowNet === "function" && pvSlowNet()) { pvDurQueue.length = 0; return; } // النت ضعيف: ما نحمّلش مشغّل مخفي
+      pvDurProbeNext();
+    }
+    function pvLoadYtApi() {
+      return new Promise((res) => {
+        if (window.YT && window.YT.Player) return res(true);
+        const prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => { try { if (typeof prev === "function") prev(); } catch (_) {} res(true); };
+        if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+          const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; sc.async = true; sc.onerror = () => res(false); document.head.appendChild(sc);
+        }
+        setTimeout(() => res(!!(window.YT && window.YT.Player)), 15000);
+      });
+    }
+    async function pvDurProbeNext() {
+      if (pvDurBusy) return;
+      const id = pvDurQueue.shift(); if (!id) { pvDurRefreshChips(); return; }
+      if (pvDurCache()[id] > 0) { pvDurProbeNext(); return; }
+      pvDurBusy = true;
+      const next = () => { pvDurBusy = false; pvDurRefreshChips(); if (pvDurQueue.length) setTimeout(pvDurRun, 500); };
+      const ok = await pvLoadYtApi();
+      if (!ok) { pvDurQueue.length = 0; pvDurBusy = false; return; }
+      let finished = false;
+      const finish = (sec) => { if (finished) return; finished = true; clearInterval(iv); if (sec > 0) pvDurSave(id, sec); try { pvDurPlayer && pvDurPlayer.stopVideo && pvDurPlayer.stopVideo(); } catch (_) {} next(); };
+      let tries = 0, iv = null;
+      const startPoll = () => {
+        iv = setInterval(() => {
+          tries++;
+          let d = 0; try { d = pvDurPlayer.getDuration(); } catch (_) {}
+          if (d > 0) return finish(d);
+          if (tries === 16) { try { pvDurPlayer.mute(); pvDurPlayer.playVideo(); } catch (_) {} } // بعض الفيديوهات ما بتعرضش المدة إلا بعد بداية التشغيل (مكتوم)
+          if (tries > 40) finish(0);
+        }, 250);
+      };
+      try {
+        if (!pvDurPlayer) {
+          let host = document.getElementById("pvDurHost");
+          if (!host) { host = document.createElement("div"); host.style.cssText = "position:fixed;left:-9999px;top:0;width:200px;height:200px;opacity:0;pointer-events:none"; host.setAttribute("aria-hidden", "true"); host.innerHTML = '<div id="pvDurHost"></div>'; document.body.appendChild(host); }
+          pvDurPlayer = new YT.Player("pvDurHost", {
+            width: "200", height: "200", videoId: id, host: "https://www.youtube-nocookie.com",
+            playerVars: { controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1, mute: 1 },
+            events: { onReady: () => { try { pvDurPlayer.mute(); } catch (_) {} startPoll(); }, onError: () => finish(0) }
+          });
+        } else {
+          pvDurPlayer.cueVideoById(id); startPoll();
+        }
+      } catch (_) { finish(0); }
+    }
     function renderLectures(lecturesList, containerId) {
       const container = document.getElementById(containerId);
       if (!container) return;
@@ -4674,6 +4814,7 @@ html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"
               <span class="attendance-badge ${isAttended ? 'attended' : ''}" id="badge-${lecture.id}">
                 ${isAttended ? 'تم تسجيل الحضور' : 'لم يتم الحضور'}
               </span>
+              ${pvLectureDurHTML(lecture)}
             </div>
  
             <div class="actions-group">
@@ -4683,6 +4824,7 @@ html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"
         `;
       });
       container.innerHTML = html;
+      try { setTimeout(() => pvDurEnsure(lecturesList), 800); } catch (_) {} // نجيب مدة المحاضرات من يوتيوب ونعرضها على الكروت
     }
  
     function markAttendance(lectureId, lectureTitle, silent) {
@@ -5158,6 +5300,18 @@ html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"
         _pl.on("playing", _hide); _pl.on("error", _hide);
         _pl.on("ready", () => setTimeout(_hide, 3000)); // لو الأوتوبلاي اتمنع نظهر المشغل بزرار التشغيل
         setTimeout(_hide, 12000);
+        // مزامنة: لو يوتيوب شغّال فعلاً بس Plyr لسه شايفه واقف (وده اللي كان بيسيب الصورة المصغّرة لحد ما تضغط)
+        // بنخفي الغطاء ونبلّغ Plyr إنه شغّال، من غير أي ضغطة من الطالب
+        if (!isDrive) {
+          let _tries = 0;
+          const _iv = setInterval(() => {
+            if (pvPlayerInstance !== _pl || ++_tries > 60) { clearInterval(_iv); return; }
+            let st = -1; try { st = _pl.embed && _pl.embed.getPlayerState ? _pl.embed.getPlayerState() : -1; } catch (_) {}
+            if (st !== 1) return;
+            clearInterval(_iv); _hide();
+            if (_pl.paused) { try { const r = _pl.play(); if (r && r.catch) r.catch(() => {}); } catch (_) {} }
+          }, 250);
+        }
       }
 
       // العلامة المائية باسم ورقم الطالب الحالي
@@ -5194,6 +5348,7 @@ html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"
 
       pvPlayerInstance.on("loadedmetadata", () => {
         const duration = pvPlayerInstance.duration;
+        try { if (videoId && duration > 0 && isFinite(duration)) { const m = pvDurCache(); if (m[videoId] !== Math.round(duration)) { m[videoId] = Math.round(duration); localStorage.setItem("pv_dur", JSON.stringify(m)); } } } catch (_) {} // نحفظ مدة الفيديو لعرضها على الكارت
         if (duration && duration > 60) {
           pvCheckPoints = [
             Math.floor(duration * 0.4),
@@ -5779,7 +5934,7 @@ html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="fullscreen"
         timeOffset = isFinite(off) ? off : 0;
         sheetLectures = r.data.lectures.map((l) => ({
           id: String(l.id), title: String(l.title || ""), subject: l.subject, link: l.link || "",
-          homeworkLink: l.homeworkLink || "", pdfLink: l.pdfLink || "", releaseAt: l.releaseAt, remote: true, courses: normCourses(l.courses != null && l.courses !== "" ? l.courses : (l.course_id != null ? l.course_id : l.courseId)), quiz: l.quiz || null, quizId: String(l.quizId || "").trim()
+          homeworkLink: l.homeworkLink || "", pdfLink: l.pdfLink || "", duration: (l.duration != null ? l.duration : (l.durationSec != null ? l.durationSec : "")), releaseAt: l.releaseAt, remote: true, courses: normCourses(l.courses != null && l.courses !== "" ? l.courses : (l.course_id != null ? l.course_id : l.courseId)), quiz: l.quiz || null, quizId: String(l.quizId || "").trim()
         }));
         lastFetchAt = Date.now();
         try { window.__skelOff && window.__skelOff(); } catch (_) {}
