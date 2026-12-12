@@ -5416,7 +5416,64 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
       });
 
       pvSetupTouchZones();
+      if (!isDrive) pvBindProgressSync(pvPlayerInstance, playerHost);
       if (!isDrive) pvSetupYtShield(videoId, playerHost); // يوتيوب فقط: إخفاء فيديوهات يوتيوب المقترحة
+    }
+
+    // ===== مزامنة شريط التقدم والوقت مع الفيديو الفعلي (يوتيوب) =====
+    // Plyr بيعتمد على أحداث يوتيوب، ولو حدث منها ضاع الشريط والوقت بيقفوا والفيديو شغال. هنا بنقرأ الوقت بنفسنا.
+    function pvBindProgressSync(p, host) {
+      let info = {}, infoAt = 0, last = null, seekAt = 0, dragging = false;
+      const frame = () => host.querySelector(".plyr iframe");
+      const onMsg = (e) => {
+        const f = frame(); if (!f || e.source !== f.contentWindow) return;
+        let d; try { d = JSON.parse(e.data); } catch (_) { return; }
+        if (!d || !d.info || typeof d.info !== "object") return;
+        if (d.info.currentTime != null) infoAt = Date.now();
+        Object.assign(info, d.info);
+      };
+      const dragOn = (e) => { if (e.target.matches && e.target.matches('[data-plyr="seek"]')) dragging = true; };
+      const dragOff = () => { dragging = false; };
+      window.addEventListener("message", onMsg);
+      host.addEventListener("pointerdown", dragOn);
+      window.addEventListener("pointerup", dragOff);
+      window.addEventListener("pointercancel", dragOff);
+      p.on("seeking", () => { seekAt = Date.now(); });
+      const two = (n) => String(n).padStart(2, "0");
+      const fmt = (s) => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ":" + two(m) : two(m)) + ":" + two(s % 60); };
+      const iv = setInterval(() => {
+        if (pvPlayerInstance !== p) {
+          clearInterval(iv);
+          window.removeEventListener("message", onMsg);
+          host.removeEventListener("pointerdown", dragOn);
+          window.removeEventListener("pointerup", dragOff);
+          window.removeEventListener("pointercancel", dragOff);
+          return;
+        }
+        const emb = p.embed, media = p.media, f = frame();
+        if (!emb || !media || typeof emb.getCurrentTime !== "function") return;
+        const fresh = Date.now() - infoAt < 1500;
+        // لو رسائل يوتيوب وقفت (الإطار اتحمّل من جديد مثلاً) نطلبها تاني
+        if (!fresh && f && f.contentWindow) { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: emb.id || f.id, channel: "widget" }), "*"); } catch (_) {} }
+        let t = 0, st = -1, dur = 0;
+        try { t = fresh ? info.currentTime : emb.getCurrentTime(); st = fresh && info.playerState != null ? info.playerState : emb.getPlayerState(); dur = (fresh && info.duration) || emb.getDuration(); } catch (_) { return; }
+        if (!(dur > 0) || !isFinite(t)) return;
+        const moving = last !== null && t > last + 0.05 && st !== 2;
+        last = t;
+        if (media.seeking && Date.now() - seekAt > 1200) media.seeking = false;
+        const fire = (name) => media.dispatchEvent(new CustomEvent(name, { bubbles: true }));
+        if (moving && media.paused) { emb.hasPlayed = true; media.paused = false; fire("play"); fire("playing"); }
+        else if (st === 2 && !media.paused) { media.paused = true; fire("pause"); }
+        if (dragging || media.seeking) return;
+        if (media.duration !== dur) { media.duration = dur; fire("durationchange"); }
+        fire("timeupdate");
+        // رسم مباشر للشريط والوقت المتبقي (احتياطي لو قيمة Plyr الداخلية متجمدة)
+        const pct = Math.min(100, (t / dur) * 100).toFixed(2);
+        const seek = host.querySelector('[data-plyr="seek"]');
+        if (seek) { seek.value = pct; seek.style.setProperty("--value", pct + "%"); }
+        const time = host.querySelector(".plyr__time--current");
+        if (time) time.textContent = "-" + fmt(dur - t);
+      }, 250);
     }
 
     // ===== درع يوتيوب =====
