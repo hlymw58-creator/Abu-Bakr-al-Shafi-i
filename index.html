@@ -3222,9 +3222,16 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
             <label for="regGrade"><span class="au-i">🎓</span> اختر الصف الدراسي:</label>
             <select id="regGrade">
               <option value="">اختر الصف الدراسي</option>
-              <option value="1">الصف الأول الثانوي</option>
-              <option value="2">الصف الثاني الثانوي</option>
-              <option value="3">الصف الثالث الثانوي</option>
+              <optgroup label="المرحلة الإعدادية">
+                <option value="11">الصف الأول الإعدادي</option>
+                <option value="12">الصف الثاني الإعدادي</option>
+                <option value="13">الصف الثالث الإعدادي</option>
+              </optgroup>
+              <optgroup label="المرحلة الثانوية">
+                <option value="1">الصف الأول الثانوي</option>
+                <option value="2">الصف الثاني الثانوي</option>
+                <option value="3">الصف الثالث الثانوي</option>
+              </optgroup>
             </select>
           </div>
           </div>
@@ -4154,7 +4161,8 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
     const COURSE_COVERS = {
       term1: "https://drive.google.com/file/d/14QBRj4vGPXEm680xSuNkWY-OI43q8L45/view?usp=sharing",
       final: "https://drive.google.com/file/d/1hK27-xLTzCEqJ5y-kclW58s7SZr1-V15/view?usp=sharing",
-      final1: "" // ← ضع هنا رابط صورة غلاف كورس مراجعة أولى ثانوي (اختياري)
+      final1: "https://drive.google.com/file/d/1hK27-xLTzCEqJ5y-kclW58s7SZr1-V15/view?usp=sharing", // نفس غلاف المراجعة النهائية لتانية ثانوي
+      prep1: "", prep2: "", prep3: "" // أغلفة كورسات الإعدادي (اختياري)
     };
     function coverUrl(u) {
       u = String(u || "").trim(); if (!u) return "";
@@ -4168,13 +4176,19 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
     //   legacyPromoteOn : تاريخ ترقية الطلاب الحاليين (اللي مسجلين قبل إضافة خانة الصف) من legacyBefore إلى legacyAfter تلقائياً.
     //   الطالب الجديد بيتحدد صفه من اختياره وقت التسجيل ولا يتأثر بهذا التاريخ.
     const GRADE_CFG = { guestDefault: "2", legacyBefore: "2", legacyAfter: "3", legacyPromoteOn: "2027-05-07" };
-    const GRADES = [{ id: "1", label: "الصف الأول الثانوي" }, { id: "2", label: "الصف الثاني الثانوي" }, { id: "3", label: "الصف الثالث الثانوي" }];
+    const GRADES = [
+      { id: "11", stage: "prep", label: "الصف الأول الإعدادي" }, { id: "12", stage: "prep", label: "الصف الثاني الإعدادي" }, { id: "13", stage: "prep", label: "الصف الثالث الإعدادي" },
+      { id: "1", stage: "sec", label: "الصف الأول الثانوي" }, { id: "2", stage: "sec", label: "الصف الثاني الثانوي" }, { id: "3", stage: "sec", label: "الصف الثالث الثانوي" }
+    ];
+    const STAGES = [{ id: "prep", label: "المرحلة الإعدادية" }, { id: "sec", label: "المرحلة الثانوية" }];
+    const isPrepGrade = (g) => /^1[1-3]$/.test(String(g));
     const gradeLabel = (g) => (GRADES.find((x) => x.id === String(g)) || {}).label || "";
     const gradeKey = (p) => "shafeei_grade_" + normalizePhone(p || "");
     function normGrade(raw) {
       let s = String(raw == null ? "" : raw).trim(); if (!s) return "";
       s = s.replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632));
-      if (/^[1-3]$/.test(s)) return s;
+      if (/^(1[1-3]|[1-3])$/.test(s)) return s;
+      if (/عداد/.test(s)) return /ثالث/.test(s) ? "13" : /ثاني/.test(s) ? "12" : /أول|اول/.test(s) ? "11" : "";
       if (/ثالث/.test(s)) return "3"; if (/ثاني/.test(s)) return "2"; if (/أول|اول/.test(s)) return "1";
       return "";
     }
@@ -4197,23 +4211,30 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
     }
     function gradeBarHTML() {
       if (gradeLocked()) return `<div class="grade-bar-fixed" style="grid-column:1/-1">🎓 ${escapeHtml(gradeLabel(viewGrade()))}</div>`;
-      return `<div class="grade-bar" style="grid-column:1/-1" role="tablist">` + GRADES.map((x) => `<button type="button" role="tab" class="grade-tab ${x.id === viewGrade() ? "on" : ""}" onclick="setViewGrade('${x.id}')">${x.label}</button>`).join("") + `</div>`;
+      return `<div class="grade-stages" style="grid-column:1/-1">` + STAGES.map((st) => `<div class="grade-stage"><b>${st.label}</b><div class="grade-bar" role="tablist">` +
+        GRADES.filter((x) => x.stage === st.id).map((x) => `<button type="button" role="tab" aria-selected="${x.id === viewGrade()}" class="grade-tab ${x.id === viewGrade() ? "on" : ""}" onclick="setViewGrade('${x.id}')">${x.label.replace("الصف ", "").replace(/ (الإعدادي|الثانوي)$/, "")}</button>`).join("") + `</div></div>`).join("") + `</div>`;
     }
     // grades في كل كورس: الصفوف اللي يظهر لها الكورس (مثال لكورس الصف الثالث: grades: ["3"] — ولكورس للصفين: grades: ["2","3"])
+    const PREP_COURSE_IDS = []; // بتتملي تلقائياً من COURSES
     const STRICT_COURSES = ["final", "final1"];
+    // الكورس المدفوع: لازم يكون من صف الطالب + (كود مفعّل أو الكورس مسجّل على حسابه من السيرفر)
+    const paidActive = (u, id, g) => !!u && (!!u.isAdmin || (resolveGrade(u) === g && (isActivatedValue(u.code) || (Array.isArray(u.courses) && u.courses.indexOf(id) >= 0))));
+    // ★ لإضافة كورس إعدادي لاحقاً: أضف سطراً داخل COURSES، مثال (أولى إعدادي):  , prepCourse("prep1", "11", "أولى إعدادي")  — ولتانية "prep2","12" ولتالتة "prep3","13" ★
+    const prepCourse = (id, g, name) => ({ id: id, price: "", grades: [g], icon: "📘", title: "كورس الترم الأول — " + name, sub: "منصة الشافعي الصغير", desc: "التوحيد • التفسير • الفقه • الحديث • المراجعات", isActive: (u) => paidActive(u, id, g) });
     const COURSES = [
       { id: "term1", price: "200 جنيه", grades: ["2"], icon: "📖", title: "كورس الترم الأول", sub: "منصة الشافعي الصغير", desc: "التوحيد • التفسير • الفقه • الحديث • المراجعات",
-        isActive: (u) => !!u && isActivatedValue(u.code) },
+        isActive: (u) => paidActive(u, "term1", "2") },
       { id: "final", price: "0 جنيه", grades: ["2"], icon: "🎯", title: "المراجعة النهائية", sub: "كورس مجاني للجميع", desc: "مراجعة التوحيد • التفسير • الحديث • الفقه الشافعي • التاريخ — ومعاك جدولك ونظام المتابعة", free: true,
         isActive: (u) => !!u && (isEnrolled("final") || !!u.isAdmin) },
       { id: "final1", price: "0 جنيه", grades: ["1"], icon: "🎯", title: "كورس المراجعة النهائية", sub: "كورس مجاني — الصف الأول الثانوي", desc: "مراجعة نهائية شاملة لمنهج الصف الأول الثانوي: محاضرات فيديو • ملفات PDF • واجبات إلكترونية", free: true,
-        isActive: (u) => !!u && (isEnrolled("final1") || !!u.isAdmin) }
+        isActive: (u) => !!u && (isEnrolled("final1") || !!u.isAdmin) },
     ];
+    COURSES.forEach((c) => { if (c.grades && c.grades.every(isPrepGrade)) { PREP_COURSE_IDS.push(c.id); STRICT_COURSES.push(c.id); } });
     COURSES.forEach((c) => { Object.defineProperty(c, "cover", { get: () => coverUrl(COURSE_COVERS[c.id]) }); });
     let currentCourse = COURSES[0].id, view = "courses", prevView = "courses", activatingCourse = COURSES[0].id;
     // الكورسات المسموحة لصف معيّن (الأدمن يشوف كل شيء)
     const gradeCourseIds = (g) => COURSES.filter((c) => !c.grades || c.grades.includes(g)).map((c) => c.id);
-    const lectureGradeOk = (l) => { if (!gradeLocked()) return true; const ids = gradeCourseIds(viewGrade()); return (l.courses && l.courses.length) ? l.courses.some((c) => ids.includes(c)) : true; };
+    const lectureGradeOk = (l) => { if (!gradeLocked()) return true; const ids = gradeCourseIds(viewGrade()); return (l.courses && l.courses.length) ? l.courses.some((c) => ids.includes(c)) : !isPrepGrade(viewGrade()); };
     const inCourse = (l) => lectureGradeOk(l) && (STRICT_COURSES.includes(currentCourse) ? !!(l.courses && l.courses.includes(currentCourse)) : (!l.courses || !l.courses.length || l.courses.includes(currentCourse)));
 
     function setView(v) {
@@ -4238,7 +4259,26 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
           ${on ? "" : c.free ? `<button class="btn-submit" style="background:#2e7d32" onclick="openFreeSub('${c.id}')">🎁 اشترك مجاناً</button>` : `<button class="btn-submit" style="background:#ef6c00" onclick="activatingCourse='${c.id}';openCodeModal()">🔑 اشترك الآن</button>`}</div></div>`;
       }).join("");
     }
+    // ★ صور كروت الصفوف: ضع رابط صورة (جوجل درايف أو مباشر) لكل صف، ولو فاضي يظهر لون ورقم الصف ★
+    const GRADE_COVERS = { "11": "grade-prep1.webp", "12": "grade-prep2.webp", "13": "grade-prep3.webp", "1": "grade-sec1.webp", "2": "grade-sec2.webp", "3": "grade-sec3.webp" };
+    let homeGrade = null; // null = الواجهة الرئيسية، غير كده = صفحة صف
+    function openGrade(g) {
+      homeGrade = g;
+      if (g && !gradeLocked()) setViewGrade(g); else renderCourses();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function gradeCardsHTML() {
+      const list = gradeLocked() ? GRADES.filter((x) => x.id === viewGrade()) : GRADES;
+      return '<div class="gr-home">' + STAGES.map((st) => {
+        const cards = list.filter((x) => x.stage === st.id).map((x) => {
+          const img = coverUrl(GRADE_COVERS[x.id]);
+          return `<button type="button" class="gr-card" onclick="openGrade('${x.id}')"><span class="gr-img${img ? " has-img" : ""}">${x.id.slice(-1)}${img ? `<img src="${escapeHtml(img)}" alt="${x.label}" width="640" height="640" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('has-img');this.remove()">` : ""}</span><span class="gr-box"><b>${x.label}</b><span>جميع كورسات ${x.label}</span></span></button>`;
+        }).join("");
+        return cards ? `<h3 class="gr-stage">${st.label}</h3><div class="gr-row">${cards}</div>` : "";
+      }).join("") + '</div>';
+    }
     function goHome() {
+      homeGrade = null;
       document.querySelectorAll(".dropdown.open").forEach((d) => d.classList.remove("open"));
       closeAccountIfAny(); setView("courses");
     }
@@ -4247,6 +4287,8 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
       const c = COURSES.find((x) => x.id === id);
       if (c && gradeLocked() && c.grades && !c.grades.includes(viewGrade())) return; // كورس صف آخر
       if (c && c.free && !c.isActive(currentStudent)) { openFreeSub(id); return; }
+      if (c && c.grades && !c.grades.includes(viewGrade())) { guestViewGrade = c.grades[0]; }
+      if (c && c.grades) homeGrade = viewGrade();
       currentCourse = id; setView("course");
     }
     // نافذة تأكيد الاشتراك المجاني
@@ -4569,6 +4611,12 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
  
     function openCodeModal() {
       if (!currentStudent) { openAuth(() => openCodeModal()); return; }
+      // الكود يتفعّل دايماً على كورس من صف الطالب نفسه
+      const mineIds = gradeCourseIds(viewGrade());
+      if (!mineIds.includes(activatingCourse) || (COURSES.find((c) => c.id === activatingCourse) || {}).free) {
+        const paid = COURSES.find((c) => mineIds.includes(c.id) && !c.free);
+        if (paid) activatingCourse = paid.id;
+      }
       document.getElementById("codeModal").style.display = "flex";
     }
  
@@ -4781,7 +4829,7 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
  
       let html = "";
       // الكود مطلوب في كورس الترم الأول فقط. باقي الكورسات (المراجعة النهائية بصفوفها) مجانية بدون كود.
-      const isCourseActivated = currentCourse !== "term1" ? !!isSubscribed() : (currentStudent && currentStudent.code && currentStudent.code !== "غير مفعل");
+      const isCourseActivated = !!isSubscribed();
  
       const lockMap = qzLockedMap(lecturesList);
       lecturesList.forEach(lecture => {
@@ -6156,10 +6204,11 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
       }).join("") || '<p style="text-align:center;color:#666;padding:14px">لا توجد نتائج.</p>';
       adminBody().innerHTML = '<h3 class="modal-title">👥 الطلاب والإحصائيات' + (admGrade ? ' — ' + escapeHtml(gradeLabel(admGrade)) : '') + '</h3>' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">' + card("إجمالي الطلاب", s.total) + (s.courses || []).map((c) => card(c.title, c.count)).join("") + card("غير مشتركين", s.inactive) + card("محظور / محذوف / مؤمَّن", s.banned + " / " + s.deleted + " / " + s.locked) + '</div>' +
+        '<select aria-label="الصف الدراسي" onchange="admGrade=this.value||null;admFilter=\'all\';renderStudentsAdmin()" style="width:100%;padding:10px;margin-bottom:8px">' + admGradeOptions(admGrade) + '</select>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><select id="admFilter" onchange="admFilter=this.value;renderStudentsAdmin()" style="flex:1 1 150px;padding:8px">' + opts.map((o) => '<option value="' + o[0] + '"' + (o[0] === admFilter ? " selected" : "") + '>' + escapeHtml(o[1]) + '</option>').join("") + '</select>' +
         '<input id="admQ" placeholder="بحث بالاسم أو الرقم" value="' + escapeHtml(admQuery) + '" style="flex:2 1 160px;padding:8px" onkeydown="if(event.key===\'Enter\'){admQuery=this.value.trim();renderStudentsAdmin();}"><button class="adm-btn adm-edit" onclick="admQuery=document.getElementById(\'admQ\').value.trim();renderStudentsAdmin()">بحث</button></div>' +
         '<button class="btn-submit" style="background:#37474f" onclick="admSyncEnroll()">🔄 مزامنة اشتراكات المراجعة النهائية من المتابعة</button>' +
-        (ls.data.capped ? '<small style="color:#c62828">يعرض أول 300 نتيجة فقط، استخدم البحث أو الفلتر.</small>' : '') +
+        (ls.data.capped ? '<small style="color:#c62828">القائمة لا تعرض كل النتائج، استخدم البحث أو الفلتر.</small>' : '') +
         '<div style="margin-top:10px">' + rows + '</div><button class="btn-submit" style="background:#757575" onclick="renderAdminList()">رجوع</button>';
     }
     async function admSyncEnroll() {
@@ -6395,6 +6444,7 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
     // الأقسام الموجودة داخل كل كورس (نفس الأقسام اللي بتظهر للطالب)
     const REVIEW_SECTIONS = ["مراجعة توحيد", "مراجعة تفسير", "مراجعة حديث", "مراجعة فقه"];
     const COURSE_SECTIONS = { term1: ["التوحيد", "التفسير", "الفقه", "الحديث"].concat(REVIEW_SECTIONS), final: REVIEW_SECTIONS.concat(["مراجعة تاريخ"]), final1: REVIEW_SECTIONS };
+    PREP_COURSE_IDS.forEach((id) => { COURSE_SECTIONS[id] = COURSE_SECTIONS.term1; });
     const courseSections = (cid) => COURSE_SECTIONS[cid] || SUBJECTS.map((x) => x.name);
     const lecInCourse = (l, cid) => (l.courses && l.courses.length) ? l.courses.includes(cid) : !STRICT_COURSES.includes(cid);
     const admCard = (tt, v) => '<div style="flex:1 1 120px;background:var(--card-bg,#f5f5f5);border:1px solid #ddd;border-radius:10px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:700">' + v + '</div><small>' + escapeHtml(tt) + '</small></div>';
@@ -6406,14 +6456,59 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
                <button class="adm-btn adm-del" onclick="adminDelete('${escapeHtml(l.id)}')">حذف</button></div>
         </div>`).join("") || `<p style="text-align:center;color:#666;padding:12px">لا يوجد محتوى بعد.</p>`;
 
+    const admGradeOptions = (sel) => '<option value="">كل الصفوف</option>' + STAGES.map((st) => '<optgroup label="' + st.label + '">' + GRADES.filter((x) => x.stage === st.id).map((x) => '<option value="' + x.id + '"' + (x.id === sel ? " selected" : "") + '>' + x.label + '</option>').join("") + '</optgroup>').join("");
+    const admVideoCount = (g) => adminLectures.filter((l) => l.youtubeUrl && lecInGrade(l, g)).length;
+    // أرقام اللوحة من السيرفر: لا نعرض رقماً ناقصاً على أنه صحيح
+    async function admLoadHomeNumbers() {
+      const ask = (action, grade) => mAdmin(action === "adminStats" ? { action: action, grade: grade } : { action: action, course: "all", q: "", grade: grade });
+      const [all, st] = await Promise.all([ask("adminStudents", ""), ask("adminStats", "")]);
+      const list = all && all.type === "ok" ? (all.data.students || []) : null;
+      const capped = !!(list && all.data.capped);
+      const serverTotal = st && st.type === "ok" ? Number(st.data.total) : NaN;
+      const complete = !!list && !capped;
+      const total = complete ? list.length : (serverTotal >= (list ? list.length : 0) ? serverTotal : null);
+      const grades = {};
+      if (complete && (!list.length || list.some((u) => admGr(u)))) {
+        GRADES.forEach((x) => { const m = list.filter((u) => admGr(u) === x.id); grades[x.id] = { n: m.length, codes: m.filter((u) => isActivatedValue(u.code)).length }; });
+      } else if (capped) {
+        // القائمة الكاملة مقطوعة: نطلب كل صف لوحده
+        const res = await Promise.all(GRADES.map((x) => Promise.all([ask("adminStudents", x.id), ask("adminStats", x.id)])));
+        const counts = res.map((r) => r[1] && r[1].type === "ok" ? Number(r[1].data.total) : NaN);
+        // لو السيرفر بيتجاهل الصف هيرجّع الإجمالي لكل صف، فالمجموع هيعدّي الإجمالي
+        const statsByGrade = counts.every((n) => n >= 0) && counts.reduce((p, n) => p + n, 0) <= serverTotal;
+        GRADES.forEach((x, i) => {
+          const r = res[i][0], rows = r && r.type === "ok" ? (r.data.students || []) : null;
+          const full = !!rows && !r.data.capped && rows.every((u) => admGr(u));
+          const mine = full ? rows.filter((u) => admGr(u) === x.id) : null;
+          grades[x.id] = { n: mine ? mine.length : (statsByGrade ? counts[i] : null), codes: mine ? mine.filter((u) => isActivatedValue(u.code)).length : null };
+        });
+      }
+      return { total: total, grades: grades };
+    }
+    async function renderHomeStats() {
+      const box = document.getElementById("admHomeStats"); if (!box) return;
+      const data = mainAdminToken ? await admLoadHomeNumbers() : { total: null, grades: {} };
+      if (!box.isConnected) return;
+      const show = (v) => v === null || v === undefined ? "—" : v;
+      let missing = data.total === null;
+      const rows = GRADES.map((x) => {
+        const g = data.grades[x.id] || { n: null, codes: null };
+        if (g.n === null || g.codes === null) missing = true;
+        return '<tr><th scope="row">' + escapeHtml(x.label) + '</th><td>' + show(g.n) + '</td><td>' + gradeCourseIds(x.id).length + '</td><td>' + admVideoCount(x.id) + '</td><td>' + show(g.codes) + '</td></tr>';
+      }).join("");
+      box.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px">' + admCard("إجمالي الطلاب", show(data.total)) + '</div>' +
+        '<div class="adm-stats-wrap"><table class="adm-stats"><thead><tr><th>الصف</th><th>الطلاب</th><th>الكورسات</th><th>الفيديوهات</th><th>أكواد مفعّلة</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        (missing ? '<small class="adm-warn">العلامة — تعني أن السيرفر لم يرجّع رقماً كاملاً.</small>' : "");
+    }
     function renderAdminHome() {
       admGrade = null; admCourseId = null; admSection = null;
-      const cards = GRADES.map((x) => {
+      const cards = STAGES.map((st) => `<h4 class="adm-stage">${st.label}</h4><div class="adm-grades">` + GRADES.filter((x) => x.stage === st.id).map((x) => {
         const n = adminLectures.filter((l) => lecInGrade(l, x.id)).length;
-        return `<button class="btn-submit" style="background:linear-gradient(135deg,#1b5e20,#2e7d32);display:block;width:100%;text-align:right;padding:14px" onclick="openGradePanel('${x.id}')">🎓 ${escapeHtml(x.label)}<small style="display:block;opacity:.85;font-weight:normal">${n} محاضرة • اضغط لفتح لوحة الصف وإحصائيات طلابه</small></button>`;
-      }).join("");
+        return `<button class="btn-submit" type="button" onclick="openGradePanel('${x.id}')">${escapeHtml(x.label)}<small>${n} محاضرة</small></button>`;
+      }).join("") + `</div>`).join("");
       adminBody().innerHTML = `
         <h3 class="modal-title">⚙️ لوحة التحكم المركزية</h3>
+        <div id="admHomeStats"><p style="text-align:center;padding:12px">جاري تحميل الإحصائيات...</p></div>
         ${cards}
         <hr style="margin:14px 0;border:none;border-top:1px solid #ddd">
         <button class="btn-submit" style="background:#4a148c" onclick="renderAnnouncementsAdmin()">📣 التنبيهات العامة</button>
@@ -6421,6 +6516,7 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
         <button class="btn-submit" style="background:#00695c" onclick="admGrade=null;renderStudentsAdmin()">👥 كل الطلاب (كل الصفوف)</button>
         <button class="btn-submit" style="background:#b71c1c" onclick="renderBlockedAdmin()">🚨 الحظر والتنبيهات</button>
         <button class="btn-submit" style="background:#757575" onclick="closeAdminPanel()">إغلاق</button>`;
+      renderHomeStats();
     }
     function openGradePanel(g) { admGrade = g; admCourseId = null; admSection = null; renderGradePanel(g); }
 
@@ -6436,9 +6532,9 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
         const subs = ids.map((id) => { const c = COURSES.find((x) => x.id === id); return admCard("مشتركو " + c.title, list.filter((u) => (u.courses || []).includes(id)).length); }).join("");
         const none = list.filter((u) => !(u.courses || []).some((id) => ids.includes(id))).length;
         const blocked = list.filter((u) => u.state && u.state !== "ok").length;
-        stats = '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">' + admCard("إجمالي طلاب الصف", list.length) + subs + admCard("غير مشتركين", none) + admCard("محظور / مؤمَّن / محذوف", blocked) + '</div>'
+        stats = '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">' + admCard("إجمالي طلاب الصف", list.length) + admCard("الكورسات", ids.length) + admCard("الفيديوهات", admVideoCount(g)) + admCard("أكواد مفعّلة", list.filter((u) => isActivatedValue(u.code)).length) + subs + admCard("غير مشتركين", none) + admCard("محظور / مؤمَّن / محذوف", blocked) + '</div>'
           + (hasGrade ? "" : '<small style="color:#c62828;display:block;margin-bottom:8px">⚠️ السكريبت الرئيسي لا يرجّع حقل «الصف» للطلاب، فالأرقام أعلاه تشمل كل الطلاب. أضف حقل grade في adminStudents (راجع التعليمات).</small>')
-          + (ls.data.capped ? '<small style="color:#c62828;display:block">الأرقام مبنية على أول 300 طالب فقط.</small>' : "");
+          + (ls.data.capped ? '<small style="color:#c62828;display:block">قائمة السيرفر غير كاملة، فالأرقام أعلاه جزئية.</small>' : "");
       } else stats = '<p style="color:#c62828;text-align:center">' + GENERIC_ERROR + '</p>';
       const courseCards = ids.map((id) => {
         const c = COURSES.find((x) => x.id === id), n = adminLectures.filter((l) => lecInCourse(l, id)).length;
@@ -6446,6 +6542,7 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
       }).join("") || `<p style="text-align:center;color:#666;padding:12px">لا توجد كورسات لهذا الصف بعد.</p>`;
       adminBody().innerHTML = `
         <h3 class="modal-title">🎓 ${escapeHtml(label)}</h3>
+        <select aria-label="التنقل بين الصفوف" onchange="this.value?openGradePanel(this.value):renderAdminHome()" style="width:100%;padding:10px;margin-bottom:10px">${admGradeOptions(g)}</select>
         ${stats}
         <button class="btn-submit" style="background:#00695c" onclick="renderStudentsAdmin()">👥 طلاب ${escapeHtml(label)}</button>
         <h4 style="margin:12px 0 6px">📚 كورسات ${escapeHtml(label)}</h4>
@@ -6504,7 +6601,7 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
       const mk = (list) => list.map((x) => `<option value="${x}" ${wantSub === x ? "selected" : ""}>${x}</option>`).join("");
       const formCourse = (l.courses && l.courses.length === 1) ? l.courses[0] : (admCourseId || (admPreset && admPreset.courses && admPreset.courses[0]) || "");
       const opts = formCourse ? mk(courseSections(formCourse)) : `<optgroup label="الأقسام الرئيسية">${mk(["الفقه", "التوحيد", "التفسير", "الحديث"])}</optgroup><optgroup label="المراجعات (قسم فرعي)">${mk(REVIEW_SECTIONS.concat(["مراجعة تاريخ"]))}</optgroup>`;
-      const sel = (l.courses && l.courses.length) ? l.courses : (admCourseId ? [admCourseId] : (id ? COURSES.map((c) => c.id) : ((admPreset && admPreset.courses) || (admGrade ? [gradeCourseIds(admGrade)[0]] : [COURSES[0].id]))));
+      const sel = (l.courses && l.courses.length) ? l.courses : (admCourseId ? [admCourseId] : (id ? COURSES.filter((c) => !PREP_COURSE_IDS.includes(c.id)).map((c) => c.id) : ((admPreset && admPreset.courses) || (admGrade ? [gradeCourseIds(admGrade)[0]] : [COURSES[0].id]))));
       const courseBoxes = (admGrade ? COURSES.filter((c) => !c.grades || c.grades.includes(admGrade)) : COURSES).map((c) => `<label><input type="checkbox" class="admCourse" value="${c.id}" ${sel.includes(c.id) ? "checked" : ""}>${escapeHtml(c.title)}</label>`).join("");
       adminBody().innerHTML = `
         <h3 class="modal-title">${id ? "تعديل محاضرة" : "إضافة محاضرة"}</h3>
@@ -6633,7 +6730,7 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
       try { showNotifToast("🔒 هذا المحتوى للمشتركين فقط — اشترك في الكورس لمشاهدة المحاضرات والواجبات والملفات", "system"); } catch (_) { alert("هذا المحتوى للمشتركين فقط. اشترك في الكورس أولاً."); }
     }
     function requireSubscription() {
-      if (currentCourse !== "term1") { openFreeSub(currentCourse); return; } // أي كورس غير الترم الأول مجاني: اشتراك مجاني بدون كود
+      if ((COURSES.find((x) => x.id === currentCourse) || {}).free) { openFreeSub(currentCourse); return; } // الكورس المجاني: اشتراك بدون كود
       showSubRequired(); activatingCourse = currentCourse; openCodeModal();
     }
     function requireActivated() { if (isSubscribed()) return true; requireSubscription(); return false; }
@@ -7134,11 +7231,11 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
     // ---------- 1) شبكة المواد + صفحة مستقلة لكل مادة ----------
     // لإضافة صورة بانر حقيقية لمادة: ضع رابط الصورة في الحقل banner (مثلاً رابط من جوجل درايف lh3.googleusercontent.com/d/ID)
     const SUBJECT_CARDS = [
-      { tab: "fiqhTab", courses: ["term1"],    title: "الفقه الشافعي", icon: "⚖️", short: "الفقه الشافعي", subjects: ["الفقه"],   banner: "", grad: "linear-gradient(135deg,#0d3b12,#2e7d32)", desc: "شرح أحكام الفقه الشافعي خطوة بخطوة مع الواجبات." },
-      { tab: "tawheedTab", courses: ["term1"], title: "التوحيد",       icon: "🕋", short: "التوحيد",       subjects: ["التوحيد"], banner: "", grad: "linear-gradient(135deg,#0b3d5c,#1a73e8)", desc: "محاضرات العقيدة والتوحيد بأسلوب مبسّط." },
-      { tab: "tafseerTab", courses: ["term1"], title: "التفسير",       icon: "📜", short: "التفسير",       subjects: ["التفسير"], banner: "", grad: "linear-gradient(135deg,#4a148c,#8e24aa)", desc: "تفسير الآيات وفهم معانيها ومقاصدها." },
-      { tab: "osoolTab", courses: ["term1"],   title: "الحديث",        icon: "📚", short: "الحديث",        subjects: ["الحديث"],  banner: "", grad: "linear-gradient(135deg,#7a3e00,#ef6c00)", desc: "شرح الأحاديث النبوية وفوائدها." },
-      { tab: "reviewTab", courses: ["term1"],  title: "قسم المراجعات", icon: "🔁", short: "المراجعات",     subjects: ["مراجعة توحيد", "مراجعة تفسير", "مراجعة حديث", "مراجعة فقه"], banner: "", grad: "linear-gradient(135deg,#004d40,#00897b)", desc: "مراجعات شاملة لكل المواد قبل الاختبار." },
+      { tab: "fiqhTab", courses: ["term1", ...PREP_COURSE_IDS],    title: "الفقه الشافعي", icon: "⚖️", short: "الفقه الشافعي", subjects: ["الفقه"],   banner: "", grad: "linear-gradient(135deg,#0d3b12,#2e7d32)", desc: "شرح أحكام الفقه الشافعي خطوة بخطوة مع الواجبات." },
+      { tab: "tawheedTab", courses: ["term1", ...PREP_COURSE_IDS], title: "التوحيد",       icon: "🕋", short: "التوحيد",       subjects: ["التوحيد"], banner: "", grad: "linear-gradient(135deg,#0b3d5c,#1a73e8)", desc: "محاضرات العقيدة والتوحيد بأسلوب مبسّط." },
+      { tab: "tafseerTab", courses: ["term1", ...PREP_COURSE_IDS], title: "التفسير",       icon: "📜", short: "التفسير",       subjects: ["التفسير"], banner: "", grad: "linear-gradient(135deg,#4a148c,#8e24aa)", desc: "تفسير الآيات وفهم معانيها ومقاصدها." },
+      { tab: "osoolTab", courses: ["term1", ...PREP_COURSE_IDS],   title: "الحديث",        icon: "📚", short: "الحديث",        subjects: ["الحديث"],  banner: "", grad: "linear-gradient(135deg,#7a3e00,#ef6c00)", desc: "شرح الأحاديث النبوية وفوائدها." },
+      { tab: "reviewTab", courses: ["term1", ...PREP_COURSE_IDS],  title: "قسم المراجعات", icon: "🔁", short: "المراجعات",     subjects: ["مراجعة توحيد", "مراجعة تفسير", "مراجعة حديث", "مراجعة فقه"], banner: "", grad: "linear-gradient(135deg,#004d40,#00897b)", desc: "مراجعات شاملة لكل المواد قبل الاختبار." },
       { tab: "reviewTab", courses: ["final"], title: "المراجعة النهائية", icon: "🎯", short: "المراجعة النهائية", subjects: ["مراجعة توحيد", "مراجعة تفسير", "مراجعة حديث", "مراجعة فقه", "مراجعة تاريخ"], banner: "", grad: "linear-gradient(135deg,#b71c1c,#e65100)", desc: "مراجعة التوحيد والتفسير والحديث والفقه الشافعي والتاريخ قبل الامتحان." }
       ,{ tab: "quranQuizTab", courses: ["term1"], title: "اختبار حفظ آل عمران", icon: "🕌", short: "كويز آل عمران", subjects: [], quiz: true, banner: "", grad: "linear-gradient(135deg,#1b5e20,#c9a24b)", desc: "كويز من 10 أسئلة عشوائية من الآيات 92–200 (نهايات الآيات، الآيتان التاليتان، الكلمة المفقودة) بصوت الشيخ المنشاوي." }
       ,{ tab: "reviewTab", courses: ["final1"], title: "كورس المراجعة النهائية", icon: "🎯", short: "المراجعة النهائية", subjects: ["مراجعة توحيد", "مراجعة تفسير", "مراجعة حديث", "مراجعة فقه"], banner: "", grad: "linear-gradient(135deg,#b71c1c,#e65100)", desc: "محاضرات فيديو وملفات PDF وواجبات إلكترونية للمراجعة النهائية." }
@@ -10272,7 +10369,7 @@ window.lpPopGuard = function () {
 
     /* ===== 2) المراحل والمواد ===== */
     subjects: {
-      html: function () { return "📚 <b>المراحل الدراسية:</b> المرحلة الثانوية الأزهرية (الصف الأول والثاني والثالث الثانوي).<br><br><b>المواد اللي بنشرحها:</b><br>• <b>الفقه الشافعي:</b> شرح الأحكام خطوة بخطوة مع الواجبات والتمارين<br>• <b>التوحيد:</b> محاضرات العقيدة بأسلوب مبسط<br>• <b>التفسير:</b> فهم معاني الآيات ومقاصدها<br>• <b>الحديث:</b> شرح الأحاديث النبوية وفوائدها<br>• <b>المراجعات النهائية والامتحانات</b>"; },
+      html: function () { return "📚 <b>المراحل الدراسية:</b> المرحلتين الإعدادية والثانوية الأزهرية (الصفوف الثلاثة في كل مرحلة).<br><br><b>المواد اللي بنشرحها:</b><br>• <b>الفقه الشافعي:</b> شرح الأحكام خطوة بخطوة مع الواجبات والتمارين<br>• <b>التوحيد:</b> محاضرات العقيدة بأسلوب مبسط<br>• <b>التفسير:</b> فهم معاني الآيات ومقاصدها<br>• <b>الحديث:</b> شرح الأحاديث النبوية وفوائدها<br>• <b>المراجعات النهائية والامتحانات</b>"; },
       leaf: true,
       options: [{ t: "🏠 شوف الكورسات في الصفحة الرئيسية", act: "home" }]
     },
@@ -10338,7 +10435,7 @@ window.lpPopGuard = function () {
       ]
     },
     newAccount: {
-      html: function () { return "🆕 <b>إنشاء حساب جديد:</b><br>اضغط <b>«دخول / حساب جديد»</b> ثم اختار <b>«حساب جديد»</b> واكتب:<br>• الاسم (ثلاثي)<br>• رقم تليفون الطالب + كلمة السر وتأكيدها<br>• رقم ولي الأمر<br>• المحافظة، وهل إنت جوه مصر ولا برّه<br>• الصف الدراسي (أول / ثاني / ثالث ثانوي)"; },
+      html: function () { return "🆕 <b>إنشاء حساب جديد:</b><br>اضغط <b>«دخول / حساب جديد»</b> ثم اختار <b>«حساب جديد»</b> واكتب:<br>• الاسم (ثلاثي)<br>• رقم تليفون الطالب + كلمة السر وتأكيدها<br>• رقم ولي الأمر<br>• المحافظة، وهل إنت جوه مصر ولا برّه<br>• الصف الدراسي (إعدادي أو ثانوي)"; },
       leaf: true,
       options: [{ t: "🔐 افتح لي صفحة الدخول / حساب جديد", act: "auth" }]
     },
@@ -10614,7 +10711,8 @@ window.lpPopGuard = function () {
       if (window.FAJR && FAJR.isOpen()) return "/fajr-stats";
       if (authOpen() && !currentStudent) return "/login";
       if (view === "account") return "/account";
-      if (view === "course") {
+      if (view === "courses" && homeGrade) return "/grade/" + homeGrade;
+    if (view === "course") {
         var p = "/course/" + encodeURIComponent(currentCourse);
         if (currentSubjectTab) { p += "/" + encodeURIComponent(currentSubjectTab); if (currentSubjectTab === "reviewTab" && revOpen) p += "/" + encodeURIComponent(revOpen); }
         return p;
@@ -10629,6 +10727,7 @@ window.lpPopGuard = function () {
     try {
       if (s[0] === "login") t = "تسجيل الدخول | " + BASE;
       else if (s[0] === "account") t = "حسابي | " + BASE;
+      else if (s[0] === "grade") t = gradeLabel(s[1]) + " | " + BASE;
       else if (s[0] === "course") {
         var c = COURSES.find(function (x) { return x.id === s[1]; }), parts = [];
         if (s[2]) { var sc = SUBJECT_CARDS.find(function (x) { return x.tab === s[2]; }); if (sc) parts.push(sc.title); }
@@ -10669,6 +10768,10 @@ window.lpPopGuard = function () {
       } else if (r === "account") {
         if (!currentStudent) { if (view !== "courses") setView("courses"); openAuth(function () { openAccount(); }); }
         else if (view !== "account") openAccount();
+      } else if (r === "grade" && GRADES.some(function (x) { return x.id === s[1]; })) {
+        if (view === "account") closeAccountIfAny();
+        if (view !== "courses") { homeGrade = s[1]; setView("courses"); }
+        openGrade(s[1]);
       } else if (r === "course" && COURSES.some(function (c) { return c.id === s[1]; })) {
         if (authOpen() && !currentStudent) closeAuth();
         if (view === "account") closeAccountIfAny();
@@ -10684,7 +10787,8 @@ window.lpPopGuard = function () {
         }
       } else {
         if (authOpen() && !currentStudent) closeAuth();
-        if (view !== "courses") { closeAccountIfAny(); setView("courses"); }
+        homeGrade = null;
+        if (view !== "courses") { closeAccountIfAny(); setView("courses"); } else renderCourses();
       }
     } catch (e) { console.error("router", e); }
     busy = false;
@@ -10703,7 +10807,7 @@ window.lpPopGuard = function () {
   // زر "رجوع" داخل الصفحة: لو الصفحة اللي قبلها هي الأب نرجع بالـ history، وإلا نستبدل الرابط
   window.courseBack = function () {
     var parent = revOpen && currentSubjectTab ? "/course/" + encodeURIComponent(currentCourse) + "/" + encodeURIComponent(currentSubjectTab)
-      : currentSubjectTab ? "/course/" + encodeURIComponent(currentCourse) : "";
+      : currentSubjectTab ? "/course/" + encodeURIComponent(currentCourse) : homeGrade ? "/grade/" + homeGrade : "";
     if (idx > 0 && trail[idx - 1] === parent) { history.back(); }
     else {
       replaceNext = true;
@@ -10715,7 +10819,7 @@ window.lpPopGuard = function () {
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  ["setView", "openSubject", "showSubjectGrid", "pickReview", "closeReviewSubject"].forEach(function (n) {
+  ["openGrade", "setView", "openSubject", "showSubjectGrid", "pickReview", "closeReviewSubject"].forEach(function (n) {
     var f = window[n]; if (typeof f !== "function") return;
     window[n] = function () { var r = f.apply(this, arguments); try { sync(); } catch (_) {} return r; };
   });
@@ -10852,7 +10956,6 @@ const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz1aEZOg4m8SJoNNw2W
     { k: "pressScale",  g: "a", d: true,  t: "تأثير الضغط على الأزرار" },
     { k: "loadBar",     g: "a", d: true,  t: "شريط التحميل العلوي" },
     { k: "confetti",    g: "a", d: true,  t: "قصاصات الاحتفال" },
-    { k: "proCourses",  g: "a", d: true,  t: "عرض الكورسات الاحترافي (اشتراكاتك + أحدث الكورسات)" }
   ];
   var KEY = "fx_flags_v1", lastPro = null, flags = {}, sent = {}, strikes = 0, trapHit = false, lastFetch = 0;
   var coarse = window.matchMedia && matchMedia("(pointer:coarse)").matches;
@@ -11095,23 +11198,20 @@ body.fx-hoverlift .pc-card:hover{translate:0 -4px}
       (meta ? '<div class="pc-meta">' + meta + '</div>' : "") +
       '<div class="pc-foot">' + (on ? "" : '<span class="pc-price">' + (c.free ? "مجاني" : escapeHtml(c.price || "")) + '</span>') + '<div class="pc-btns">' + main + '</div></div></div></article>';
   }
-  window.pcTab = function (t) { tab = t; renderCourses(); };
   window.renderCourses = function () {
-    var title = $("coursesTitle");
-    if (!pro()) { if (title) title.style.display = ""; return _orig.apply(this, arguments); }
     var g = $("coursesGrid"); if (!g) return;
+    var title = $("coursesTitle"), hero = $("heroSec");
     if (title) title.style.display = "none";
-    var gr = viewGrade(), list = COURSES.filter(function (c) { return !c.grades || c.grades.indexOf(gr) >= 0; });
+    if (homeGrade && gradeLocked() && homeGrade !== viewGrade()) homeGrade = null;
+    if (hero) hero.style.display = homeGrade ? "none" : "";
+    if (!homeGrade) { g.innerHTML = gradeCardsHTML(); return; }
+    var list = COURSES.filter(function (c) { return !c.grades || c.grades.indexOf(homeGrade) >= 0; });
     var mine = list.filter(function (c) { return c.isActive(currentStudent); });
-    var cur = tab || (currentStudent && mine.length ? "mine" : "latest");
-    var items = cur === "mine" ? mine : list.slice().sort(function (a, b) { return stats(b).t - stats(a).t; });
-    var pill = function (k, label, n) { return '<button type="button" class="pc-pill' + (cur === k ? " on" : "") + '" onclick="pcTab(\'' + k + '\')">' + label + '<small>' + n + '</small></button>'; };
-    var head = cur === "mine" ? 'شوف <b>اشتراكاتك</b>' : 'أحدث <b>الكورسات</b>';
-    var body = items.length ? items.map(card).join("")
-      : cur === "mine"
-        ? '<div class="pc-empty">' + (currentStudent ? "لسه ما اشتركتش في أي كورس" : "سجّل دخولك عشان تشوف اشتراكاتك") + '<br><button type="button" class="pc-btn" style="margin-top:10px" onclick="pcTab(\'latest\')">شوف أحدث الكورسات</button></div>'
-        : '<div class="pc-empty">لا توجد كورسات لهذا الصف حالياً، وستُضاف قريباً إن شاء الله</div>';
-    g.innerHTML = '<div class="pc-switch"><div class="pc-seg" role="tablist">' + pill("mine", "اشتراكاتي", mine.length) + pill("latest", "أحدث الكورسات", list.length) + '</div></div>' + gradeBarHTML() + '<h2 class="pc-head">' + head + '</h2>' + body;
+    var other = list.filter(function (c) { return mine.indexOf(c) < 0; });
+    var part = function (head, items, start) { return items.length ? '<h2 class="pc-head">' + head + '</h2>' + items.map(function (c, i) { return card(c, start + i); }).join("") : ""; };
+    g.innerHTML = '<div class="gr-top"><button type="button" class="pc-btn sec" onclick="openGrade(null)">→ كل الصفوف</button><h2>' + gradeLabel(homeGrade) + '</h2></div>' +
+      (list.length ? part('كورسات <b>مشترك فيها</b>', mine, 0) + part('كورسات <b>غير مشترك فيها</b>', other, mine.length)
+        : '<div class="pc-empty">لا توجد كورسات لهذا الصف حالياً، وستُضاف قريباً إن شاء الله</div>');
   };
   try { if (typeof view !== "undefined" && view === "courses") renderCourses(); } catch (_) {}
 })();
@@ -11605,7 +11705,7 @@ window.addEventListener("load",function(){
 
   function shfGenCourseOptions() {
     var o = '<option value="ALL">كل الكورسات (كود عام)</option>';
-    (typeof COURSES !== "undefined" ? COURSES : []).forEach(function (c) { o += '<option value="' + esc(c.id) + '">' + esc(c.title) + '</option>'; });
+    (typeof COURSES !== "undefined" ? COURSES : []).forEach(function (c) { o += '<option value="' + esc(c.id) + '">' + esc(c.title + " (" + (c.grades || []).map(gradeLabel).join("، ") + ")") + '</option>'; });
     return o;
   }
 
@@ -12660,5 +12760,56 @@ html[data-theme="dark"] .sj-title{color:#c6f08a}
   if(document.readyState!=='loading') watch(); else document.addEventListener('DOMContentLoaded',watch);
 })();
 </script>
+<style id="sixGradesCss">
+.grade-stages{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
+.grade-stage{display:flex;flex-direction:column;align-items:center;gap:6px}
+.grade-stage>b{background:var(--card-bg);color:var(--text-color);padding:2px 14px;border-radius:999px;font-size:13px}
+.grade-stage .grade-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:460px;margin:0}
+.grade-stage .grade-tab{min-width:0;min-height:44px;padding:8px 4px}
+.adm-stage{margin:14px 0 6px}
+.adm-grades{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.adm-grades .btn-submit{margin:0}
+.adm-grades small{display:block;font-weight:normal;opacity:.85}
+.adm-stats-wrap{overflow-x:auto}
+.adm-stats{width:100%;border-collapse:collapse;font-size:13px;text-align:center}
+.adm-stats th,.adm-stats td{border:1px solid var(--border-color);padding:7px 4px}
+.adm-stats tbody th{text-align:right}
+.adm-warn{display:block;color:#c62828;margin-top:6px}
+/* اللمس على الموبايل */
+button,[role="button"],[role="tab"],a,select,input{touch-action:manipulation}
+@media (max-width:768px){
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  /* المساعد العائم كان بيغطي اسم المنصة: نسيب له مكان */
+  .header-container #brandHome{box-sizing:border-box;width:100%;padding-left:0!important;padding-right:68px!important;font-size:clamp(17px,5.6vw,28px)!important;text-align:center}
+  .header-container #brandHome img{flex:0 0 40px;width:40px;height:40px}
+  .header-container #brandHome *{font-size:inherit!important}
+  #supportWidget{left:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
+  #supportWidget .support-main-btn{align-self:flex-end;width:50px!important;height:50px!important}
+}
+@supports (height:100dvh){
+  .modal-content{max-height:90dvh}
+  #authModal .modal-content.au-page{max-height:100dvh}
+}
+</style>
+<script id="introSkipJs">
+/* لمسة واحدة تتخطى شاشة المقدمة بدل ما تمنع الضغط لعدة ثواني */
+(function(){var i=document.getElementById("hlIntro");if(i)i.addEventListener("click",function(){i.style.display="none";},{once:true});})();
+</script>
+<style>
+.gr-home,.gr-top{grid-column:1/-1}
+.gr-stage{text-align:center;margin:18px 0 12px}
+.gr-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.gr-card{border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit;text-align:right;transition:transform .2s}
+.gr-card:hover{transform:translateY(-4px)}
+.gr-img{display:flex;align-items:center;justify-content:center;position:relative;aspect-ratio:7/4;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#1b5e20,#7cb342);color:#fff;font-size:90px;font-weight:900}
+.gr-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gr-img.has-img{aspect-ratio:1/1}
+.gr-img.has-img+.gr-box{margin-top:10px}
+.gr-card{width:100%;max-width:420px;justify-self:center}
+.gr-box{display:block;position:relative;margin:-36px 20px 0;padding:16px;background:var(--card-bg,#f3f4f6);border:1px solid var(--border-color,#d1d5db);border-radius:8px;box-shadow:0 10px 22px rgba(0,0,0,.18)}
+.gr-box b{display:block;font-size:18px;padding-bottom:10px;margin-bottom:10px;border-bottom:2px solid #8bc34a}
+.gr-box span{opacity:.75;font-size:14px}
+.gr-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
 </body>
 </html>
