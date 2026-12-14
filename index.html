@@ -3051,6 +3051,52 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
 
   <div class="container" id="mainContainer" style="display:none">
     <div class="course-bar"><button class="acc-back" id="courseBackBtn" type="button" style="margin:0" onclick="courseBack()">← الكورسات</button><h2 id="courseTitle"></h2></div>
+    <!-- --- START OFFICIAL LINKS MODULE --- -->
+    <style>
+      #officialLinks{--ol-head:#ffe4e6;--ol-ink:#1f2433;--ol-body:#f1f3f6;--ol-row:#fff;--ol-line:#e3e6ec;--ol-pink:#e11d62;--ol-btn:#2dd4bf;background:var(--ol-row);color:var(--ol-ink);border:1px solid var(--ol-line);border-radius:12px;box-shadow:0 3px 14px rgba(20,25,45,.12);margin:0 0 20px;padding:8px;direction:rtl;text-align:right}
+      [data-theme="dark"] #officialLinks{--ol-head:#3a1f2b;--ol-ink:#eef1f4;--ol-body:#101a14;--ol-row:#18251d;--ol-line:#2b3f32}
+      #mainContainer:has(> #forumTab.active) #officialLinks,#mainContainer:has(> #scheduleTab.active) #officialLinks{display:none}
+      #officialLinks summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:14px;padding:16px;background:var(--ol-head);border-radius:8px}
+      #officialLinks summary::-webkit-details-marker{display:none}
+      #officialLinks summary::before,#officialLinks summary::after{content:"";flex:none;width:30px;height:30px;background:var(--ol-pink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM17.5 3v7M14 6.5h7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM17.5 3v7M14 6.5h7'/%3E%3C/svg%3E") center/contain no-repeat}
+      #officialLinks summary::after{width:22px;height:22px;background:var(--ol-ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s}
+      #officialLinks[open] summary::after{transform:rotate(180deg)}
+      #officialLinks summary>span{flex:1;font-weight:800;font-size:clamp(18px,4.5vw,23px);line-height:1.6}
+      #officialLinks summary small{display:block;font-weight:600;font-size:13px;line-height:1.9;opacity:.8}
+      #officialLinks .ol-list{background:var(--ol-body);border-radius:8px;margin-top:8px;padding:2px 8px 8px}
+      #officialLinks h4{margin:0;padding:14px 6px 2px;font-size:15px;font-weight:800}
+      #officialLinks a{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;background:var(--ol-row);border:1px solid var(--ol-line);border-radius:8px;color:inherit;text-decoration:none;font-size:15px;font-weight:700;transition:border-color .15s,box-shadow .15s}
+      #officialLinks a::before{content:"";flex:none;width:18px;height:18px;background:#6366f1;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1'/%3E%3C/svg%3E") center/contain no-repeat}
+      #officialLinks a span{flex:1}
+      #officialLinks a span::after{content:" 💗"}
+      #officialLinks a b{display:flex;align-items:center;gap:6px;flex:none;background:var(--ol-btn);color:#06332d;border-radius:6px;padding:6px 14px;font-size:13px}
+      #officialLinks a b::after{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l5 5-5 5M20 10h-9a7 7 0 0 0-7 7v2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l5 5-5 5M20 10h-9a7 7 0 0 0-7 7v2'/%3E%3C/svg%3E") center/contain no-repeat;transform:scaleX(-1)}
+      #officialLinks a:hover{border-color:var(--ol-btn);box-shadow:0 3px 10px rgba(45,212,191,.25)}
+      #officialLinks summary:focus-visible,#officialLinks a:focus-visible{outline:3px solid var(--ol-pink);outline-offset:2px}
+    </style>
+    <details id="officialLinks" open>
+      <summary><span>الصفحات الرسمية الخاصة بينا 💚<small>تابعنا يا صديقي على صفحاتنا الرسمية وانضم لجروب صفك</small></span></summary>
+      <div class="ol-list">
+        <h4>💬 جروبات الواتساب</h4>
+        <a href="https://chat.whatsapp.com/JTcbXoBVTlt3FRFPFAw9YE?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener noreferrer"><span>واتساب تانية إعدادي بنين</span><b>فتح</b></a>
+        <a href="https://chat.whatsapp.com/Cm0xQi9aeIeHEta4vAkAeM?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener noreferrer"><span>واتساب تانية إعدادي بنات</span><b>فتح</b></a>
+        <a href="https://chat.whatsapp.com/LqN4YMuCpOU0efTgXq5NzT?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener noreferrer"><span>واتساب تالتة إعدادي بنين</span><b>فتح</b></a>
+        <a href="https://chat.whatsapp.com/JmwCq5IcGNsGqLU50OCnio?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener noreferrer"><span>واتساب تالتة إعدادي بنات</span><b>فتح</b></a>
+        <a href="https://chat.whatsapp.com/FTTSpMs7nebA5YtElOv4rw?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener noreferrer"><span>واتساب أولى ثانوي بنين</span><b>فتح</b></a>
+        <a href="https://chat.whatsapp.com/Fc9GytxEKtuFaIXGQVEUhu?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener noreferrer"><span>واتساب أولى ثانوي بنات</span><b>فتح</b></a>
+        <a href="https://chat.whatsapp.com/K9SGmRBXt2qBlKBAXWkJxa?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener noreferrer"><span>واتساب تانية ثانوي بنين</span><b>فتح</b></a>
+        <a href="https://chat.whatsapp.com/EqUUeySC29ZEWRrT2kengA?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener noreferrer"><span>واتساب تانية ثانوي بنات</span><b>فتح</b></a>
+        <h4>📘 فيسبوك</h4>
+        <a href="https://facebook.com/groups/4447807578768468/" target="_blank" rel="noopener noreferrer"><span>جروب الفيسبوك</span><b>فتح</b></a>
+        <a href="https://www.facebook.com/anabeko1234" target="_blank" rel="noopener noreferrer"><span>صفحة الفيسبوك</span><b>فتح</b></a>
+        <h4>✈️ تليجرام</h4>
+        <a href="https://t.me/abobakr_atef1969" target="_blank" rel="noopener noreferrer"><span>تليجرام الشخصي</span><b>فتح</b></a>
+        <a href="https://t.me/AlShafei_AlSagheer" target="_blank" rel="noopener noreferrer"><span>جروب التليجرام</span><b>فتح</b></a>
+        <h4>▶️ يوتيوب</h4>
+        <a href="https://youtube.com/channel/UC39Ps44b3Ae2Ah4pwJiMvbg?si=Xpi2TPYanJtZcRIu" target="_blank" rel="noopener noreferrer"><span>قناة اليوتيوب</span><b>فتح</b></a>
+      </div>
+    </details>
+    <!-- --- END OFFICIAL LINKS MODULE --- -->
     <div id="subBanner"></div>
     <div id="progressBox"></div>
     <!-- شبكة المواد الكبيرة (تحل محل تبويبات الأعلى) -->
