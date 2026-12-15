@@ -8569,8 +8569,9 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
     const tabs = [["status", "🚦 حالة الطالب"], ["eval", "⭐ تقييمك"], ["certs", "🏆 شهاداتي"], ["exams", "📝 امتحاناتي"]];
     el.innerHTML = `<button class="acc-back" onclick="goHome()">← الكورسات</button>
       <div class="trk-tabs">${tabs.map((t) => `<button type="button" class="${t[0] === dashTab ? "on" : ""}" onclick="TRK.open('${t[0]}')">${t[1]}</button>`).join("")}</div>
-      ${noteHTML()}${dashTab === "eval" ? evalHTML() : dashTab === "certs" ? certsHTML() : dashTab === "exams" ? (window.Exams ? Exams.pageHTML() : "") : statusHTML()}`;
+      ${noteHTML()}${dashTab === "eval" ? evalHTML() : dashTab === "certs" ? certsHTML() : dashTab === "exams" ? '<div id="myExamsRoot"></div>' : statusHTML()}`;
     sbSync();
+    if (dashTab === "exams") { try { MyExams.mount("#myExamsRoot"); } catch (_) {} }
   }
   async function refresh() {
     dashNote = "جاري تحديث بياناتك..."; if (view === "dash") renderDash();
@@ -11015,6 +11016,9 @@ window.lpPopGuard = function () {
 <script src="pdf-viewer.js?v=1"></script>
 <script src="fajr-widget.js?v=1"></script>
 <script src="exams-client.js?v=2"></script>
+<script>window.EXAM_MODAL_CONFIG={examPageHosts:[location.hostname],linkSelector:'.btn-homework,a[onclick*="markHomeworkDone"]'};</script>
+<script src="exam-modal.js?v=1"></script>
+<script src="my-exams.js?v=1"></script>
 <script>
 /* ===== ربط عارض الـ PDF بالمنصة =====
    - أي رابط عليه data-pdf (أو ينتهي بـ .pdf) يفتح داخل المنصة بدل تاب جديد.
