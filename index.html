@@ -3389,21 +3389,24 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
   <div class="modal-overlay" id="fgModal" style="display:none;">
     <div class="modal-content">
       <h3 class="modal-title">استرجاع كلمة السر</h3>
-      <form id="fgStep1" onsubmit="fgVerify(event)">
-        <p style="font-size:14px;line-height:1.9;margin:0 0 10px;color:#666">اكتب بياناتك كما سجّلتها في حسابك، وبعد التأكد منها ستتمكن من إنشاء كلمة سر جديدة.</p>
-        <div class="form-group"><label>رقم هاتف الطالب:</label><input type="tel" id="fgPhone" required inputmode="numeric" maxlength="14" placeholder="01xxxxxxxxx"></div>
-        <div class="form-group"><label>رقم هاتف ولي الأمر:</label><input type="tel" id="fgParent" required inputmode="numeric" maxlength="14" placeholder="01xxxxxxxxx"></div>
-        <div class="form-group"><label>المحافظة:</label><select id="fgGov" required></select></div>
-        <div class="form-group"><label>الصف الدراسي:</label><select id="fgGrade" required></select></div>
-        <button class="btn-submit" type="submit" id="fgBtn1">تحقق من البيانات</button>
+      <form id="fgStep1" onsubmit="fgSend(event)">
+        <p style="font-size:14px;line-height:1.9;margin:0 0 10px;color:#666">اكتب رقم هاتفك والإيميل المسجل في حسابك.</p>
+        <div class="form-group"><label>رقم هاتف الطالب:</label><input id="fgPhone" required type="tel" inputmode="numeric" maxlength="14"></div><div class="form-group"><label>البريد الإلكتروني:</label><input id="fgEmail" required type="email" dir="ltr" autocomplete="email"></div>
+        <button class="btn-submit" type="submit" id="fgBtn1">إرسال الكود</button>
         <button class="btn-submit" type="button" style="background:#757575;margin-top:8px" onclick="closeForgot()">إلغاء</button>
         <div class="error-msg" id="fgErr1"></div>
       </form>
+      <form id="fgStepCode" style="display:none;" onsubmit="fgCheck(event)">
+        <p style="font-size:14px;line-height:1.9;margin:0 0 10px;color:#666">لو البيانات مطابقة لحسابك هيوصلك كود من 6 أرقام خلال دقيقة (راجع البريد المزعج Spam). الكود صالح 10 دقائق.</p>
+        <div class="form-group"><label>الكود:</label><input id="fgCode" required type="text" dir="ltr" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+        <button class="btn-submit" type="submit" id="fgBtnC">تأكيد الكود</button>
+        <button class="btn-submit" type="button" style="background:#757575;margin-top:8px" onclick="closeForgot()">إلغاء</button>
+        <div class="error-msg" id="fgErrC"></div>
+      </form>
       <form id="fgStep2" style="display:none;" onsubmit="fgReset(event)">
-        <p style="font-size:14px;line-height:1.9;margin:0 0 10px;color:#2e7d32;font-weight:700">✔ تم التأكد من بياناتك. اختر كلمة السر الجديدة:</p>
-        <div class="form-group"><label>كلمة السر الجديدة:</label><input type="password" id="fgNew" required minlength="6" autocomplete="new-password" placeholder="6 أحرف على الأقل"></div>
-        <div class="form-group"><label>تأكيد كلمة السر الجديدة:</label><input type="password" id="fgNew2" required minlength="6" autocomplete="new-password" placeholder="أعد كتابة كلمة السر"></div>
-        <button class="btn-submit" type="submit" id="fgBtn2">حفظ كلمة السر الجديدة</button>
+        <p style="font-size:14px;line-height:1.9;margin:0 0 10px;color:#666">✔ تم التأكد. اختر كلمة السر الجديدة:</p>
+        <div class="form-group"><label>كلمة السر الجديدة:</label><input id="fgNew" required type="password" minlength="6" autocomplete="new-password"></div><div class="form-group"><label>تأكيد كلمة السر:</label><input id="fgNew2" required type="password" minlength="6" autocomplete="new-password"></div>
+        <button class="btn-submit" type="submit" id="fgBtn2">حفظ كلمة السر</button>
         <button class="btn-submit" type="button" style="background:#757575;margin-top:8px" onclick="closeForgot()">إلغاء</button>
         <div class="error-msg" id="fgErr2"></div>
       </form>
@@ -10252,18 +10255,16 @@ function chatAllowed() {
 })();
 
 /* ===== نسيت كلمة السر ===== */
+var RESET_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyozvDjaUTCD7-iPK9y-9v5jm04maJ3BViykmtmS7IjEw4sm57omgWspL1-1T33ZcgS/exec";
 var fgToken = "", fgBusy = false;
 function fgEl(id) { return document.getElementById(id); }
 function fgErr(id, msg) { var e = fgEl(id); e.innerText = msg; e.style.display = msg ? "block" : "none"; }
-function fgShow(step) { ["fgStep1", "fgStep2", "fgStep3"].forEach(function (s, i) { fgEl(s).style.display = (i + 1 === step) ? (step === 3 ? "block" : "block") : "none"; }); }
+function fgShow(id) { ["fgStep1", "fgStepCode", "fgStep2", "fgStep3"].forEach(function (s) { fgEl(s).style.display = s === id ? "block" : "none"; }); }
 function openForgot() {
-  var g = fgEl("fgGov"), r = fgEl("fgGrade");
-  if (!g.options.length) g.innerHTML = fgEl("regGovernorate").innerHTML;
-  if (!r.options.length) r.innerHTML = fgEl("regGrade").innerHTML;
+  ["fgEmail", "fgCode", "fgNew", "fgNew2"].forEach(function (i) { fgEl(i).value = ""; });
+  ["fgErr1", "fgErrC", "fgErr2"].forEach(function (i) { fgErr(i, ""); });
   fgEl("fgPhone").value = fgEl("studentPhone").value || "";
-  fgEl("fgParent").value = ""; g.value = ""; r.value = "";
-  fgEl("fgNew").value = ""; fgEl("fgNew2").value = "";
-  fgToken = ""; fgErr("fgErr1", ""); fgErr("fgErr2", ""); fgShow(1);
+  fgToken = ""; fgShow("fgStep1");
   fgEl("fgModal").style.display = "flex";
 }
 function closeForgot() { fgEl("fgModal").style.display = "none"; fgToken = ""; }
@@ -10272,40 +10273,35 @@ function fgDone() {
   closeForgot();
   fgEl("studentPhone").value = ph; fgEl("studentPassword").value = "";
   try { fgEl("forgotWrap").style.display = "none"; fgEl("authError").style.display = "none"; } catch (_) {}
-  try { fgEl("studentPassword").focus(); } catch (_) {}
 }
-async function fgVerify(e) {
-  e.preventDefault(); if (fgBusy) return;
-  var phone = normalizePhone(fgEl("fgPhone").value), parent = normalizePhone(fgEl("fgParent").value);
-  var gov = fgEl("fgGov").value, grade = fgEl("fgGrade").value;
-  if (!PHONE_RE.test(phone)) return fgErr("fgErr1", "رقم هاتف الطالب غير صحيح.");
-  if (!PHONE_RE.test(parent)) return fgErr("fgErr1", "رقم هاتف ولي الأمر غير صحيح.");
-  if (!gov) return fgErr("fgErr1", "يرجى اختيار المحافظة.");
-  if (!grade) return fgErr("fgErr1", "يرجى اختيار الصف الدراسي.");
-  fgErr("fgErr1", ""); fgBusy = true;
-  var btn = fgEl("fgBtn1"); btn.disabled = true; btn.innerText = "جاري التحقق...";
+/* طلب واحد بدون إعادة محاولة، عشان ما يتبعتش أكتر من إيميل */
+async function fgCall(data, btnId, errId, onOk) {
+  if (fgBusy) return;
+  var btn = fgEl(btnId), label = btn.innerText;
+  fgBusy = true; btn.disabled = true; btn.innerText = "لحظات..."; fgErr(errId, "");
   try {
-    var r = await callWithRetry(GOOGLE_SCRIPT_URL, { action: "forgotVerify", studentPhone: phone, parentPhone: parent, governorate: gov, grade: grade, deviceId: getDeviceId() }, 3);
-    if (r.type === "ok" && r.data && r.data.resetToken) { fgToken = r.data.resetToken; fgEl("fgPhone").value = phone; fgShow(2); }
-    else if (r.type === "fail") fgErr("fgErr1", safeMsg(r.message, "البيانات غير مطابقة لبيانات الحساب."));
-    else fgErr("fgErr1", GENERIC_ERROR);
-  } catch (_) { fgErr("fgErr1", GENERIC_ERROR); }
-  finally { fgBusy = false; btn.disabled = false; btn.innerText = "تحقق من البيانات"; }
+    data.phone = normalizePhone(fgEl("fgPhone").value);
+    var r = await (await fetch(RESET_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) })).json();
+    if (r.status === "success") onOk(r); else fgErr(errId, r.message || GENERIC_ERROR);
+  } catch (_) { fgErr(errId, GENERIC_ERROR); }
+  finally { fgBusy = false; btn.disabled = false; btn.innerText = label; }
+}
+function fgSend(e) {
+  e.preventDefault();
+  fgCall({ action: "send", email: fgEl("fgEmail").value.trim() }, "fgBtn1", "fgErr1", function () { fgShow("fgStepCode"); });
+}
+function fgCheck(e) {
+  e.preventDefault();
+  fgCall({ action: "verify", code: fgEl("fgCode").value.trim() }, "fgBtnC", "fgErrC", function (r) { fgToken = r.token; fgShow("fgStep2"); });
 }
 async function fgReset(e) {
-  e.preventDefault(); if (fgBusy) return;
-  var p1 = fgEl("fgNew").value.trim(), p2 = fgEl("fgNew2").value.trim();
+  e.preventDefault();
+  var p1 = fgEl("fgNew").value.trim();
   if (p1.length < 6) return fgErr("fgErr2", "كلمة السر يجب ألا تقل عن 6 أحرف.");
-  if (p1 !== p2) return fgErr("fgErr2", "كلمتا السر غير متطابقتين");
-  fgErr("fgErr2", ""); fgBusy = true;
-  var btn = fgEl("fgBtn2"); btn.disabled = true; btn.innerText = "جاري الحفظ...";
-  try {
-    var r = await callWithRetry(GOOGLE_SCRIPT_URL, { action: "forgotReset", studentPhone: normalizePhone(fgEl("fgPhone").value), resetToken: fgToken, newPassword: p1, deviceId: getDeviceId() }, 3);
-    if (r.type === "ok") { fgToken = ""; fgEl("fgNew").value = ""; fgEl("fgNew2").value = ""; fgShow(3); }
-    else if (r.type === "fail") fgErr("fgErr2", safeMsg(r.message, "تعذر حفظ كلمة السر، ابدأ من جديد."));
-    else fgErr("fgErr2", GENERIC_ERROR);
-  } catch (_) { fgErr("fgErr2", GENERIC_ERROR); }
-  finally { fgBusy = false; btn.disabled = false; btn.innerText = "حفظ كلمة السر الجديدة"; }
+  if (p1 !== fgEl("fgNew2").value.trim()) return fgErr("fgErr2", "كلمتا السر غير متطابقتين");
+  var h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("shafei-pw-v1:" + p1));
+  var hashed = "c1:" + Array.from(new Uint8Array(h), function (x) { return x.toString(16).padStart(2, "0"); }).join("");
+  fgCall({ action: "reset", token: fgToken, newPassword: hashed }, "fgBtn2", "fgErr2", function () { fgShow("fgStep3"); });
 }
 </script>
 <script>
