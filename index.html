@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <!-- ===== Cloudflare migration: redirect + canonical (safe on both GitHub Pages and Cloudflare: skips the new domain) ===== -->
   <link rel="canonical" href="https://abu-bakr-al-shafi-i.hlymw58.workers.dev/">
   <script>
@@ -5536,7 +5536,7 @@ fit()})();
         // فيديو الدرايف: نشغّله في عنصر <video> عادي عشان يظهر بنفس تحكمات Plyr بتاعة يوتيوب
         const v = document.createElement("video");
         v.id = "pvPlayer";
-        v.playsInline = true;
+        v.playsInline = true; v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
         v.preload = "auto";
         v.setAttribute("controlsList", "nodownload noremoteplayback");
         v.setAttribute("disablePictureInPicture", "");
@@ -14336,6 +14336,154 @@ function goToCourses(e){
     var g = admGrade || (metaOf(cid).grades[0] || "");
     b.insertAdjacentHTML("beforeend", '<button id="shfCmBtn2" class="btn-submit" style="background:#4527a0" onclick="shfCmSec(\'' + cid + '\',\'' + g + '\')">🛠️ إدارة أقسام الكورس (إضافة / حذف)</button><button class="btn-submit" style="background:#4527a0" onclick="shfCmEdit(\'' + cid + '\',\'' + g + '\')">✏️ تعديل بيانات الكورس</button>');
   };
+})();
+</script> 
+
+
+<!-- ===== Cross-platform fixes (Android / iOS / Windows / Linux): أبعاد وسلوك لمس فقط، بدون أي تغيير في الألوان أو النصوص ===== -->
+<style id="crossPlatformFixes">
+/* ارتفاع الشاشة الديناميكي: 100vh كـ fallback ثم dvh */
+.support-options{max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px)}
+.dropdown{max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px)}
+#chatPanel{
+  height:min(560px,calc(100vh - 32px));height:min(560px,calc(100dvh - 32px));
+  max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)
+}
+@media (max-width:600px){
+  #chatPanel{height:100vh;height:100dvh;max-height:100vh;max-height:100dvh}
+}
+/* أهداف اللمس 44px */
+html body #pvOverlay .lp-act{min-height:44px}
+html body #pvOverlay .pv-video-container .pv-spd-grid button{min-height:44px}
+/* سكرول رفيع على Windows/Linux (بدون تغيير ألوان) */
+.dropdown,.support-options,#chatPanel,.lp-scroll,.up-tw,.trk-table-wrap,.adm-stats-wrap{scrollbar-width:thin}
+</style>
+
+<!-- إلغاء الـ sticky hover على أجهزة اللمس فقط (الكمبيوتر لا يتأثر) -->
+<script id="noStickyHover">
+(function () {
+  if (!window.matchMedia || !matchMedia("(hover: none) and (pointer: coarse)").matches) return;
+  function splitSel(s) {
+    var out = [], d = 0, cur = "";
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      if (c === "(" || c === "[") d++;
+      else if (c === ")" || c === "]") d--;
+      if (c === "," && d === 0) { out.push(cur); cur = ""; } else cur += c;
+    }
+    out.push(cur);
+    return out;
+  }
+  function clean(container) {
+    var rules;
+    try { rules = container.cssRules; } catch (e) { return; }
+    if (!rules) return;
+    for (var i = rules.length - 1; i >= 0; i--) {
+      var r = rules[i];
+      try {
+        if (r.selectorText === undefined) { if (r.cssRules) clean(r); continue; }
+        var t = r.selectorText;
+        if (t.indexOf(":hover") === -1 || t.indexOf(":not(:hover") !== -1) continue;
+        var keep = splitSel(t).filter(function (s) { return s.indexOf(":hover") === -1; });
+        if (keep.length) r.selectorText = keep.join(",");
+        else container.deleteRule(i);
+      } catch (e) {}
+    }
+  }
+  function run() { for (var i = 0; i < document.styleSheets.length; i++) clean(document.styleSheets[i]); }
+  if (document.readyState === "complete") run();
+  else window.addEventListener("load", run);
+})();
+</script>
+
+<!-- ===== حارس البلاير: لا يعمل إلا أثناء فتح نافذة الفيديو (#pvOverlay). أدوات المطوّر مفتوحة = إيقاف الفيديو + إعادة تشغيل المنصة ===== -->
+<script id="pvDevtoolsGuard">
+(function () {
+  "use strict";
+  var ADMIN_BYPASS = true; // true: حساب الأدمن مستثنى (للفحص). خليها false لو عايز المنع يشمل الأدمن كمان
+  var MSG = "تم إيقاف الفيديو لأن أدوات المطوّر مفتوحة. أغلقها ثم ادخل من جديد.";
+  var coarse = !!(window.matchMedia && matchMedia("(pointer:coarse)").matches);
+  var dpr0 = window.devicePixelRatio, hit = false, busy = false;
+  var trap = new Image();
+  Object.defineProperty(trap, "id", { get: function () { hit = true; return ""; } });
+
+  function playerOpen() { var o = document.getElementById("pvOverlay"); return !!(o && o.classList.contains("active")); }
+  function bypass() { try { return ADMIN_BYPASS && typeof isAdminUser === "function" && isAdminUser(); } catch (_) { return false; } }
+
+  // كشف أدوات المطوّر: (1) توقف debugger (2) فخ الـ Console (3) فرق حجم النافذة لو مثبّتة
+  function devtoolsOpen() {
+    if (coarse) return false;
+    var t0 = performance.now();
+    try { (function () { debugger; })(); } catch (_) {}
+    if (performance.now() - t0 > 120) return true;
+    try { console.debug(trap); } catch (_) {}
+    if (hit) { hit = false; return true; }
+    var sameZoom = Math.abs(window.devicePixelRatio - dpr0) < 0.01;
+    return sameZoom && ((window.outerWidth - window.innerWidth) > 200 || (window.outerHeight - window.innerHeight) > 200);
+  }
+
+  function showCover() {
+    var c = document.getElementById("pvDgCover");
+    if (!c) {
+      c = document.createElement("div"); c.id = "pvDgCover";
+      c.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;direction:rtl;font-size:18px;line-height:1.8";
+      c.textContent = MSG;
+      document.body.appendChild(c);
+    }
+  }
+
+  // إيقاف الفيديو + قفل النافذة + إعادة تشغيل المنصة (مع حماية من حلقة إعادة تحميل لا نهائية)
+  function lock() {
+    if (busy) return; busy = true;
+    showCover();
+    try { document.querySelectorAll("video,audio").forEach(function (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (_) {} }); } catch (_) {}
+    try { if (typeof closeProtectedPlayer === "function") closeProtectedPlayer(); } catch (_) {}
+    var n = 0, now = Date.now();
+    try {
+      var s = JSON.parse(sessionStorage.getItem("pvdg") || "{}");
+      n = (now - (s.t || 0) < 15000) ? (s.n || 0) : 0;
+      sessionStorage.setItem("pvdg", JSON.stringify({ t: now, n: n + 1 }));
+    } catch (_) {}
+    if (n < 2) setTimeout(function () { location.reload(); }, 200);
+    else setTimeout(function () { var c = document.getElementById("pvDgCover"); if (c) c.remove(); busy = false; }, 2500);
+  }
+
+  // منع الدخول: لو أدوات المطوّر مفتوحة من قبل فتح الصفحة
+  function wrap(name) {
+    var orig = window[name];
+    if (typeof orig !== "function" || orig.__pvdg) return;
+    var w = function () {
+      if (!bypass() && !busy && devtoolsOpen()) { lock(); return; }
+      return orig.apply(this, arguments);
+    };
+    w.__pvdg = true; window[name] = w;
+  }
+  wrap("openProtectedPlayer");
+  wrap("pvStartPlayback");
+
+  // مراقبة مستمرة أثناء فتح البلاير فقط
+  setInterval(function () {
+    if (document.hidden || busy || coarse || !playerOpen() || bypass()) return;
+    if (devtoolsOpen()) lock();
+  }, 1000);
+  window.addEventListener("resize", function () {
+    if (busy || coarse || !playerOpen() || bypass()) return;
+    setTimeout(function () { if (playerOpen() && devtoolsOpen()) lock(); }, 250);
+  });
+
+  // كليك يمين + اختصارات أدوات المطوّر: ممنوعة أثناء البلاير بدون أي شروط أو أعلام
+  document.addEventListener("contextmenu", function (e) {
+    if (playerOpen() && !bypass()) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    if (!playerOpen() || bypass()) return;
+    var c = e.ctrlKey || e.metaKey, cd = e.code;
+    var bad = e.key === "F12" ||
+      (c && e.shiftKey && (cd === "KeyI" || cd === "KeyJ" || cd === "KeyC")) ||
+      (c && (cd === "KeyU" || cd === "KeyS")) ||
+      (e.metaKey && e.altKey && (cd === "KeyI" || cd === "KeyJ" || cd === "KeyU" || cd === "KeyC"));
+    if (bad) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
 })();
 </script>
 
