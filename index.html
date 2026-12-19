@@ -3004,6 +3004,14 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
 :root:not(#_):not(#__) body,
 :root:not(#_):not(#__) body *:not(.verse-banner):not(.verse-banner *):not(.qq-ayah):not(.qq-opt):not(.material-icons):not([class*="mdi"]){font-family:'AA Galaxy','Cairo',sans-serif !important}
 </style>
+<style>
+.course-body p.course-desc.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.course-body .desc-more{align-self:flex-start;background:none;border:0;padding:0;margin:-2px 0 4px;color:var(--primary-color);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:underline}
+</style>
+<style>
+.pc-more{display:block;align-self:flex-start;background:none;border:0;padding:2px 0;margin:0 0 6px;font:inherit;font-size:14px;font-weight:900;color:#2e7d32;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+[data-theme="dark"] .pc-more{color:#c6f08a}
+</style>
 </head>
 <body>
 <div id="hlIntro" aria-hidden="true">
@@ -4443,6 +4451,11 @@ fit()})();
       window.scrollTo({ top: 0, behavior: "smooth" });
       setTimeout(pinFooter, 50);
     }
+    function toggleCourseDesc(btn) {
+      const p = btn.previousElementSibling; if (!p) return;
+      const open = p.classList.toggle("clamp") === false;
+      btn.textContent = open ? "عرض أقل ▴" : "عرض المزيد ▾";
+    }
     function renderCourses() {
       const g = document.getElementById("coursesGrid"); if (!g) return;
       const gr = viewGrade(), list = COURSES.filter((c) => !c.grades || c.grades.includes(gr));
@@ -4450,7 +4463,7 @@ fit()})();
         const on = c.isActive(currentStudent);
         const cov = c.cover ? `style="background:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.5)),url('${escapeHtml(c.cover).replace(/'/g, "%27")}') center/cover;min-height:170px"` : "";
         return `<div class="course-card"><div class="course-cover" ${cov}>${c.cover ? "" : c.icon}<span class="badge ${on ? "on" : ""}">${on ? (c.free ? "مجاني • مُشترك" : "مُشترك") : (c.free ? "مجاني — اشترك الآن" : "غير مشترك")}</span></div>
-          <div class="course-body">${c.price ? `<div class="course-price" style="display:inline-block;margin:0 0 8px;padding:4px 16px;border-radius:999px;font-weight:800;font-size:16px;${c.free ? "background:#e8f5e9;color:#1b5e20;border:1px solid #81c784" : "background:#fff3e0;color:#e65100;border:1px solid #ffb74d"}">${c.free ? "🎁 مجاناً • " : "💰 "}${escapeHtml(c.price)}</div>` : ""}<h3>${escapeHtml(c.title)}</h3><b style="font-size:14px">${escapeHtml(c.sub)}</b><p>${escapeHtml(c.desc)}</p>
+          <div class="course-body">${c.price ? `<div class="course-price" style="display:inline-block;margin:0 0 8px;padding:4px 16px;border-radius:999px;font-weight:800;font-size:16px;${c.free ? "background:#e8f5e9;color:#1b5e20;border:1px solid #81c784" : "background:#fff3e0;color:#e65100;border:1px solid #ffb74d"}">${c.free ? "🎁 مجاناً • " : "💰 "}${escapeHtml(c.price)}</div>` : ""}<h3>${escapeHtml(c.title)}</h3><b style="font-size:14px">${escapeHtml(c.sub)}</b><p class="course-desc${String(c.desc || '').length > 100 ? ' clamp' : ''}">${escapeHtml(c.desc)}</p>${String(c.desc || '').length > 100 ? `<button type="button" class="desc-more" onclick="toggleCourseDesc(this)">عرض المزيد ▾</button>` : ""}
           ${c.free && !on ? "" : `<button class="btn-submit" onclick="enterCourse('${c.id}')">📖 عرض التفاصيل</button>`}
           ${on ? "" : c.free ? `<button class="btn-submit" style="background:#2e7d32" onclick="openFreeSub('${c.id}')">🎁 اشترك مجاناً</button>` : `<button class="btn-submit" style="background:#ef6c00" onclick="activatingCourse='${c.id}';openCodeModal()">🔑 اشترك الآن</button>`}</div></div>`;
       }).join("");
@@ -11418,7 +11431,8 @@ const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz1aEZOg4m8SJoNNw2W
 .pc-card.on .pc-body{border-color:#00bcd4}
 .pc-body h3{font-size:16px;line-height:1.6}
 .pc-body hr{border:0;border-top:2px solid #00bcd4;opacity:.6;margin:2px 0}
-.pc-desc{font-size:13px;color:#666;line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pc-desc{font-size:13px;color:#666;line-height:1.7}
+.pc-desc.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 [data-theme="dark"] .pc-desc{color:#9fb3a5}
 .pc-meta{display:flex;flex-direction:column;gap:4px;font-size:12px;opacity:.8}
 .pc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
@@ -11464,17 +11478,22 @@ body.fx-hoverlift .pc-card:hover{translate:0 -4px}
   }
   function card(c, i) {
     var on = !!c.isActive(currentStudent), st = stats(c), add = c.added ? Date.parse(c.added) : 0, id = c.id;
-    var enter = "enterCourse('" + id + "')";
+    var enter = "enterCourse('" + id + "')", long = String(c.desc || "").length > 90;
     var main = on ? '<button type="button" class="pc-btn" onclick="' + enter + '">الدخول للكورس</button>'
       : c.free ? '<button type="button" class="pc-btn free" onclick="openFreeSub(\'' + id + '\')">اشترك مجاناً</button>'
       : '<button type="button" class="pc-btn sec" onclick="' + enter + '">عرض التفاصيل</button><button type="button" class="pc-btn pay" onclick="activatingCourse=\'' + id + '\';openCodeModal()">اشترك الآن</button>';
     var meta = (st.t ? '<div>آخر تحديث: ' + fmt(st.t) + '</div>' : '') + (add ? '<div>أُضيف: ' + fmt(add) + '</div>' : '') + (st.n ? '<div>' + st.n + ' محاضرة منشورة</div>' : '');
     return '<article class="pc-card' + (on ? " on" : "") + '" style="--d:' + (i * 0.06).toFixed(2) + 's">' +
       '<div class="pc-cover">' + escapeHtml(c.icon) + (c.cover ? '<img src="' + escapeHtml(c.cover) + '" alt="" loading="lazy" onerror="this.remove()">' : "") + (on ? '<span class="pc-tag">مشترك</span>' : "") + '</div>' +
-      '<div class="pc-body"><h3>' + escapeHtml(c.title) + '</h3><hr><div class="pc-desc">' + escapeHtml(c.desc) + '</div>' +
+      '<div class="pc-body"><h3>' + escapeHtml(c.title) + '</h3><hr><div class="pc-desc' + (long ? ' clamp' : '') + '">' + escapeHtml(c.desc) + '</div>' + (long ? '<button type="button" class="pc-more" onclick="togglePcDesc(this)">للمزيد اضغط هنا ▾</button>' : "") +
       (meta ? '<div class="pc-meta">' + meta + '</div>' : "") +
       '<div class="pc-foot">' + (on ? "" : '<span class="pc-price">' + (c.free ? "مجاني" : escapeHtml(c.price || "")) + '</span>') + '<div class="pc-btns">' + main + '</div></div></div></article>';
   }
+  window.togglePcDesc = function (b) {
+    var d = b.previousElementSibling; if (!d) return;
+    var open = d.classList.toggle("clamp") === false;
+    b.textContent = open ? "عرض أقل ▴" : "للمزيد اضغط هنا ▾";
+  };
   window.renderCourses = function () {
     var g = $("coursesGrid"); if (!g) return;
     var title = $("coursesTitle"), hero = $("heroSec");
