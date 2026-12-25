@@ -3061,7 +3061,6 @@ html body .cp button.cart-del:focus-visible{outline:3px solid #d4a93a;outline-of
       <div class="user-info" id="userInfo">
         <div class="hdr-actions">
           <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="تبديل الوضع الليلي/الصباحي">🌙</button>
-          <button class="icon-btn" id="sfxBtn" type="button" onclick="toggleSfx()" title="تشغيل / كتم المؤثرات الصوتية">🔊</button>
           <button class="icon-btn" onclick="toggleMenu('notifMenu',event)" title="الإشعارات">🔔<span class="dot" id="notifDot">0</span></button>
           <div class="dropdown" id="notifMenu"></div>
           <button class="profile-btn" onclick="toggleMenu('profileMenu',event)"><span class="avatar" id="avatarLetter">ط</span><span id="studentNameDisplay" class="greet-name">طالب</span></button>
@@ -3208,13 +3207,6 @@ html.shf-home body .verse-banner{position:sticky!important;top:var(--shf-hh,0px)
 html.shf-home body header{z-index:149!important}
 html.shf-home body .verse-banner{z-index:20!important}
 @media(prefers-reduced-motion:reduce){#shfPhoto .a{transition:none!important}}
-/* أعلى الصفحة: الهيدر وشريط الحديث والقائمة الجانبية شفافين، وأول سكرول يرجعوا */
-header,.verse-banner,#sideNav{transition:background-color .3s,border-color .3s,box-shadow .3s}
-html.shf-top body header,html.shf-top body .verse-banner,html.shf-top body #sideNav{background:transparent!important;border-color:transparent!important;box-shadow:none!important;z-index:150}
-html.shf-top body header::after,html.shf-top body .verse-banner::before,html.shf-top body .verse-banner::after{display:none!important}
-html.shf-top body header .header-container,html.shf-top body header .user-info,html.shf-top body header .hdr-actions,html.shf-top body header button:not(.dropdown button),html.shf-top body #sideNav button,html.shf-top body #sideNav a{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
-html.shf-top body header button:not(.dropdown button),html.shf-top body header .greet-name,html.shf-top body .verse-banner,html.shf-top body .verse-banner *,html.shf-top body #sideNav button,html.shf-top body #sideNav a,html.shf-top body #sideNav svg{color:#0b2e12!important;font-weight:800}
-html.shf-top body #sideNav button,html.shf-top body #sideNav a{filter:drop-shadow(0 0 2px #fff)}
 /* البانر الأخضر القديم: نخفي الترحيب والصورة والرسومات ونسيب كروت الصفوف */
 #heroSec{margin:8px 0 40px!important}
 body #heroSec .hero-banner,html[data-theme] body #heroSec .hero-banner{height:auto!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;display:block}
@@ -3233,9 +3225,9 @@ body #heroSec .hero-banner,html[data-theme] body #heroSec .hero-banner{height:au
 // الصورة تبدأ من أول الشاشة وبعرضها كله
 function fit(){if(!s.offsetParent)return top();
  s.style.margin='0';s.style.width='auto';var r=s.getBoundingClientRect();
- s.style.width=document.documentElement.clientWidth+'px';
- s.style.marginTop=-(r.top+window.scrollY)+'px';
- s.style.marginLeft=-r.left+'px';s.style.marginRight=(r.right-document.documentElement.clientWidth)+'px';top()}
+ var W=document.documentElement.clientWidth,nv=document.getElementById('sideNav'),n=nv&&nv.getBoundingClientRect(),R=n&&n.width&&n.height>n.width&&n.left>W/2&&n.left<W?n.left:W;
+  s.style.width=R+'px';
+  s.style.marginLeft=-r.left+'px';s.style.marginRight=(r.right-R)+'px';top()}
 function top(){var d=document.documentElement,d0=document.querySelector('header'),home=!!s.offsetParent;
  d.classList.toggle('shf-top',home&&window.scrollY<10);d.classList.toggle('shf-home',home);
  // شريط الآيات يثبت تحت الهيدر في الصفحة الرئيسية بس
@@ -3243,7 +3235,7 @@ function top(){var d=document.documentElement,d0=document.querySelector('header'
  document.querySelectorAll('header,.verse-banner').forEach(function(e){if(getComputedStyle(e).position==='static')e.style.position='relative'})}
 addEventListener('scroll',top,{passive:true});addEventListener('resize',fit);addEventListener('load',fit);
 if(window.ResizeObserver){var t,o=new ResizeObserver(function(){clearTimeout(t);t=setTimeout(fit,60)});
- ['header','.verse-banner','#annWrap','#lectureAlert','#coursesPage'].forEach(function(q){var e=document.querySelector(q);e&&o.observe(e)})}
+ ['header','#sideNav','.verse-banner','#annWrap','#lectureAlert','#coursesPage'].forEach(function(q){var e=document.querySelector(q);e&&o.observe(e)})}
 fit()})();
 </script>
 <!-- ===== END: صورة الواجهة ===== -->
@@ -3330,7 +3322,7 @@ fit()})();
       <div class="au-body">
         <aside class="au-hero">
           <div class="au-glow"></div>
-          <div class="au-ring"></div>
+          <div class="au-ring"></div><div class="sci" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><span class="fb" style="left:3%;top:12%;width:78px;--d:6s;--l:-0s"><svg viewBox="0 0 80 52"><path class="pg l" d="M40 14C32 5 18 4 4 8v32c14-4 28-2 36 6zM10 17c8-2 16-1 23 3M10 26c8-2 16-1 23 3"/><path class="pg r" d="M40 14C48 5 62 4 76 8v32c-14-4-28-2-36 6zM70 17c-8-2-16-1-23 3M70 26c-8-2-16-1-23 3"/></svg></span><span class="fb g" style="left:73%;top:8%;width:66px;--d:7s;--l:-2s"><svg viewBox="0 0 80 52"><path class="pg l" d="M40 14C32 5 18 4 4 8v32c14-4 28-2 36 6zM10 17c8-2 16-1 23 3M10 26c8-2 16-1 23 3"/><path class="pg r" d="M40 14C48 5 62 4 76 8v32c-14-4-28-2-36 6zM70 17c-8-2-16-1-23 3M70 26c-8-2-16-1-23 3"/></svg></span><span class="fb g" style="left:9%;top:48%;width:52px;--d:5.5s;--l:-3s"><svg viewBox="0 0 80 52"><path class="pg l" d="M40 14C32 5 18 4 4 8v32c14-4 28-2 36 6zM10 17c8-2 16-1 23 3M10 26c8-2 16-1 23 3"/><path class="pg r" d="M40 14C48 5 62 4 76 8v32c-14-4-28-2-36 6zM70 17c-8-2-16-1-23 3M70 26c-8-2-16-1-23 3"/></svg></span><span class="fb" style="left:76%;top:44%;width:82px;--d:6.5s;--l:-1s"><svg viewBox="0 0 80 52"><path class="pg l" d="M40 14C32 5 18 4 4 8v32c14-4 28-2 36 6zM10 17c8-2 16-1 23 3M10 26c8-2 16-1 23 3"/><path class="pg r" d="M40 14C48 5 62 4 76 8v32c-14-4-28-2-36 6zM70 17c-8-2-16-1-23 3M70 26c-8-2-16-1-23 3"/></svg></span><span class="fb" style="left:22%;top:2%;width:40px;--d:8s;--l:-4s"><svg viewBox="0 0 80 52"><path class="pg l" d="M40 14C32 5 18 4 4 8v32c14-4 28-2 36 6zM10 17c8-2 16-1 23 3M10 26c8-2 16-1 23 3"/><path class="pg r" d="M40 14C48 5 62 4 76 8v32c-14-4-28-2-36 6zM70 17c-8-2-16-1-23 3M70 26c-8-2-16-1-23 3"/></svg></span><span class="fb g" style="left:64%;top:66%;width:44px;--d:7.5s;--l:-5s"><svg viewBox="0 0 80 52"><path class="pg l" d="M40 14C32 5 18 4 4 8v32c14-4 28-2 36 6zM10 17c8-2 16-1 23 3M10 26c8-2 16-1 23 3"/><path class="pg r" d="M40 14C48 5 62 4 76 8v32c-14-4-28-2-36 6zM70 17c-8-2-16-1-23 3M70 26c-8-2-16-1-23 3"/></svg></span><b style="left:14%;--l:-0s">اقرأ</b><b style="left:84%;--l:-3s">عِلم</b><b style="left:30%;--l:-5s">ن</b><b style="left:70%;--l:-7s">ق</b><b style="left:6%;--l:-2s">✦</b><b style="left:92%;--l:-6s">✦</b><b style="left:24%;--l:-8s">فِقه</b><b style="left:62%;--l:-1s">✦</b></div>
           <div class="au-ring r2"></div>
           <svg class="au-d d-cap" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="top:6%;right:11%;--dl:.2s;--t:6.5s"><path d="M32 12 4 26l28 14 28-14z"/><path d="M16 33v13c0 5 32 5 32 0V33"/><path d="M60 26v18"/></svg>
           <svg class="au-d d-book" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="top:31%;left:5%;--dl:.9s;--t:7s;--r0:-10deg;--r1:4deg"><path d="M32 16c-6-4-15-5-24-3v34c9-2 18-1 24 3 6-4 15-5 24-3V13c-9-2-18-1-24 3z"/><path d="M32 16v34"/><path d="M14 24c4-.6 8-.2 12 1.4M14 32c4-.6 8-.2 12 1.4M38 25.4c4-1.6 8-2 12-1.4M38 33.4c4-1.6 8-2 12-1.4"/></svg>
@@ -3455,6 +3447,18 @@ fit()})();
         </div>
         </div>
 
+        <div id="termsBox" hidden>
+          <label><input type="checkbox" id="regTerms"> <span>أوافق على الشروط والأحكام الخاصة بالمستر والمنصة</span></label>
+          <button type="button" onclick="document.getElementById('termsText').hidden^=1">قراءة الشروط</button>
+          <div id="termsText" hidden><ol>
+            <li>الحساب شخصي للطالب، ويُمنع مشاركة بيانات الدخول مع أي شخص.</li>
+            <li>يُمنع تسجيل أو تصوير أو نشر أي محاضرة أو ملف من المنصة.</li>
+            <li>البيانات المسجلة (الاسم ورقم الطالب وولي الأمر) يجب أن تكون صحيحة.</li>
+            <li>للمنصة متابعة تقدّم الطالب وإبلاغ ولي الأمر عند التأخر.</li>
+            <li>الالتزام بالأدب في التعليقات والرسائل.</li>
+            <li>مخالفة الشروط تعرّض الحساب للإيقاف.</li>
+          </ol></div>
+        </div>
         <div id="forgotWrap" class="au-forgot"><button type="button" class="forgot-link" onclick="openForgot()"><span class="au-i">🔑</span> نسيت كلمة السر؟ <small>اضغط هنا لاسترجاعها</small></button></div>
         <div class="error-msg" id="authError"></div>
 
@@ -4112,7 +4116,7 @@ fit()})();
       const list = getNotifs(); list.unshift({ t: text, at: Date.now(), read: false, type: type });
       try { localStorage.setItem(notifKey(), JSON.stringify(list.slice(0, 40))); } catch (_) {}
       renderNotifs();
-      if (type !== "system" && !opts.silent) { try { notifChime(); showNotifToast(text, type); } catch (_) {} }
+      if (type !== "system" && !opts.silent) { try { showNotifToast(text, type); } catch (_) {} }
     }
     function markNotifsRead() {
       const list = getNotifs().map((n) => Object.assign(n, { read: true }));
@@ -4647,7 +4651,7 @@ fit()})();
     }
     // فتح مادة المراجعة كصفحة مستقلة (المحاضرات داخلها فقط) — زر الرجوع يعيدك لبطاقات المراجعات
     function pickReview(id) {
-      try { sfxClick(); } catch (_) {}
+      
       const c = REV_CARDS.find((x) => x.id === id); if (!c) return;
       revOpen = id; renderReviewCards();
       document.getElementById("courseTitle").innerText = c.title;
@@ -4664,7 +4668,7 @@ fit()})();
       setTimeout(pinFooter, 50);
     }
     function switchSub(id, btn) {
-      try { sfxClick(); } catch (_) {}
+      
       document.querySelectorAll(".sub-content").forEach((e) => e.classList.remove("active"));
       document.querySelectorAll(".sub-btn").forEach((e) => e.classList.remove("active"));
       document.getElementById(id).classList.add("active"); btn.classList.add("active");
@@ -4776,6 +4780,7 @@ fit()})();
         if (!grade) { showError("يرجى اختيار الصف الدراسي."); return; }
         if (password.length < 6) { showError("كلمة السر يجب ألا تقل عن 6 أحرف."); return; }
         if (password !== confirmPass) { showError("كلمتا السر غير متطابقتين"); return; }
+        if (!document.getElementById("regTerms").checked) { showError("يجب الموافقة على الشروط والأحكام لإنشاء الحساب."); return; }
  
         registerPayload = {
           action: "register",
@@ -4921,7 +4926,7 @@ fit()})();
     }
  
     function switchTab(tabId, btnElement) {
-      try { sfxClick(); } catch (_) {}
+      
       document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
       
       document.getElementById(tabId).classList.add("active");
@@ -5082,6 +5087,20 @@ fit()})();
         }
       } catch (_) { finish(0); }
     }
+    function lockedContentsHTML(lecture) {
+      const rows = [];
+      const add = (ico, items, one, many) => items.forEach((it, i) =>
+        rows.push([ico, it.title || (items.length > 1 ? many + " " + (i + 1) : one)]));
+      add("🎬", lpParseItems(lecture.link), "فيديو المحاضرة", "الفيديو");
+      add("📄", lpParseItems(lecture.pdfLink), "ملف المحاضرة", "ملف");
+      add("📝", lpParseItems(lecture.homeworkLink), "الواجب", "الواجب");
+      if (qzHasQuiz(lecture) || lecture.quizId) rows.push(["✅", "اختبار المحاضرة"]);
+      if (!rows.length) return "";
+      return '<div class="lk-list"><b>محتويات المحاضرة</b>' + rows.map((r) =>
+        '<button type="button" class="lk-row" onclick="event.stopPropagation();requireSubscription()"><span>' + r[0] + '</span><span class="lk-t">' +
+        escapeHtml(r[1]) + '</span><span>🔒</span></button>').join("") + '<small>تتفتح المحتويات بعد تفعيل حسابك</small></div>';
+    }
+
     function renderLectures(lecturesList, containerId) {
       const container = document.getElementById(containerId);
       if (!container) return;
@@ -5113,6 +5132,8 @@ fit()})();
                <button type="button" class="btn-open-lecture" style="background-color:#757575;" onclick="qzLockedAlert('${escapeHtml(lockedBy.id)}')">🔒 مغلقة حتى اجتياز الاختبار السابق</button>`
             : subButtonsHTML(lecture, homeworkLink, isAttended) + (lpSubActive(lecture.id) ? "" : qzButtonHTML(lecture)) + ((lecture.quizId && window.Exams) ? Exams.lectureButton(lecture) : "");
         }
+
+        if (!isCourseActivated) actionButtonHTML += lockedContentsHTML(lecture);
 
         html += `
           <div class="lecture-card ${(!isCourseActivated || lockMap[lecture.id]) ? 'locked' : ''}" id="card-${lecture.id}" onclick="lpCardTap(event, '${lecture.id}')">
@@ -5406,20 +5427,44 @@ fit()})();
     }
     function pvUnbindChromeCrop() { if (pvCropCleanup) { try { pvCropCleanup(); } catch (_) {} pvCropCleanup = null; } }
 
-    // علامة مائية بتتحرك بهدوء في كل الفيديو وبترتد من الحواف (شغالة في ملء الشاشة لأنها جوه .plyr)
-    function pvStartWmDrift(wm) {
-      wm.style.transition = "none"; wm.style.right = "auto"; wm.style.opacity = String(PV_WM_OPACITY);
-      let x = Math.random() * 60, y = Math.random() * 40, dx = Math.random() < .5 ? 1 : -1, dy = Math.random() < .5 ? 1 : -1, last = performance.now();
-      return setInterval(() => {
-        const par = wm.parentElement; if (!par || document.hidden) { last = performance.now(); return; }
-        const now = performance.now(), dt = Math.min(0.2, (now - last) / 1000); last = now;
-        const maxX = Math.max(0, par.clientWidth - wm.offsetWidth - 6), maxY = Math.max(0, par.clientHeight - wm.offsetHeight - 6);
-        x += dx * PV_WM_SPEED * dt; y += dy * PV_WM_SPEED * 0.7 * dt;
-        if (x <= 0) { x = 0; dx = 1; } else if (x >= maxX) { x = maxX; dx = -1; }
-        if (y <= 0) { y = 0; dy = 1; } else if (y >= maxY) { y = maxY; dy = -1; }
-        wm.style.left = Math.round(x) + "px"; wm.style.top = Math.round(y) + "px";
-      }, 50);
+    // علامة مائية حمراء: تظهر 6 ثوانٍ كل دقيقة تقريباً في الحواف والزوايا، وتغيّر مكانها عند الإيقاف أو زر المسافة
+    function pvWmLabel() {
+      const st = currentStudent || {};
+      const p = String(st.name || "طالب").trim().split(/\s+/);
+      const two = /^(عبد|أبو|ابو|أبي|ابي|أم|ام|سيف|نور|صلاح|محي|محيي|زين|تقي|ضياء|عماد|بهاء|علاء)$/.test(p[0]);
+      return p.slice(0, two ? 2 : 1).join(" ") + "  \u2066" + (st.phone || "") + "\u2069";
     }
+    function pvStartWmDrift(wm) {
+      // [أفقي، رأسي] كنسبة من المساحة المتاحة: زوايا وحواف، يمين ثم يسار بالتبادل
+      const RIGHT = [[1, 0], [1, .78], [1, .35], [.72, 0]], LEFT = [[0, 0], [0, .78], [0, .55], [.25, 0]];
+      let right = Math.random() < .5, pos = [0, 0], hideT = 0, nextT = 0;
+      const css = (k, v) => wm.style.setProperty(k, v, "important");
+      [["position", "absolute"], ["right", "auto"], ["bottom", "auto"], ["background", "none"], ["border", "0"], ["box-shadow", "none"], ["padding", "0"],
+       ["color", "#ff1f1f"], ["font-size", "clamp(11px,1.9vw,17px)"], ["font-weight", "700"], ["white-space", "nowrap"], ["pointer-events", "none"],
+       ["text-shadow", "0 0 2px rgba(0,0,0,.55)"], ["z-index", "2147483000"], ["transition", "opacity .5s"], ["opacity", "0"]].forEach((a) => css(a[0], a[1]));
+      const place = () => {
+        const par = wm.parentElement; if (!par) return;
+        const mx = Math.max(0, par.clientWidth - wm.offsetWidth - 20), my = Math.max(0, par.clientHeight - wm.offsetHeight - 20);
+        css("left", Math.round(10 + pos[0] * mx) + "px"); css("top", Math.round(10 + pos[1] * my) + "px");
+      };
+      const show = () => {
+        clearTimeout(hideT); clearTimeout(nextT);
+        right = !right; const set = right ? RIGHT : LEFT; pos = set[Math.floor(Math.random() * set.length)];
+        wm.textContent = pvWmLabel(); place(); css("opacity", ".85");
+        hideT = setTimeout(() => css("opacity", "0"), 6000);
+        nextT = setTimeout(show, 55000 + Math.random() * 10000);
+      };
+      window.__pvWmJump = show;
+      nextT = setTimeout(show, 2000);
+      // المعرّف ده بيتلغي من pvResetPlayer زي الأول؛ لما العنصر يتشال بنوقف المؤقتات
+      let seen = false;
+      const id = setInterval(() => {
+        if (wm.isConnected) { seen = true; place(); }
+        else if (seen) { clearTimeout(hideT); clearTimeout(nextT); clearInterval(id); }
+      }, 1000);
+      return id;
+    }
+    window.__pvWmStart = pvStartWmDrift;
 
     // صورة الغلاف بأعلى جودة متاحة (maxres لو موجودة، وإلا تفضل hqdefault)
     function pvHdPoster(videoId, el) {
@@ -5492,16 +5537,18 @@ fit()})();
         const bar = host.querySelector(".plyr__controls"); if (!bar) return false;
         if (bar.querySelector(".pv-spd")) return true;
         const wrap = document.createElement("div"); wrap.className = "pv-spd";
-        wrap.innerHTML = '<button type="button" class="plyr__control pv-spd-btn" aria-haspopup="true" aria-expanded="false" aria-label="سرعة الفيديو" title="سرعة الفيديو">' + GEAR + '</button>' +
-          '<div class="pv-spd-menu" role="menu" hidden><div class="pv-spd-title">سرعة الفيديو</div><div class="pv-spd-grid">' +
-          PV_SPEEDS.map((v) => '<button type="button" role="menuitemradio" data-spd="' + v + '">' + (v === 1 ? "عادي" : v + "×") + '</button>').join("") + '</div></div>';
+        wrap.innerHTML = '<button type="button" class="plyr__control pv-spd-btn" aria-haspopup="true" aria-expanded="false" aria-label="المزيد" title="المزيد"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="2.3"/></svg></button>' +
+          '<div class="pv-spd-menu" role="menu" hidden dir="ltr"><button type="button" class="pv-m-row" data-go="list"><span>Playback rate</span><b></b><i>&#8250;</i></button><div class="pv-m-list" hidden><button type="button" class="pv-m-head" data-go="main">&#8249; Playback rate</button>' +
+          PV_SPEEDS.map((v) => '<button type="button" role="menuitemradio" data-spd="' + v + '">' + v + 'x</button>').join("") + '</div></div>';
         const btn = wrap.querySelector(".pv-spd-btn"), menu = wrap.querySelector(".pv-spd-menu");
-        const mark = () => { const cur = pvSavedSpeed(); menu.querySelectorAll("button[data-spd]").forEach((b) => { const on = Number(b.dataset.spd) === cur; b.classList.toggle("on", on); b.setAttribute("aria-checked", on ? "true" : "false"); }); };
+        const page = (l) => { menu.querySelector(".pv-m-list").hidden = !l; menu.querySelector(".pv-m-row").hidden = l; };
+        const mark = () => { const cur = pvSavedSpeed(); menu.querySelector(".pv-m-row b").textContent = cur + "x"; menu.querySelectorAll("button[data-spd]").forEach((b) => { const on = Number(b.dataset.spd) === cur; b.classList.toggle("on", on); b.setAttribute("aria-checked", on ? "true" : "false"); }); };
         const close = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); };
-        const open = () => { mark(); menu.hidden = false; btn.setAttribute("aria-expanded", "true"); try { pl.toggleControls(true); } catch (_) {} };
+        const open = () => { page(false); mark(); menu.hidden = false; btn.setAttribute("aria-expanded", "true"); try { pl.toggleControls(true); } catch (_) {} };
         btn.addEventListener("click", (e) => { e.stopPropagation(); menu.hidden ? open() : close(); });
         menu.addEventListener("click", (e) => {
           e.stopPropagation();
+          const g = e.target.closest("button[data-go]"); if (g) { page(g.dataset.go === "list"); return; }
           const b = e.target.closest("button[data-spd]"); if (!b) return;
           const v = Number(b.dataset.spd); if (!PV_SPEEDS.includes(v)) return;
           try { localStorage.setItem("pv_speed", String(v)); } catch (_) {}
@@ -5541,7 +5588,7 @@ fit()})();
 
       const plyrOptions = {
         controls: [
-          "play-large", "rewind", "play", "fast-forward",
+          "play-large", "play",
           "progress", "current-time", "mute", "volume",
           "fullscreen"
         ],
@@ -5652,6 +5699,7 @@ fit()})();
       }
 
       pvWatermarkInterval = pvStartWmDrift(watermarkDiv);
+      pvPlayerInstance.on("pause", () => { if (window.__pvWmJump) window.__pvWmJump(); });
 
       pvPlayerInstance.on("loadedmetadata", () => {
         const duration = pvPlayerInstance.duration;
@@ -6021,7 +6069,7 @@ fit()})();
       alert(r.type === "fail" ? safeMsg(r.message, GENERIC_ERROR) : GENERIC_ERROR);
       renderAll();
     }
-    function doSubscribe(id) { try { sfxClick(); } catch (_) {} subCall(document.getElementById("sub-btn-" + id), "جاري الاشتراك...", { action: "subscribe", lectureId: id }, () => openLectureById(id)); }
+    function doSubscribe(id) { subCall(document.getElementById("sub-btn-" + id), "جاري الاشتراك...", { action: "subscribe", lectureId: id }, () => openLectureById(id)); }
     function doExtend(id) { subCall(document.getElementById("ext-btn-" + id), "جاري المد...", { action: "extend", lectureId: id }, () => openLectureById(id)); }
 
     // ===== فيديوهات يوتيوب العلنية: تتفتح على يوتيوب بزرار، وغير المدرجة تفضل جوه المنصة =====
@@ -6102,7 +6150,7 @@ fit()})();
       if (!requireActivated()) return; // غير مشترك: عرض العناوين فقط ومنع التشغيل
       const lockedBy = qzLockedFor(l); if (lockedBy) { qzLockedAlert(lockedBy.id); renderAll(); return; }
       if (SUBS_ON() && subState(id).st !== "active") { renderAll(); return; }
-      try { sfxClick(); } catch (_) {}
+      
       if (vidIdx == null || !attendanceRecords[id]) markAttendance(id, l.title, true);
       let link = l.link || lpLinkCache[id] || "";
       if (!link && SUBS_REMOTE()) { // الرابط لا يُرسل للمتصفح إلا عند فتح المحاضرة وبعد تحقق الخادم من الاشتراك
@@ -7506,44 +7554,7 @@ fit()})();
     }
     function markHomeworkDone(id) { markItemDone("hw_" + id); }
 
-    // ---------- 5) مؤثرات صوتية خفيفة ----------
-    let sfxCtx = null;
-    function sfxCtxEnsure() {
-      if (!sfxCtx) { try { sfxCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} }
-      if (sfxCtx && sfxCtx.state === "suspended") sfxCtx.resume();
-      return sfxCtx;
-    }
-    let sfxLast = 0;
-    const sfxOn = () => { try { return localStorage.getItem("shafeei_sfx") !== "off"; } catch (_) { return true; } };
-    function updateSfxBtn() { const b = document.getElementById("sfxBtn"); if (b) b.innerText = sfxOn() ? "🔊" : "🔇"; }
-    function toggleSfx() { try { localStorage.setItem("shafeei_sfx", sfxOn() ? "off" : "on"); } catch (_) {} updateSfxBtn(); sfxClick(); }
-    function sfxClick() { // نقرة خفيفة عند التفاعل
-      return; // تم إلغاء صوت الكليك نهائياً (الإشعارات والرسائل لسه بصوتها)
-      if (!sfxOn()) return;
-      const now = Date.now(); if (now - sfxLast < 90) return; sfxLast = now; // يمنع تكرار الصوت لنفس الضغطة
-      const ctx = sfxCtxEnsure(); if (!ctx) return;
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = "sine"; o.frequency.value = 640;
-      g.gain.setValueAtTime(0.05, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.12);
-      o.connect(g).connect(ctx.destination);
-      o.start(); o.stop(ctx.currentTime + 0.13);
-    }
-    function playChime() { // جرس إشعار ناعم عند وصول إشعار
-      if (!sfxOn()) return;
-      const ctx = sfxCtxEnsure(); if (!ctx) return;
-      [523.25, 659.25, 783.99].forEach((f, i) => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "sine"; o.frequency.value = f;
-        const t = ctx.currentTime + i * 0.13;
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.07, t + 0.03);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-        o.connect(g).connect(ctx.destination);
-        o.start(t); o.stop(t + 0.55);
-      });
-    }
-  </script>
+</script>
   <script>
     // ============================================================
     // ===========  وحدات الواجهة الجديدة (الإصدار 2)  ============
@@ -7608,8 +7619,7 @@ fit()})();
     // التنقل بزر الرجوع بيتعامل معاه نظام الروابط (Hash Router) في آخر الملف
 
     // ---------- 2) مركز الإشعارات: تنبيه منبثق + جرس + رسائل تحفيزية + تنبيهات التقدّم ----------
-    let notifChimeAt = 0, toastTimer = null;
-    function notifChime() { const n = Date.now(); if (n - notifChimeAt < 2500) return; notifChimeAt = n; playChime(); }
+    let toastTimer = null;
     function showNotifToast(text, type) {
       let el = document.getElementById("notifToast");
       if (!el) { el = document.createElement("div"); el.id = "notifToast"; el.className = "notif-toast"; el.setAttribute("role", "status"); el.onclick = () => el.classList.remove("show"); document.body.appendChild(el); }
@@ -7780,14 +7790,7 @@ fit()})();
       return { ok: false, msg: "تعذر رفع الملف. تأكد أن السيرفر يدعم الإجراء uploadPdf أو استخدم رابط PDF." };
     }
 
-    // ---------- 6) صوت نقرة عام على كل الأزرار والبطاقات (مع مفتاح كتم 🔊) ----------
-    document.addEventListener("click", (e) => {
-      const el = e.target.closest && e.target.closest("button,.btn-open-lecture,.btn-homework,.btn-subscribe,.subject-card,.course-card");
-      if (el && !el.disabled) { try { sfxClick(); } catch (_) {} }
-    }, true);
-
     window.addEventListener("load", () => {
-      updateSfxBtn();
       setTimeout(maybeMotivate, 20000);
       setInterval(maybeMotivate, 15 * 60 * 1000);
     });
@@ -7996,7 +7999,7 @@ fit()})();
       setTimeout(cleanup, 2000); }
 
     // ---------- الربط بالمنصة ----------
-    function goSchedule() { try { sfxClick(); } catch (_) {} if (typeof view !== "undefined" && view !== "course") enterCourse(currentCourse); openSubject("scheduleTab"); renderSchedule(); }
+    function goSchedule() { if (typeof view !== "undefined" && view !== "course") enterCourse(currentCourse); openSubject("scheduleTab"); renderSchedule(); }
 
     // بطاقة الجدول ضمن شبكة المواد
     SUBJECT_CARDS.splice(SUBJECT_CARDS.length - 1, 0,
@@ -8629,7 +8632,7 @@ fit()})();
   function requireLogin(after) { if (currentStudent) return true; openAuth(after); return false; }
   function nav(k) {
     if (!requireLogin()) return;
-    try { sfxClick(); } catch (_) {}
+    
     if (k === "fav") { favOpen(); closeMobile(); return; }
     if (k === "courses") goHome();
     else if (k === "schedule") goSchedule();
@@ -11543,15 +11546,13 @@ const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz1aEZOg4m8SJoNNw2W
   function hideShield() { var s = document.getElementById("fxShield"); if (s) s.classList.remove("on"); }
 
   function ensureWm() {
-    if (!on("wmGuard")) return;
-    var b = box(), s = student(); if (!b || !b.children.length || !s) return;
-    if (document.getElementById("pv-watermark")) return;
-    var host = document.fullscreenElement || b, wm = document.getElementById("fxWm");
-    if (!wm) { wm = document.createElement("div"); wm.id = "fxWm"; wm.setAttribute("aria-hidden", "true"); }
-    if (wm.parentNode !== host) host.appendChild(wm);
-    if (Date.now() - posT > 6000) { posT = Date.now(); posI = (posI + 1) % 4; }
-    wm.textContent = (s.name || "طالب") + " | " + (s.phone || "");
-    wm.style.cssText = "position:absolute;z-index:2147483000;pointer-events:none;color:#fff;background:rgba(0,0,0,.28);padding:2px 8px;border-radius:6px;font:12px/1.4 sans-serif;opacity:.55;direction:ltr;top:" + POS[posI][0] + ";right:" + POS[posI][1];
+    var old = document.getElementById("fxWm"); if (old) old.remove();
+    if (!on("wmGuard") || !window.__pvWmStart) return;
+    var b = box(); if (!b || !student() || document.getElementById("pv-watermark")) return;
+    var host = b.querySelector(".plyr") || (b.querySelector(".pv-drive-frame") && b);
+    if (!host) return;
+    var wm = document.createElement("div"); wm.id = "pv-watermark";
+    host.appendChild(wm); window.__pvWmStart(wm);
   }
 
   setInterval(function () {
@@ -15129,5 +15130,276 @@ html[data-theme="dark"] #walletPanel b{color:#ffd166}
 })();
 </script>
 <!-- --- END WALLET & CART UI MODULE --- -->
+<!-- ===== تحسينات الواجهة: التحميل، الظهور عند التمرير، الموبايل، الدخول، شريط الفيديو ===== -->
+<style id="uxUpgradeCss">
+/* 1) كتاب التحميل */
+.bk-load{display:flex;direction:rtl;align-items:center;justify-content:center;gap:14px;color:#a5d6a7;font-weight:700;font-size:17px;pointer-events:none}
+.bk{position:relative;width:64px;height:44px;perspective:200px;direction:ltr;flex:none}
+.bk::before{content:"";position:absolute;inset:-3px -4px -5px;border-radius:5px;background:#1b5e20}
+.bk i{position:absolute;top:0;width:32px;height:44px;background:repeating-linear-gradient(#f1f8e9 0 6px,#81c784 6px 7px)}
+.bk i:nth-child(1){left:0;border-radius:4px 0 0 4px}
+.bk i:nth-child(n+2){left:32px;border-radius:0 4px 4px 0;transform-origin:left;box-shadow:inset 3px 0 6px rgba(27,94,32,.25)}
+.bk i:nth-child(n+3){animation:bkFlip 1.8s ease-in-out infinite}
+.bk i:nth-child(4){animation-delay:.3s}.bk i:nth-child(5){animation-delay:.6s}
+@keyframes bkFlip{0%,10%{transform:rotateY(0)}70%,100%{transform:rotateY(-180deg)}}
+.bk-t{min-width:9.5em;text-align:right;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.bk-t::after{content:"";display:inline-block;width:2px;height:1em;background:currentColor;vertical-align:-2px;animation:bkCaret .8s steps(1) infinite}
+@keyframes bkCaret{50%{opacity:0}}
+.bk-video{position:absolute;inset:0;z-index:8}
+.bk-video[hidden]{display:none}
+html body #pvOverlay .pv-facade:not(.pv-manual):not(.pv-yt-ext)::after,.pv-facade.pv-loading::after,.pv-video-container .plyr__spinner{display:none!important}
+.bk-intro{margin-top:18px}
+/* 3) الهيدر على الموبايل */
+@media (max-width:768px){
+  html body > header .user-info{width:100%!important;box-sizing:border-box;justify-content:center!important}
+  html body > header .hdr-actions{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px!important;width:auto!important;flex:1 1 auto;min-width:0;justify-content:center}
+  html body > header .hdr-actions .icon-btn{width:40px!important;height:40px!important;flex:0 0 40px;font-size:16px!important}
+  html body > header .user-info .profile-btn{display:flex;min-height:40px!important;flex:1 1 auto!important;min-width:0!important;justify-content:center;gap:6px;padding:4px 8px!important}
+  html body > header #studentNameDisplay.greet-name{display:block!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(11px,3.3vw,14px)!important}
+  html body > header .profile-btn .avatar{flex:none}
+  html.is-guest body > header .profile-btn,body .is-guest .profile-btn{display:none!important}
+}
+/* 4) صفحة الدخول */
+html body .au-sheikh{filter:brightness(1.16) contrast(1.06) saturate(1.1) drop-shadow(0 12px 24px rgba(0,0,0,.3))!important}
+.fly-book{position:absolute;z-index:1;fill:none;stroke:#e8f5e9;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;opacity:.45;pointer-events:none;animation:flyBook 11s ease-in-out infinite alternate}
+@keyframes flyBook{0%{transform:translate(0,0) rotate(-14deg)}50%{transform:translate(10px,-18px) rotate(8deg)}100%{transform:translate(-8px,8px) rotate(20deg)}}
+#termsBox{margin:10px 0;padding:10px 12px;border:1.5px solid #66bb6a;border-radius:12px;background:rgba(46,125,50,.08)}
+#termsBox[hidden],#termsText[hidden]{display:none}
+#termsBox label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;font-weight:700}
+#termsBox input{width:22px!important;height:22px;flex:none;margin:0;accent-color:#2e7d32}
+#termsBox button{background:none;border:0;color:#2e7d32;text-decoration:underline;cursor:pointer;font:inherit;padding:8px 0}
+#termsText{max-height:160px;overflow:auto;font-size:13px;line-height:1.9}
+#termsText ol{padding-inline-start:20px;margin:0}
+/* 5) الفوتر */
+@media (max-width:768px){
+  html,body{overflow-x:clip}
+  html body .site-footer{box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;align-self:stretch;overflow:hidden;padding-left:12px!important;padding-right:12px!important}
+  html body .site-footer *{box-sizing:border-box;max-width:100%}
+  html body .ft-inner{width:100%!important;padding-left:0!important;padding-right:0!important}
+  html body .ft-links{flex-wrap:wrap!important}
+  html body .ft-bottom{flex-direction:column;text-align:center}
+}
+/* 6) شريط التحكم */
+html body #pvOverlay .pv-video-container .plyr__controls{left:8px!important;right:8px!important;bottom:8px!important;border-radius:18px!important;border:1px solid rgba(165,214,167,.35)!important;background:linear-gradient(135deg,rgba(13,59,18,.9),rgba(27,94,32,.82))!important;backdrop-filter:blur(10px);box-shadow:0 10px 28px rgba(0,0,0,.4)!important;--plyr-color-main:#8bc34a;--plyr-video-control-color:#fff;--plyr-range-track-height:6px}
+html body #pvOverlay .pv-video-container .plyr__controls .plyr__control{border-radius:12px!important;transition:background .2s,transform .15s}
+html body #pvOverlay .pv-video-container .plyr__controls .plyr__control:hover{background:rgba(255,255,255,.18)!important}
+html body #pvOverlay .pv-video-container .plyr__controls .plyr__control:active{transform:scale(.9)}
+html body #pvOverlay .pv-video-container .plyr__controls [data-plyr="play"]{background:#ffd54f!important;color:#0d3b12!important;border-radius:50%!important}
+html body #pvOverlay .pv-video-container .plyr__controls .plyr__time{background:rgba(0,0,0,.25);border-radius:99px;padding:3px 9px;font-variant-numeric:tabular-nums}
+/* 2) الظهور عند التمرير */
+.sr-wait{opacity:0!important}
+@media (prefers-reduced-motion:reduce){.fly-book,.bk i{animation:none!important}}
+</style>
+<script id="uxUpgradeJs">
+(function () {
+  "use strict";
+  var BOOK = '<div class="bk"><i></i><i></i><i></i><i></i><i></i></div><span class="bk-t"></span>';
+  function loader(cls) { var d = document.createElement("div"); d.className = "bk-load " + cls; d.setAttribute("role", "status"); d.setAttribute("aria-label", "جاري التحميل"); d.innerHTML = BOOK; return d; }
+  var TXT = "جاري التحميل...", n = 0, dir = 1;
+  setInterval(function () {
+    var els = document.querySelectorAll(".bk-t"); if (!els.length) return;
+    n += dir; if (n >= TXT.length + 8) dir = -1; if (n <= 0) dir = 1;
+    els.forEach(function (e) { e.textContent = TXT.slice(0, Math.max(0, n)); });
+  }, 90);
+  // تحميل الصفحة: داخل شاشة المقدمة
+  var intro = document.querySelector(".ln.t3");
+  if (intro) intro.parentNode.appendChild(loader("bk-intro"));
+  // تحميل الفيديو
+  var box = document.getElementById("pvVideoBox");
+  if (box) {
+    var v = loader("bk-video"); v.hidden = true; box.appendChild(v);
+    setInterval(function () {
+      if (!v.isConnected) box.appendChild(v);
+      var f = document.getElementById("pvFacade");
+      var busy = !!box.querySelector(".plyr--loading") || !!(f && f.offsetParent && (f.classList.contains("pv-loading") || (f.closest("#pvOverlay") && !f.classList.contains("pv-manual") && !f.classList.contains("pv-yt-ext"))));
+      var host = document.fullscreenElement && box.contains(document.fullscreenElement) ? document.fullscreenElement : box;
+      if (busy && v.parentNode !== host) host.appendChild(v);
+      v.hidden = !busy;
+    }, 300);
+  }
+  // زر المسافة يغيّر مكان العلامة المائية
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Space" && !e.repeat && document.getElementById("pv-watermark") && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && window.__pvWmJump) window.__pvWmJump();
+  }, true);
+  // مربع الشروط يظهر في وضع إنشاء الحساب فقط
+  var reg = document.getElementById("registerFields"), terms = document.getElementById("termsBox");
+  if (reg && terms) {
+    var sync = function () { terms.hidden = reg.style.display === "none"; };
+    new MutationObserver(sync).observe(reg, { attributes: true, attributeFilter: ["style"] }); sync();
+  }
+  // الظهور عند التمرير (العناصر التي تحت الشاشة فقط)
+  if (!("IntersectionObserver" in window) || !Element.prototype.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var SEL = '[class*="-card"],#coursesGrid>*,#mainContainer>section,.lp-box,.site-footer .ft-inner';
+  var io = new IntersectionObserver(function (list) {
+    var i = 0;
+    list.forEach(function (x) {
+      if (!x.isIntersecting) return;
+      io.unobserve(x.target); x.target.classList.remove("sr-wait");
+      x.target.animate([{ opacity: 0, translate: "0 28px" }, { opacity: 1, translate: "0 0" }], { duration: 600, delay: Math.min(i++ * 80, 320), easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+    });
+  }, { threshold: 0.05 });
+  var seen = new WeakSet(), queued = false;
+  function scan() {
+    queued = false;
+    document.querySelectorAll(SEL).forEach(function (el) {
+      if (seen.has(el) || !el.offsetParent) return;
+      seen.add(el);
+      if (el.closest('header,.modal,[id$="Modal"],#pvOverlay,#halimAssistant,.reveal') || el.getBoundingClientRect().top < innerHeight) return;
+      el.classList.add("sr-wait"); io.observe(el);
+    });
+  }
+  function queue() { if (!queued) { queued = true; setTimeout(scan, 120); } }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+  queue();
+})();
+</script>
+<style id="uxFix2">
+.sci{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;direction:ltr}
+.sci .fb{position:absolute;color:#2e7d32;animation:fbFloat var(--d) ease-in-out var(--l) infinite alternate}
+.sci .fb.g{color:#b7791f}
+.sci .fb svg{display:block;width:100%;overflow:visible;fill:rgba(255,255,255,.75);stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 5px 6px rgba(27,94,32,.25))}
+.sci .pg{transform-origin:40px 46px;animation:fbFlapL .7s ease-in-out var(--l) infinite alternate}
+.sci .pg.r{animation-name:fbFlapR}
+@keyframes fbFlapL{from{transform:skewY(0)}to{transform:skewY(16deg) scaleX(.82)}}
+@keyframes fbFlapR{from{transform:skewY(0)}to{transform:skewY(-16deg) scaleX(.82)}}
+@keyframes fbFloat{0%{transform:translate(0,0) rotate(-14deg)}50%{transform:translate(14px,-16px) rotate(4deg)}100%{transform:translate(-10px,6px) rotate(15deg)}}
+.sci .orb{position:absolute;left:50%;top:52%;width:230px;height:230px;margin:-115px 0 0 -115px;border-radius:50%;border:2px dashed rgba(46,125,50,.45);animation:orbSpin 30s linear infinite}
+.sci .orb.o2{width:320px;height:320px;margin:-160px 0 0 -160px;border:1.5px solid rgba(183,121,31,.3);animation-direction:reverse}
+.sci .orb::before,.sci .orb::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#b7791f;box-shadow:0 0 12px 3px rgba(249,168,37,.6);left:50%;top:-6px}
+.sci .orb::after{top:auto;bottom:-6px;background:#43a047}
+@keyframes orbSpin{to{transform:rotate(360deg)}}
+.sci b{position:absolute;bottom:0;color:#2e7d32;font:700 19px 'Aref Ruqaa','Amiri',serif;opacity:0;animation:sciRise 9s linear var(--l) infinite}
+@keyframes sciRise{0%{transform:translateY(20px) rotate(-8deg);opacity:0}15%,70%{opacity:.85}100%{transform:translateY(-230px) rotate(12deg);opacity:0}}
+/* خلفية بيضاء عادية فوق، والصورة تبدأ من تحت الهيدر وشريط الآيات */
+html body #shfPhoto{margin-top:0!important;padding-top:0;height:calc(100svh - var(--shf-top,170px));min-height:420px}
+@media(max-width:700px){
+  html body #shfPhoto .t{left:74px;right:10px;width:auto;bottom:14px;box-sizing:border-box;padding:6px 10px 8px;border-radius:18px;background:rgba(255,249,234,.94);border:1.5px solid #c9a24b;box-shadow:0 8px 24px rgba(0,0,0,.3);color:#0f4d24!important;text-shadow:none!important}
+  html body #shfPhoto .shf-title{color:#0f4d24!important;max-height:10vh;filter:none}
+  html body #shfPhoto p{color:#5c3d05!important;-webkit-text-fill-color:#5c3d05!important;font-size:17px;clip-path:none!important;position:relative;z-index:2;text-shadow:none!important}
+}
+@media (prefers-reduced-motion:reduce){.sci *{animation:none!important}.sci b{display:none}}
+</style>
+
+<style id="lockedListCss">
+.lk-list{display:flex;flex-direction:column;gap:8px;width:100%;direction:rtl;text-align:right}
+.lk-row{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 14px;border:1px dashed #a5d6a7;border-radius:12px;background:rgba(46,125,50,.06);color:inherit;font:inherit;cursor:pointer;text-align:right}
+.lk-row .lk-t{flex:1;opacity:.8}
+.lk-list small{opacity:.7}
+</style>
+<script id="shfTopJs">
+(function(){
+  var h=document.querySelector("body>header"),v=document.getElementById("verseBanner"),s=document.getElementById("shfPhoto");
+  if(!h||!s)return;
+  function fit(){var t=s.offsetParent?Math.round(s.getBoundingClientRect().top+scrollY):0;if(t)s.style.setProperty("--shf-top",t+"px")}
+  if(window.ResizeObserver){var o=new ResizeObserver(fit);o.observe(h);if(v)o.observe(v)}
+  addEventListener("resize",fit);fit();
+})();
+</script>
+<style id="themeVisibilityFix">
+/* الهيدر وشريط الآيات: خلفية ثابتة (مش شفافة) */
+html body>header{background:#fff!important}
+html body .verse-banner{background:#edf4e6!important;color:#1d3a14!important}
+html body .verse-banner *{color:#1d3a14!important;-webkit-text-fill-color:#1d3a14!important}
+html[data-theme="dark"] body>header{background:#1f2a1a!important}
+html[data-theme="dark"] body .verse-banner{background:#16221b!important}
+html[data-theme="dark"] body .verse-banner *{color:#d9f0c4!important;-webkit-text-fill-color:#d9f0c4!important}
+html[data-theme="dark"] body>header .hdr-actions button:not(#walletBtn):not(.dropdown button),
+html[data-theme="dark"] body>header .greet-name{color:#e6eee8!important}
+/* زرار السماعة وزرار الشات */
+html body #supportWidget .support-main-btn,html body #chatFab{background:#4f7d32!important;color:#fff!important;border:2px solid #fff!important}
+html body #supportWidget .support-main-btn *{color:#fff!important;stroke:#fff}
+html[data-theme="dark"] body #supportWidget .support-main-btn,html[data-theme="dark"] body #chatFab{background:#5c9438!important;border-color:#d9f0c4!important}
+html[data-theme="dark"] body .support-item{background:#1b2a1f!important;color:#e6eee8!important;border-color:#3d5a45!important}
+html[data-theme="dark"] body .support-item span{color:#e6eee8!important}
+/* شات الشيخ: العنوان وزرار الإغلاق */
+html body #chatPanel .ch-head,html body #chatPanel .ch-head b{color:#1d3a14!important}
+html body #chatPanel .ch-head .ch-x{background:#c62828!important;color:#fff!important;border:0}
+html body #chatPanel .ch-head .ch-x *{color:#fff!important;stroke:#fff}
+html[data-theme="dark"] body #chatPanel{border-color:#4a6b52!important}
+html[data-theme="dark"] body #chatPanel .ch-head{background:#24361f!important;border-bottom-color:#3d5a45}
+html[data-theme="dark"] body #chatPanel .ch-head b{color:#fff!important}
+html[data-theme="dark"] body #chatPanel .ch-tabs{background:#16221b!important}
+html[data-theme="dark"] body #chatPanel .ch-tab:not(.on){background:#0f1a13!important;color:#c6f08a!important}
+html[data-theme="dark"] body #chatPanel :is(.ch-foot,.ch-auth,.ch-prev){background:#16221b!important;color:#e6eee8!important;border-color:#2b3f32!important}
+html[data-theme="dark"] body #chatPanel :is(.ch-ic,.ch-x2){background:#2b3f32!important;color:#c6f08a!important}
+html[data-theme="dark"] body #chatPanel .ch-empty{color:#b7c7bb!important}
+html[data-theme="dark"] body #chatPanel .ch-b .ch-who{color:#a5d6a7}
+/* المساعد (البوت): زرار الإغلاق ظاهر دايمًا */
+html body .hlm-x{opacity:1!important;background:#c62828!important;color:#fff!important}
+html body .hlm-x svg{stroke:#fff!important;fill:none}
+html[data-theme="dark"] body #hlmBubble{background:#16221b!important;color:#e6eee8!important;border-color:#3d6f8a!important}
+html[data-theme="dark"] body #hlmBubble #hlmText{background:#0f1a13!important;color:#e6eee8!important}
+html[data-theme="dark"] body #hlmBubble .hlm-head{color:#8fd0ff;border-bottom-color:#2b3f32}
+html[data-theme="dark"] body #hlmBubble #hlmBack{color:#b7c7bb}
+/* البوت المفتوح فوق الهيدر، وشريط الأزرار غامق في الدارك */
+html body #halimAssistant,html body #hlmDrop{z-index:1000!important}
+html[data-theme="dark"] body>header .user-info{background:#16221b!important;border-color:#2b3f32!important}
+/* أرقام الدعم واضحة في الوضعين */
+html body .support-item .phone{color:#4a5a48!important;opacity:1!important}
+html[data-theme="dark"] body .support-item .phone{color:#c6dccb!important}
+</style>
+<style id="heroFullPhoto">
+/* الصورة كاملة من غير قص، ولازقة تحت شريط الآيات */
+html.shf-home body #coursesPage{margin-top:0!important;padding-top:0!important}
+html body #shfPhoto{height:auto!important;min-height:0!important;margin-top:0!important}
+html body #shfPhoto img{width:100%!important;height:auto!important;object-fit:contain!important;display:block}
+@media(min-width:901px){html body #shfPhoto .t{top:24%;bottom:auto}}
+@media(max-width:900px){
+  html body #shfPhoto .t{position:static!important;width:auto!important;margin:0!important;padding:10px 16px 14px!important;box-sizing:border-box;text-align:center;background:#fff9ea!important;border:0!important;border-bottom:2px solid #c9a24b!important;border-radius:0!important;box-shadow:none!important;text-shadow:none!important;color:#0f4d24!important}
+  html body #shfPhoto .shf-title{color:#0f4d24!important;filter:none!important;max-width:250px;margin:0 auto!important;max-height:none!important}
+  html body #shfPhoto p{color:#5c3d05!important;-webkit-text-fill-color:#5c3d05!important;text-shadow:none!important;clip-path:none!important}
+}
+</style>
+<style id="pvCleanPlayer">
+/* ===== شاشة المحاضرة: خلفية بيضا، فيديو 16:9 كامل في إطار، والتحكم جواه ===== */
+#pvOverlay{--pvW:min(1000px,calc((100vh - 170px)*16/9));--pvSide:max(12px,calc((100% - max(280px,var(--pvW)))/2))}
+html:not([data-theme="dark"]) #pvOverlay,html:not([data-theme="dark"]) body #pvOverlay .pv-card,html:not([data-theme="dark"]) body #pvOverlay .lp-top{--lp-bg:#fff;--lp-card:#fff;background:#fff!important}
+html body #pvOverlay .lp-top{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"back back" "title acts";align-items:center;gap:8px 12px;border:0!important;box-shadow:none!important;padding:calc(6px + env(safe-area-inset-top,0px)) var(--pvSide) 0!important}
+html body #pvOverlay .lp-back{grid-area:back;justify-self:stretch;justify-content:flex-end;border-bottom:1px solid var(--lp-line);padding:6px 4px 8px!important;color:#d98200;font-size:.82rem}
+html body #pvOverlay .lp-top-info{grid-area:title;min-width:0}
+html body #pvOverlay .lp-top-title{font-size:.95rem;font-weight:700;white-space:normal}
+html body #pvOverlay .lp-acts{grid-area:acts;display:flex;gap:6px;margin:0;width:auto}
+html body #pvOverlay .lp-act{background:transparent!important;border:1px solid var(--lp-line)!important;color:var(--lp-text)!important;box-shadow:none!important;border-radius:999px;padding:5px 10px!important;min-height:34px!important;font-size:.72rem!important;width:auto;flex:none}
+html body #pvOverlay .lp-act *{color:inherit!important}
+@media(max-width:600px){html body #pvOverlay .lp-act span{display:none}html body #pvOverlay .lp-act{min-width:36px;font-size:1rem!important}}
+html body #pvOverlay .pv-video-wrap{background:transparent!important;padding:10px var(--pvSide) 0!important;box-sizing:border-box;overflow:visible!important}
+html body #pvOverlay #pvVideoBox{container-type:inline-size;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important;box-sizing:border-box;background:#000!important;border:4px solid #4f7d32!important;border-radius:10px!important;box-shadow:none!important;overflow:hidden!important}
+html body #pvOverlay #pvVideoBox:not(:has(.plyr)),html body #pvOverlay #pvVideoBox:has(.pv-drive-frame){aspect-ratio:16/9!important}
+html body #pvOverlay #pvVideoBox .plyr{position:relative;height:auto!important;min-width:0;background:#000!important}
+html body #pvOverlay #pvVideoBox .plyr__video-wrapper{position:relative!important;width:100%!important;height:auto!important;aspect-ratio:16/9!important;padding:0!important;margin:0!important;overflow:hidden!important;transform:none!important;background:#000}
+html body #pvOverlay #pvVideoBox .plyr__video-wrapper video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+/* يوتيوب: الإطار أطول من المربع، فالفيديو يفضل بعرضه كامل وعنوان وشعار يوتيوب يبقوا برّه */
+html body #pvOverlay #pvVideoBox .plyr__video-embed__container{position:absolute!important;left:0!important;right:0!important;top:-120px!important;bottom:-120px!important;width:100%!important;height:auto!important;padding:0!important;transform:none!important}
+html body #pvOverlay #pvVideoBox .plyr__video-embed__container iframe{position:absolute!important;top:0!important;left:0!important;width:100%!important;height:100%!important}
+html body #pvOverlay #pvVideoBox .plyr__video-wrapper>iframe{position:absolute!important;left:0!important;width:100%!important;top:-120px!important;height:calc(100% + 240px)!important}
+html body #pvOverlay #pvVideoBox .pv-touch-overlay{top:0!important;bottom:24%!important;height:auto!important;width:100%}
+/* شريط التحكم فوق أسفل الفيديو، ومقاسه بيتبع عرض المربع */
+html body #pvOverlay #pvVideoBox .plyr__controls{position:absolute!important;left:0!important;right:0!important;bottom:0!important;box-sizing:border-box;width:100%;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;background:linear-gradient(transparent,rgba(0,0,0,.75))!important;padding:3cqw 1cqw .6cqw!important;gap:0 .6cqw!important;justify-content:flex-end!important;--plyr-color-main:#ff7a50;--plyr-video-control-color:#fff;--plyr-range-track-height:clamp(2px,.6cqw,5px);--plyr-range-thumb-height:clamp(8px,2cqw,13px)}
+html body #pvOverlay #pvVideoBox .plyr--hide-controls .plyr__controls{opacity:0!important;pointer-events:none!important;transform:translateY(100%)!important}
+html body #pvOverlay #pvVideoBox .plyr__controls .plyr__progress__container{box-sizing:border-box;flex:1 0 100%!important;order:-1!important;min-width:0!important;padding:0 1cqw!important}
+html body #pvOverlay #pvVideoBox .plyr__controls .plyr__control{min-width:clamp(24px,6cqw,38px)!important;min-height:clamp(24px,6cqw,38px)!important;padding:clamp(3px,1cqw,8px)!important;background:transparent!important;color:#fff!important}
+html body #pvOverlay #pvVideoBox .plyr__controls .plyr__control svg{width:clamp(12px,3.4cqw,19px)!important;height:clamp(12px,3.4cqw,19px)!important}
+html body #pvOverlay #pvVideoBox .plyr__controls [data-plyr="fast-forward"]{margin-right:auto!important}
+html body #pvOverlay #pvVideoBox .plyr__controls .plyr__time{font-size:clamp(9px,2.2cqw,13px)!important;background:none!important;padding:0 .8cqw!important;color:#fff}
+html body #pvOverlay #pvVideoBox .plyr__control--overlaid{top:50%!important;width:clamp(36px,9cqw,60px);height:clamp(36px,9cqw,60px);min-width:0!important;min-height:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:50%!important;background:#ff7a50!important;opacity:1!important}
+html body #pvOverlay #pvVideoBox .plyr__control--overlaid svg{width:40%;height:40%;left:0}
+html body #pvOverlay #pvVideoBox .plyr--playing .plyr__control--overlaid{opacity:0!important;visibility:hidden}
+@container (max-width:520px){html body #pvOverlay #pvVideoBox .plyr__controls .plyr__volume{display:inline-flex!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important}html body #pvOverlay #pvVideoBox .plyr__controls .plyr__volume input{display:none!important}}
+/* ملء الشاشة: الفيديو كامل من غير قص */
+html body #pvOverlay #pvVideoBox .plyr:fullscreen,html body #pvOverlay #pvVideoBox .plyr.plyr--fullscreen-fallback{display:flex!important;justify-content:center!important;align-items:center!important}
+html body #pvOverlay #pvVideoBox .plyr:fullscreen .plyr__video-wrapper,html body #pvOverlay #pvVideoBox .plyr.plyr--fullscreen-fallback .plyr__video-wrapper{left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;margin:0 auto!important;flex:none!important;width:min(100vw,calc(100vh*16/9))!important;width:min(100vw,calc(100dvh*16/9))!important;max-width:100vw!important;max-height:none!important}
+</style>
+<style id="pvMoreMenu">
+html body #pvOverlay #pvVideoBox .plyr__controls [data-plyr="play"]{margin-right:auto!important}
+html body #pvOverlay #pvVideoBox .pv-spd-menu{position:absolute;bottom:calc(100% + 4px);right:0;left:auto;z-index:90;box-sizing:border-box;width:clamp(150px,34cqw,210px)!important;max-width:none;max-height:calc(56.25cqw - clamp(40px,9cqw,70px));overflow-y:auto;overscroll-behavior:contain;padding:4px 0!important;border:0!important;border-radius:6px!important;background:rgba(0,0,0,.92)!important;color:#fff;text-align:left;box-shadow:none}
+html body #pvOverlay #pvVideoBox .pv-spd-menu[hidden],html body #pvOverlay #pvVideoBox .pv-spd-menu [hidden]{display:none!important}
+html body #pvOverlay #pvVideoBox .pv-spd-menu button{direction:ltr!important;justify-content:flex-start!important;display:flex;align-items:center;gap:8px;width:100%;min-height:clamp(26px,5cqw,36px)!important;margin:0;padding:2px 12px 2px 30px;border:0;border-radius:0;background:transparent;color:#fff;font:600 clamp(11px,2.2cqw,13px)/1.3 inherit;font-family:inherit;text-align:left;cursor:pointer;position:relative}
+html body #pvOverlay #pvVideoBox .pv-spd-menu button:hover{background:rgba(255,255,255,.14)}
+html body #pvOverlay #pvVideoBox .pv-spd-menu .pv-m-row{padding-left:12px}
+html body #pvOverlay #pvVideoBox .pv-spd-menu .pv-m-row b{margin-left:auto}
+html body #pvOverlay #pvVideoBox .pv-spd-menu .pv-m-row i{font-style:normal;font-size:16px}
+html body #pvOverlay #pvVideoBox .pv-spd-menu .pv-m-head{padding-left:12px;border-bottom:1px solid rgba(255,255,255,.18)}
+html body #pvOverlay #pvVideoBox .pv-spd-menu button.on::before{content:"\2713";position:absolute;left:11px}
+</style>
 </body>
 </html>
