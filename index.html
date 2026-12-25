@@ -2,6 +2,16 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
+<script id="page404">
+/* صفحة 404: أي مسار غير الصفحة الرئيسية على الموقع */
+(function () {
+  if (!/\.workers\.dev$/.test(location.hostname) || /^\/(index(\.html)?)?$/.test(location.pathname)) return;
+  var d = document.documentElement;
+  d.lang = "ar"; d.dir = "rtl";
+  d.innerHTML = "<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>الصفحة غير موجودة | منصة الشافعي الصغير<\/title><link href=\"https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap\" rel=\"stylesheet\"><style>\n:root{--bg:#f6f8f5;--ink:#123c32;--gold:#c99a2e;color-scheme:light dark}\n@media(prefers-color-scheme:dark){:root{--bg:#0e2a23;--ink:#eaf3ee;--gold:#e0b84f}}\n*{box-sizing:border-box;margin:0}\nbody{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;text-align:center}\nsvg{width:min(340px,90vw);fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}\nsvg text{fill:var(--gold);stroke:none;font:900 80px Cairo,sans-serif}\nh1{font-size:clamp(22px,6vw,32px);margin:12px 0 4px}\np{opacity:.75;margin-bottom:24px}\na{display:inline-block;background:var(--ink);color:var(--bg);padding:13px 32px;border-radius:14px;font-weight:700;text-decoration:none}\na:focus-visible{outline:3px solid var(--gold);outline-offset:3px}\n<\/style><\/head><body><main>\n<svg viewBox=\"0 0 320 220\" role=\"img\" aria-label=\"كتاب مفتوح وفوقه 404\">\n<text x=\"160\" y=\"90\" text-anchor=\"middle\" direction=\"ltr\">404<\/text>\n<path d=\"M160 135c-30-22-75-22-110-10v70c35-12 80-12 110 10 30-22 75-22 110-10v-70c-35-12-80-12-110 10zM160 135v70\"/>\n<path d=\"M75 148q30-6 60 5M75 168q30-6 60 5M185 153q30-11 60-5M185 173q30-11 60-5\" opacity=\".35\"/>\n<\/svg>\n<h1>الصفحة دي مش موجودة<\/h1>\n<p>ممكن يكون الرابط اتكتب غلط أو الصفحة اتنقلت.<\/p>\n<a href=\"/\">الرجوع للصفحة الرئيسية<\/a>\n<\/main><\/body>";
+  window.stop();
+})();
+</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <!-- ===== Cloudflare migration: redirect + canonical (safe on both GitHub Pages and Cloudflare: skips the new domain) ===== -->
   <link rel="canonical" href="https://abu-bakr-al-shafi-i.hlymw58.workers.dev/">
@@ -3013,6 +3023,15 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
 .pc-more{display:block;align-self:flex-start;background:none;border:0;padding:2px 0;margin:0 0 6px;font:inherit;font-size:14px;font-weight:900;color:#2e7d32;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 [data-theme="dark"] .pc-more{color:#c6f08a}
 </style>
+<style id="cartExtras">
+html body .cp button.cart-del{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;padding:12px 16px;border:2px solid #d64545;border-radius:12px;background:rgba(214,69,69,.08);color:#d64545;font:inherit;font-weight:700;cursor:pointer;transition:background .2s,color .2s}
+html body .cp button.cart-del:hover{background:#d64545;color:#fff}
+html body .cp button.cart-del:focus-visible{outline:3px solid #d4a93a;outline-offset:2px}
+.cart-empty{text-align:center;max-width:900px;margin:20px auto;padding:28px 18px;border-radius:18px;background:var(--card-bg,#fff);box-shadow:0 8px 30px rgba(23,138,90,.16)}
+.cart-empty svg{display:block;margin:0 auto 8px;width:360px!important;max-width:100%;height:auto!important}
+.cart-empty h3{font-size:22px;margin:8px 0}
+.cart-empty p{opacity:.75}
+</style>
 </head>
 <body>
 <div id="hlIntro" aria-hidden="true">
@@ -3050,7 +3069,7 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
         </div>
         <button class="btn-admin" id="adminBtn" style="display:none" onclick="openAdminPanel()">⚙️ لوحة التحكم</button>
                 <button class="btn-activate-code guest-login-btn" onclick="openAuth()">🔐 دخول / حساب جديد</button>
-                <button class="btn-activate-code" onclick="openCodeModal()">🔑 تفعيل كود</button>
+                
       </div>
     </div>
   </header>
@@ -4449,6 +4468,7 @@ fit()})();
 
     function setView(v) {
       view = v;
+      if (window.shfCart) shfCart.toggle(false);
       document.getElementById("coursesPage").style.display = v === "courses" ? "" : "none";
       document.getElementById("mainContainer").style.display = v === "course" ? "" : "none";
       document.getElementById("accountPage").style.display = v === "account" ? "block" : "none";
@@ -4465,13 +4485,15 @@ fit()})();
     function renderCourses() {
       const g = document.getElementById("coursesGrid"); if (!g) return;
       const gr = viewGrade(), list = COURSES.filter((c) => !c.grades || c.grades.includes(gr));
+      list.forEach((c) => window.shfNorm && shfNorm(c));
       g.innerHTML = gradeBarHTML() + (list.length ? "" : `<div class="grade-empty" style="grid-column:1/-1">لا توجد كورسات لهذا الصف حالياً، وستُضاف قريباً إن شاء الله 🌿</div>`) + list.map((c) => {
         const on = c.isActive(currentStudent);
         const cov = c.cover ? `style="background:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.5)),url('${escapeHtml(c.cover).replace(/'/g, "%27")}') center/cover;min-height:170px"` : "";
         return `<div class="course-card"><div class="course-cover" ${cov}>${c.cover ? "" : c.icon}<span class="badge ${on ? "on" : ""}">${on ? (c.free ? "مجاني • مُشترك" : "مُشترك") : (c.free ? "مجاني — اشترك الآن" : "غير مشترك")}</span></div>
           <div class="course-body">${c.price ? `<div class="course-price" style="display:inline-block;margin:0 0 8px;padding:4px 16px;border-radius:999px;font-weight:800;font-size:16px;${c.free ? "background:#e8f5e9;color:#1b5e20;border:1px solid #81c784" : "background:#fff3e0;color:#e65100;border:1px solid #ffb74d"}">${c.free ? "🎁 مجاناً • " : "💰 "}${escapeHtml(c.price)}</div>` : ""}<h3>${escapeHtml(c.title)}</h3><b style="font-size:14px">${escapeHtml(c.sub)}</b><p class="course-desc${String(c.desc || '').length > 100 ? ' clamp' : ''}">${escapeHtml(c.desc)}</p>${String(c.desc || '').length > 100 ? `<button type="button" class="desc-more" onclick="toggleCourseDesc(this)">عرض المزيد ▾</button>` : ""}
           ${c.free && !on ? "" : `<button class="btn-submit" onclick="enterCourse('${c.id}')">📖 عرض التفاصيل</button>`}
-          ${on ? "" : c.free ? `<button class="btn-submit" style="background:#2e7d32" onclick="openFreeSub('${c.id}')">🎁 اشترك مجاناً</button>` : `<button class="btn-submit" style="background:#ef6c00" onclick="activatingCourse='${c.id}';openCodeModal()">🔑 اشترك الآن</button>`}</div></div>`;
+          ${on ? "" : c.free ? `<button class="btn-submit" style="background:#2e7d32" onclick="openFreeSub('${c.id}')">🎁 اشترك مجاناً</button>` : `<button class="btn-submit" style="background:#ef6c00" onclick="shfCart.add('${c.id}')">إضافة إلى السلة</button>`}
+          </div></div>`; // --- END FIX: course card ---
       }).join("");
     }
     // ★ صور كروت الصفوف: ضع رابط صورة (جوجل درايف أو مباشر) لكل صف، ولو فاضي يظهر لون ورقم الصف ★
@@ -4499,7 +4521,7 @@ fit()})();
     }
     function closeAccountIfAny() { const p = document.getElementById("accountPage"); if (p) p.style.display = "none"; }
     function enterCourse(id) {
-      const c = COURSES.find((x) => x.id === id);
+      const c = COURSES.find((x) => x.id === id); if (window.shfNorm) shfNorm(c);
       if (c && gradeLocked() && c.grades && !c.grades.includes(viewGrade())) return; // كورس صف آخر
       if (c && c.free && !c.isActive(currentStudent)) { openFreeSub(id); return; }
       if (c && c.grades && !c.grades.includes(viewGrade())) { guestViewGrade = c.grades[0]; }
@@ -6488,11 +6510,12 @@ fit()})();
       const card = (t, v) => '<div style="flex:1 1 130px;background:var(--card-bg,#f5f5f5);border:1px solid #ddd;border-radius:10px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:700">' + v + '</div><small>' + escapeHtml(t) + '</small></div>';
       const opts = [["all", "كل الطلاب"]].concat(COURSES.filter((c) => !admGrade || !c.grades || c.grades.includes(admGrade)).map((c) => [c.id, "مشتركو " + c.title]), [["inactive", "غير مشتركين"], ["blocked", "محظورون / مؤمَّنون"]]);
       const rows = admStudents.map((u, i) => {
-        const chips = (u.courses || []).map((id) => { const c = COURSES.find((x) => x.id === id); return '<span class="ann-badge active">' + escapeHtml(c ? c.title : id) + '</span>'; }).join(" ") || '<small>غير مشترك</small>';
+        const chips = (u.courses || []).map((id) => { const c = COURSES.find((x) => x.id === id); return '<span class="ann-badge active">' + escapeHtml(c ? c.title : id) + '</span> <button class="adm-btn adm-del" onclick="shfUnenroll(' + i + ',\'' + escapeHtml(id) + '\')">إلغاء تفعيل الكورس</button>'; }).join(" ") || '<small>غير مشترك</small>';
         const blocked = u.state && u.state !== "ok";
         return '<div class="adm-row"><div><b>' + escapeHtml(u.name) + '</b> ' + (blocked ? '<span class="ann-badge expired">' + STATE_LBL[u.state] + '</span>' : '') +
           '<small dir="ltr" style="display:block;text-align:right">' + escapeHtml(u.phone) + ' | ولي الأمر: ' + escapeHtml(u.parentPhone) + '</small><small>' + escapeHtml(u.governorate) + ' — ' + escapeHtml(u.nationality) + '</small><div style="margin-top:4px">' + chips + '</div></div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end"><button class="adm-btn adm-edit" onclick="admStu(\'edit\',' + i + ')">تعديل</button>' +
+          '<select class="adm-btn" aria-label="تغيير الصف" onchange="shfSetGrade(' + i + ',this.value)"><option value="">تغيير الصف…</option>' + [["11","أولى إعدادي"],["12","تانية إعدادي"],["13","تالتة إعدادي"],["1","أولى ثانوي"],["2","تانية ثانوي"],["3","تالتة ثانوي"]].map((g) => '<option value="' + g[0] + '">' + g[1] + '</option>').join("") + '</select>' +
           '<button class="adm-btn adm-edit" onclick="ctlOpen(admStudents[' + i + '])">🎛️ تحكم</button>' +
           '<button class="adm-btn adm-edit" onclick="admStu(\'pass\',' + i + ')">كلمة سر</button>' +
           (isActivatedValue(u.code) ? '<button class="adm-btn adm-del" onclick="admStu(\'deact\',' + i + ')">إلغاء التفعيل</button>' : '') +
@@ -6541,7 +6564,7 @@ fit()})();
       }
       if (op === "unban") { if (await admDo({ action: "adminUnban", phone: u.phone })) renderStudentsAdmin(); return; }
       if (op === "del") {
-        if (!confirm("حذف " + u.name + " نهائياً من الشيت؟ سيُضاف رقمه لقائمة الحظر ويظهر تنبيه لو حاول التسجيل مجدداً.")) return;
+        if (!confirm("حذف " + u.name + " نهائياً؟ ستُمسح بياناته ويمكنه التسجيل من جديد. (للمنع استخدم «حظر»)")) return;
         if (await admDo({ action: "adminDelete", phone: u.phone, reason: "حذف بواسطة الأدمن" })) renderStudentsAdmin();
       }
     }
@@ -7029,7 +7052,7 @@ fit()})();
     }
     function requireSubscription() {
       if ((COURSES.find((x) => x.id === currentCourse) || {}).free) { openFreeSub(currentCourse); return; } // الكورس المجاني: اشتراك بدون كود
-      showSubRequired(); activatingCourse = currentCourse; openCodeModal();
+      window.shfCart.add(currentCourse); // يضيف الكورس للسلة وينقل الطالب لها
     }
     function requireActivated() { if (isSubscribed()) return true; requireSubscription(); return false; }
     function renderSubBanner() {
@@ -10680,7 +10703,7 @@ window.lpPopGuard = function () {
       ]
     },
     subHow: {
-      html: function () { return "🔑 <b>طريقة الاشتراك:</b><br>تصفّح عناوين المحاضرات <b>مجاناً</b>، لكن فتح الفيديوهات والملفات والواجبات بيحتاج <b>كود تفعيل</b>.<br><br>1️⃣ اضغط <b>«🔑 تفعيل كود»</b> من القائمة أو من صفحة الكورس<br>2️⃣ اكتب كود التفعيل<br>3️⃣ اضغط <b>«تفعيل الكورس الآن»</b>"; },
+      html: function () { return "🔑 <b>طريقة الاشتراك:</b><br>تصفّح عناوين المحاضرات <b>مجاناً</b>، لكن فتح الفيديوهات والملفات والواجبات بيحتاج <b>كود تفعيل</b>.<br><br>1️⃣ اضغط <b>«🔑 اشترك الآن»</b> من صفحة الكورس عشان يتضاف للسلة<br>2️⃣ اكتب كود التفعيل<br>3️⃣ اضغط <b>«تفعيل الكورس الآن»</b>"; },
       leaf: true,
       options: [
         { t: "🔑 افتح لي نافذة تفعيل الكود", act: "code" },
@@ -10992,6 +11015,191 @@ window.lpPopGuard = function () {
 </script>
 <!-- ========== نهاية المساعد حليم ========== -->
 
+<style>
+.shf-hbtn{display:inline-flex;align-items:center;gap:5px;background:none;border:0;border-radius:6px;color:inherit;font:inherit;font-weight:700;padding:6px;cursor:pointer;position:relative;flex-shrink:0}
+.shf-hbtn svg,.cp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6}
+#cartBadge{position:absolute;top:-3px;inset-inline-end:-3px;min-width:17px;border-radius:4px;background:#c62828;color:#fff;font-size:11px;line-height:17px;text-align:center}
+.hdr-actions{flex-wrap:nowrap!important;gap:clamp(2px,1.4vw,10px)!important;min-width:0}
+@media(max-width:1024px){.hdr-actions>*{flex-shrink:0}.hdr-actions .icon-btn{width:clamp(30px,9vw,40px)!important;height:clamp(30px,9vw,40px)!important;min-width:0!important;padding:0!important;font-size:clamp(13px,3.8vw,18px)!important}.shf-hbtn{font-size:clamp(11px,3.2vw,15px);padding:3px}.user-info{padding-inline:6px!important;flex-wrap:wrap!important}}
+@media(max-width:520px){#studentNameDisplay,.profile-btn>span:not(.avatar){display:none!important}.shf-hbtn svg{width:19px;height:19px}}
+body.shf-cart :is(#coursesPage,#mainContainer,#accountPage,#verseBanner){display:none!important}
+#cartPage{display:none;max-width:900px;width:100%;margin:0 auto;padding:20px 14px;min-height:70vh;color:var(--text-color);box-sizing:border-box}
+body.shf-cart #cartPage{display:block}
+.cp{display:grid;grid-template-columns:240px 1fr;gap:18px;border:1px solid #8884;border-radius:8px;padding:14px;margin:14px 0;background:var(--card-bg,transparent)}
+@media(max-width:640px){.cp{grid-template-columns:1fr}}
+.cp-img{aspect-ratio:4/3;border-radius:6px;background:#2e7d3222 center/cover;display:flex;align-items:center;justify-content:center;font-size:48px}
+.cp li{list-style:none;margin:8px 0}.cp li div{display:flex;gap:8px;align-items:center}.cp ul{padding:0}.cp li ul{padding-inline-start:30px;opacity:.85}
+.cp input{width:100%;padding:11px;box-sizing:border-box;border:1px solid #8888;border-radius:6px;background:transparent;color:inherit}
+.cp .btn-submit{width:100%;margin-top:8px;display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+.cp>div{min-width:0}
+.cl{margin:14px 0}
+.cl-vid{--c:#1e88e5;--c2:#42a5f5}.cl-pdf{--c:#e53935;--c2:#ff7043}.cl-hw{--c:#ef6c00;--c2:#ffb300}.cl-qz{--c:#7b1fa2;--c2:#ab47bc}.cl-ex{--c:#00796b;--c2:#26a69a}
+#cartPage .cl-i{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--c2),var(--c));color:#fff;box-shadow:0 3px 8px color-mix(in srgb,var(--c) 40%,transparent)}
+#cartPage .cl-i svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.cl-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin-bottom:16px}
+.cl-stat{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:color-mix(in srgb,var(--c) 11%,transparent)}
+.cl-stat b{font-size:20px;color:var(--c);line-height:1.2}.cl-stat small{font-size:12px}
+.cl-item{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:12px;border-radius:16px;border:1px solid #90caf955;border-inline-start:5px solid #1e88e5;background:var(--card-bg,#fff);box-shadow:0 5px 0 -1px #1e88e522,0 8px 18px #0000000f}
+.cl-extra{display:none}.cl-open .cl-extra{display:flex}
+.cl-num{flex:none;min-width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#fff6dc;color:#9a6200;border:1px solid #e9c46a;font-weight:800;font-size:13px}
+.cl-main{flex:1;min-width:0}
+.cl-title{display:flex;gap:10px;align-items:center;overflow-wrap:anywhere}
+.cl-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cl-chip{display:inline-flex;align-items:center;gap:6px;padding:4px;padding-inline-end:12px;border-radius:12px;font-size:13px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+#cartPage .cl-chip .cl-i{width:24px;height:24px;border-radius:8px;box-shadow:none}#cartPage .cl-chip svg{width:15px;height:15px}
+html body #cartPage .cl-more{display:block;width:100%;margin-top:8px;padding:11px;border-radius:12px;border:2px dashed #1e88e5;background:transparent;color:#1e88e5;font:inherit;font-weight:800;cursor:pointer}
+.cl-gate{max-width:420px;margin:20px auto;padding:26px 20px;text-align:center;border-radius:18px;border:1px solid #90caf9;background:var(--card-bg,#fff);box-shadow:0 8px 0 -2px #1e88e522,0 12px 28px #00000014}
+#cartPage .cl-gate>.cl-i{width:64px;height:64px;border-radius:20px}#cartPage .cl-gate>.cl-i svg{width:34px;height:34px}
+.cl-gate .btn-submit{width:100%}
+html[data-theme="dark"] :is(.cl-item,.cl-gate){background:#14283a;border-color:#2f5d86}
+html[data-theme="dark"] :is(.cl-chip,.cl-stat b){color:color-mix(in srgb,var(--c2) 60%,#fff)}
+html[data-theme="dark"] .cl-num{background:#3a2e12;color:#ffd166;border-color:#7a5f1e}
+</style>
+<script>
+(function () {
+  var KEY = "shf_cart", PAY = "01101662590", page;
+  var SUP = [["مس أروى", "arwa.084"], ["مس ملاك", "201157948016"]];
+  var I = function (p) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + p + '"/></svg>'; };
+  var CART = I("M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01"), WAL = I("M3 6h15v3M3 6v13h18V9H3zM16 14h2");
+  var VID = I("M3 5h18v14H3zM10 9l5 3-5 3z"), FILE = I("M6 3h8l4 4v14H6zM14 3v4h4"), QZ = I("M5 3h14v18H5zM8 9l2 2 4-4M8 16h8");
+  function items() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (_) { return []; } }
+  function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (_) {} badge(); }
+  function badge() { var b = document.getElementById("cartBadge"), n = items().length; if (b) { b.textContent = n; b.hidden = !n; } }
+  function price(c) {
+    var p = String(c.price || "").replace(/[٠-٩]/g, function (x) { return x.charCodeAt(0) - 1632; });
+    if (/مجاني/.test(p)) return 0;
+    var m = p.match(/\d+(\.\d+)?/); return m ? Number(m[0]) : null;
+  }
+  window.shfNorm = function (c) {
+    if (!c) return;
+    var p = price(c); c.free = p === 0 || (p === null && !!c.free);
+    if (c._n) return; c._n = 1;
+    var orig = c.isActive;
+    c.isActive = function (u) {
+      if (!u) return false;
+      if (u.isAdmin) return true;
+      var has = Array.isArray(u.courses) && u.courses.indexOf(c.id) >= 0;
+      if (c.free) return has || isEnrolled(c.id);
+      return /^(term1|prep[123])$/.test(c.id) ? orig(u) : has;
+    };
+  };
+  window.updateWalletBalance = function (amount) {
+    var el = document.getElementById("walletAmount");
+    if (el) el.textContent = (Number(amount) || 0).toLocaleString("en-US") + " ج.م";
+  };
+  var opened = {}, SHOW = 5;
+  var PATHS = {
+    vid: "M8 5.5v13l11-6.5z", pdf: "M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6",
+    hw: "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3", qz: "M9 4h6v3H9zM9 5H6v16h12V5h-3M9 14l2 2 4-4",
+    ex: "M8 4h8v5a4 4 0 0 1-8 0zM8 6H5c0 3 1 4 3 4M16 6h3c0 3-1 4-3 4M12 13v4M8 20h8"
+  };
+  var ico = function (k) { return '<i class="cl-i cl-' + k + '">' + I(PATHS[k]) + "</i>"; };
+  function contents(id) {
+    var man = SUBJECTS.reduce(function (acc, s) { return acc.concat(s.manual().filter(function (l) { return timeOf(l) <= nowMs(); })); }, []);
+var seen = {};
+var ls = man.concat(typeof sheetLectures !== "undefined" ? sheetLectures : []).filter(function (l) { if (seen[l.id]) return false; seen[l.id] = 1; return true; }).filter(function (l) { return l.courses && l.courses.length ? l.courses.indexOf(id) >= 0 : id === "term1"; });
+    if (!ls.length) return '<p class="cl-empty">محتوى الكورس يضاف تباعاً.</p>';
+    var n = { vid: ls.length, pdf: 0, hw: 0, qz: 0 };
+    var chip = function (k, t) { return '<span class="cl-chip cl-' + k + '">' + ico(k) + t + "</span>"; };
+    var rows = ls.map(function (l, i) {
+      var c = "";
+      if (l.pdfLink) { n.pdf++; c += chip("pdf", "ملف الشرح"); }
+      if (l.homeworkLink) { n.hw++; c += chip("hw", "الواجب"); }
+      if (l.quiz && l.quiz.questions) { n.qz++; c += chip("qz", "اختبار " + l.quiz.questions.length + " سؤال"); }
+      if (l.quizId) { n.qz++; c += chip("ex", "امتحان"); }
+      return '<div class="cl-item' + (i >= SHOW ? " cl-extra" : "") + '"><span class="cl-num">' + (i + 1) + '</span><div class="cl-main"><div class="cl-title">' + ico("vid") + "<b>" + escapeHtml(l.title) + "</b></div>" + (c ? '<div class="cl-chips">' + c + "</div>" : "") + "</div></div>";
+    }).join("");
+    var stat = function (k, t) { return n[k] ? '<div class="cl-stat cl-' + k + '">' + ico(k) + "<b>" + n[k] + "</b><small>" + t + "</small></div>" : ""; };
+    return '<div class="cl' + (opened[id] ? " cl-open" : "") + '"><div class="cl-stats">' + stat("vid", "محاضرة") + stat("pdf", "ملف شرح") + stat("hw", "واجب") + stat("qz", "اختبار") + "</div>" + rows +
+      (ls.length > SHOW ? '<button type="button" class="cl-more" data-a="more">' + (opened[id] ? "عرض أقل" : "عرض كل المحاضرات (" + ls.length + ")") + "</button>" : "") + "</div>";
+  }
+  function gate() {
+    return '<h2>سلة الكورسات</h2><div class="cl-gate">' + ico("qz") + "<h3>سجّل حسابك الأول</h3><p>لازم يكون عندك حساب عشان تضيف كورس للسلة وتفعّله.</p>" +
+      '<button type="button" class="btn-submit" data-a="reg">إنشاء حساب</button><button type="button" class="cl-more" data-a="login">عندي حساب، تسجيل الدخول</button></div>';
+  }
+  function askAuth(after, reg) {
+    openAuth(after);
+    if (typeof reg === "boolean") return showAuthForm(reg);
+    var t = document.getElementById("modalTitle"); if (t) t.textContent = "سجّل الأول عشان تضيف الكورس";
+  }
+  function card(c) {
+    shfNorm(c);
+    var p = price(c), amount = p === null ? "" : p + " ج.م", on = c.isActive(currentStudent);
+    var msg = encodeURIComponent("السلام عليكم، حوّلت " + amount + " لكورس: " + c.title + "\nالرقم المحول منه: \nمرفق سكرين شوت التحويل.");
+    var act = on || c.free
+      ? '<button class="btn-submit" data-a="' + (on ? "open" : "free") + '">' + (on ? "دخول الكورس" : "ابدأ الكورس مجاناً") + "</button>"
+      : '<input placeholder="كود التفعيل" dir="ltr" autocomplete="off"><button class="btn-submit" data-a="code">تفعيل الكود</button><p class="cp-msg" role="status"></p>' +
+        '<button class="btn-submit" data-a="how" style="font-size:18px">إزاي أجيب الكود؟</button><div hidden><p><b>حوّل مبلغ ' + (amount || "الكورس") + " فودافون كاش على الرقم: <bdi>" + PAY + '</bdi></b></p><button class="btn-submit" data-a="copy">نسخ الرقم</button><p>ابعت: سكرين شوت التحويل + الرقم المحول منه + اسم الكورس المطلوب.</p>' +
+        SUP.map(function (s) { return '<a class="btn-submit" target="_blank" rel="noopener" href="https://wa.me/' + s[1] + "?text=" + msg + '">واتساب ' + s[0] + "</a>"; }).join("") + "</div>";
+    return '<article class="cp" data-id="' + escapeHtml(c.id) + '"><div class="cp-img"' + (c.cover ? ' style="background-image:url(\'' + escapeHtml(c.cover).replace(/'/g, "%27") + "')\"" : "") + ">" + (c.cover ? "" : escapeHtml(c.icon)) + "</div><div><h3>" + escapeHtml(c.title) + "</h3><b>" + (c.free ? "مجاني" : amount) + "</b>" + contents(c.id) + act +
+      '<button type="button" class="cart-del" data-a="del"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>إزالة من السلة</button></div></article>';
+  }
+  function render() {
+    if (!window.shfCart.open) return;
+    if (!currentStudent) { page.innerHTML = gate(); return; }
+    if (page.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
+    var list = items().map(function (id) { return COURSES.find(function (c) { return c.id === id; }); }).filter(Boolean);
+    page.innerHTML = "<h2>سلة الكورسات</h2>" + (list.length ? list.map(card).join("") : '<div class="cart-empty"><svg viewBox="0 0 360 260" aria-hidden="true"><defs><linearGradient id="ceG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd9b0"/><stop offset="1" stop-color="#178a5a"/></linearGradient></defs><ellipse cx="180" cy="236" rx="128" ry="16" fill="#1f9d68" opacity=".16"/><path d="M42 150C5 90 70 55 108 80s50-10 28-28-10-42 60-40 55 55 92 40 70 60 30 100" fill="none" stroke="#8fd9b0" stroke-width="2" stroke-dasharray="5 7"/><path d="M76 82h30l34 106h116" fill="none" stroke="#2aa974" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 100h170l-24 68H134z" fill="url(#ceG)" opacity=".35" stroke="#2aa974" stroke-width="8" stroke-linejoin="round"/><path d="M146 103l10 62M180 103l3 62M214 103l-4 62M248 103l-11 62M119 122h155M127 145h139" fill="none" stroke="#2aa974" stroke-width="4" stroke-linecap="round"/><g fill="#0f6b45"><circle cx="152" cy="214" r="15"/><circle cx="240" cy="214" r="15"/></g><g fill="#dcf4e7"><circle cx="152" cy="214" r="6"/><circle cx="240" cy="214" r="6"/></g><path d="M140 188l8 16M244 188l-3 14" stroke="#2aa974" stroke-width="7" stroke-linecap="round"/><circle cx="196" cy="55" r="27" fill="url(#ceG)"/><path d="M187 48c0-13 20-13 19 0 0 8-10 8-10 16M196 72v.5" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><g transform="rotate(-12 67 49)"><rect x="42" y="26" width="50" height="46" rx="12" fill="url(#ceG)"/><path d="M60 38v22l19-11z" fill="#fff"/></g><g transform="rotate(10 302 62)"><rect x="278" y="32" width="48" height="60" rx="8" fill="#dcf4e7" stroke="#2aa974" stroke-width="3"/><path d="M289 48h27M289 60h27M289 72h16" stroke="#2aa974" stroke-width="4" stroke-linecap="round"/></g><path d="M67 182h50l5 50H62z" fill="#ffd9ad"/><path d="M79 190v-14c0-18 26-18 26 0v14" fill="none" stroke="#e8a75f" stroke-width="4" stroke-linecap="round"/><g fill="#ffbd70"><path d="M104 38l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path d="M308 150l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><circle cx="245" cy="22" r="5"/><circle cx="42" cy="180" r="4"/></g></svg><h3>السلة فارغة</h3><p>اختار كورس وضيفه للسلة عشان تفعّله.</p><button type="button" class="btn-submit" onclick="goHome()">تصفح الكورسات</button></div>');
+  }
+  window.shfCart = {
+    open: false,
+    add: function (id) {
+      if (!currentStudent) return askAuth(function () { window.shfCart.add(id); });
+      var a = items(); if (a.indexOf(id) < 0) a.push(id); save(a); location.hash = "#/cart"; render();
+    },
+    toggle: function (on) { this.open = on; document.body.classList.toggle("shf-cart", on); if (on) render(); }
+  };
+  function sync() { if (currentStudent && !currentStudent.isAdmin) return callScript(GOOGLE_SCRIPT_URL, { action: "checkStatus", studentPhone: currentStudent.phone, deviceId: getDeviceId() }); }
+  var baseCall = callScript;
+  callScript = async function (url, payload) {
+    var r = await baseCall(url, payload), d = r && r.data, s = currentStudent;
+    if (url === GOOGLE_SCRIPT_URL && payload.action === "checkStatus" && r.type === "ok" && s && normalizePhone(payload.studentPhone) === normalizePhone(s.phone)) {
+      var before = JSON.stringify([s.grade, s.code, s.courses]);
+      s.code = d.code; s.courses = d.courses; s.ct = d.ct;
+      (d.removed || []).forEach(function (id) { var e = getEnr(); delete e[id]; setEnr(e); if (s.enrolled) delete s.enrolled[id]; });
+      if (d.grade && s.grade !== d.grade) { s.grade = d.grade; saveGradeLocal(s.phone, d.grade); }
+      if (before !== JSON.stringify([s.grade, s.code, s.courses])) { saveStudentLocal(); setTimeout(function () { renderAll(); renderCourses(); render(); }, 0); }
+    }
+    return r;
+  };
+  var last = 0;
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - last > 30000) { last = Date.now(); sync(); } });
+  document.querySelector(".hdr-actions").insertAdjacentHTML("afterbegin",
+    '<button type="button" class="shf-hbtn" title="المحفظة">' + WAL + '<span id="walletAmount">0 ج.م</span></button><button type="button" class="shf-hbtn" title="سلة الكورسات" onclick="location.hash=\'#/cart\'">' + CART + '<span id="cartBadge" hidden></span></button>');
+  page = document.createElement("main"); page.id = "cartPage";
+  document.querySelector("header").after(page);
+  page.addEventListener("click", async function (e) {
+    var b = e.target.closest("[data-a]"); if (!b) return;
+    if (b.dataset.a === "reg" || b.dataset.a === "login") return askAuth(function () { location.hash = "#/cart"; render(); }, b.dataset.a === "reg");
+    var box = b.closest(".cp"), id = box.dataset.id, a = b.dataset.a;
+    if (a === "more") {
+      var list = b.closest(".cl"); opened[id] = list.classList.toggle("cl-open");
+      b.textContent = opened[id] ? "عرض أقل" : "عرض كل المحاضرات (" + list.querySelectorAll(".cl-item").length + ")";
+    }
+    else if (a === "del") { save(items().filter(function (x) { return x !== id; })); render(); }
+    else if (a === "how") b.nextElementSibling.hidden = !b.nextElementSibling.hidden;
+    else if (a === "copy") navigator.clipboard.writeText(PAY).then(function () { b.textContent = "تم النسخ"; });
+    else if (a === "open") enterCourse(id);
+    else if (a === "free") openFreeSub(id);
+    else if (a === "code") {
+      if (!currentStudent) return openAuth(function () { location.hash = "#/cart"; });
+      var code = box.querySelector("input").value.trim(), out = box.querySelector(".cp-msg");
+      if (!code) { out.textContent = "اكتب الكود أولاً."; return; }
+      b.disabled = true; out.textContent = "جاري التفعيل…";
+      var r = await callScript(GOOGLE_SCRIPT_URL, { action: "activateCode", studentPhone: currentStudent.phone, code: code, courseId: id, requestId: Date.now().toString(36) + Math.random().toString(36).slice(2) });
+      b.disabled = false;
+      if (r.type !== "ok") { out.textContent = r.message || "تعذر الاتصال، حاول مرة أخرى."; return; }
+      await sync(); save(items().filter(function (x) { return x !== id; })); enterCourse(id);
+    }
+  });
+  window.shfUnenroll = async function (i, id) { if (confirm("إلغاء تفعيل هذا الكورس فقط؟") && await admDo({ action: "adminUnenroll", phone: admStudents[i].phone, course: id })) renderStudentsAdmin(); };
+  window.shfSetGrade = async function (i, g) { if (g && await admDo({ action: "adminSetGrade", phone: admStudents[i].phone, grade: g }, "تم تغيير الصف.")) renderStudentsAdmin(); };
+  var baseAll = renderAll;
+  renderAll = function () { var r = baseAll.apply(this, arguments); render(); return r; };
+  window.addEventListener("load", function () { badge(); render(); });
+  badge();
+})();
+</script>
 <script>
 /* ===== نظام الروابط (Hash Router): كل صفحة ليها رابط خاص بيها ويشتغل مع زر الرجوع والريفريش ومشاركة الرابط =====
    #/login  •  #/account  •  #/course/<id>  •  #/course/<id>/<tab>  •  #/course/<id>/reviewTab/<rev>
@@ -11002,6 +11210,7 @@ window.lpPopGuard = function () {
   function authOpen() { var m = $("authModal"); return !!m && m.style.display !== "none" && m.style.display !== ""; }
   function path() {
     try {
+      if (window.shfCart && shfCart.open) return "/cart";
       if (window.FAJR && FAJR.isOpen()) return "/fajr-stats";
       if (authOpen() && !currentStudent) return "/login";
       if (view === "account") return "/account";
@@ -11054,7 +11263,9 @@ window.lpPopGuard = function () {
     try {
       var r = s[0] || "";
       if (window.FAJR && r !== "fajr-stats") FAJR.close(true);
-      if (r === "fajr-stats") { if (window.FAJR) FAJR.open(true); }
+      if (window.shfCart) shfCart.toggle(r === "cart");
+      if (r === "cart") {}
+      else if (r === "fajr-stats") { if (window.FAJR) FAJR.open(true); }
       else if (r === "athkar") { if (window.FAJR) FAJR.goAthkar(); }
       else if (r === "login") {
         if (currentStudent) { if (view !== "courses") setView("courses"); }
@@ -11484,11 +11695,12 @@ body.fx-hoverlift .pc-card:hover{translate:0 -4px}
     return { t: best, n: n };
   }
   function card(c, i) {
+    if (window.shfNorm) shfNorm(c);
     var on = !!c.isActive(currentStudent), st = stats(c), add = c.added ? Date.parse(c.added) : 0, id = c.id;
     var enter = "enterCourse('" + id + "')", long = String(c.desc || "").length > 90;
     var main = on ? '<button type="button" class="pc-btn" onclick="' + enter + '">الدخول للكورس</button>'
       : c.free ? '<button type="button" class="pc-btn free" onclick="openFreeSub(\'' + id + '\')">اشترك مجاناً</button>'
-      : '<button type="button" class="pc-btn sec" onclick="' + enter + '">عرض التفاصيل</button><button type="button" class="pc-btn pay" onclick="activatingCourse=\'' + id + '\';openCodeModal()">اشترك الآن</button>';
+      : '<button type="button" class="pc-btn sec" onclick="' + enter + '">عرض التفاصيل</button><button type="button" class="pc-btn pay" onclick="shfCart.add(\'' + id + '\')">إضافة إلى السلة</button>';
     var meta = (st.t ? '<div>آخر تحديث: ' + fmt(st.t) + '</div>' : '') + (add ? '<div>أُضيف: ' + fmt(add) + '</div>' : '') + (st.n ? '<div>' + st.n + ' محاضرة منشورة</div>' : '');
     return '<article class="pc-card' + (on ? " on" : "") + '" style="--d:' + (i * 0.06).toFixed(2) + 's">' +
       '<div class="pc-cover">' + escapeHtml(c.icon) + (c.cover ? '<img src="' + escapeHtml(c.cover) + '" alt="" loading="lazy" onerror="this.remove()">' : "") + (on ? '<span class="pc-tag">مشترك</span>' : "") + '</div>' +
@@ -14325,7 +14537,7 @@ function goToCourses(e){
     var gr = GRADES.map(function (x) { return '<label style="display:inline-block;margin:3px 8px"><input type="checkbox" class="cmG" value="' + x.id + '"' + (m.grades.indexOf(x.id) >= 0 ? " checked" : "") + '> ' + escapeHtml(x.label) + '</label>'; }).join("");
     var f = function (k, label, val, ph) { return '<div class="form-group"><label>' + label + '</label><input type="text" id="cm_' + k + '" value="' + escapeHtml(val) + '" placeholder="' + escapeHtml(ph || "") + '"></div>'; };
     ib().innerHTML = '<h3 class="modal-title">' + (id ? "✏️ تعديل الكورس" : "➕ كورس جديد") + '</h3>' +
-      f("title", "اسم الكورس", m.title) + f("sub", "سطر فرعي (مثال: كورس مجاني)", m.sub) + f("desc", "وصف الكورس", m.desc) + f("icon", "أيقونة (إيموجي)", m.icon) + f("price", "السعر المعروض (نص)", m.price) +
+      f("title", "اسم الكورس", m.title) + f("sub", "سطر فرعي (مثال: كورس مجاني)", m.sub) + f("desc", "وصف الكورس", m.desc) + f("icon", "أيقونة (إيموجي)", m.icon) + f("price", "السعر بالجنيه (0 = مجاني)", m.price) +
       f("cover", "رابط صورة الغلاف (درايف أو Cloudflare) — فاضي = أيقونة بدون صورة", m.cover, "https://...") +
       '<div class="form-group"><label>الصفوف اللي يظهر لها الكورس</label><div>' + gr + '</div></div>' +
       (id && !m.custom ? '' : '<small style="display:block;color:#555;margin-bottom:8px">الكورسات المُضافة مجانية (اشتراك بزر «اشترك مجاناً»). الكورس المدفوع بكود يتم في خطوة لاحقة.</small>') +
@@ -14860,5 +15072,62 @@ html body #pvOverlay .pv-video-container .pv-spd-grid button{min-height:44px}
 }
 </style>
 <style>html body .brand-logo,html body #hlIntro img{border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important}</style>
+<!-- --- START WALLET & CART UI MODULE --- -->
+<style id="shfWalletCartCss">
+html body .hdr-actions #walletBtn{height:38px;padding:0 12px;gap:6px;border-radius:999px;border:1px solid #e9c46a!important;background:#fff6dc!important;color:#9a6200!important;cursor:pointer}
+html body #walletBtn :is(span,svg){color:#9a6200!important}
+html body #walletBtn svg,html body #cartBtn svg{width:22px;height:22px;fill:none;stroke:none;flex:none}
+html body .hdr-actions #cartBtn{width:38px!important;height:38px!important;border-radius:50%!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;flex:none;background:#e3f2fd!important;border:1px solid #90caf9!important}
+html[data-theme="dark"] body .hdr-actions #walletBtn{background:#3a2e12!important;border-color:#7a5f1e!important;color:#ffd166!important}
+html[data-theme="dark"] body #walletBtn :is(span,svg){color:#ffd166!important}
+html[data-theme="dark"] body .hdr-actions #cartBtn{background:#14283a!important;border-color:#2f5d86!important}
+#walletPanel{position:fixed;z-index:100000;width:250px;padding:18px;border-radius:16px;text-align:center;direction:rtl;background:#fff;color:#2b2b2b;border:1px solid #e9c46a;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+#walletPanel[hidden]{display:none}
+#walletPanel b{display:block;margin:6px 0;font-size:28px;color:#9a6200}
+#walletPanel p{margin:0;font-size:14px}
+html[data-theme="dark"] #walletPanel{background:#1d2419;color:#eee;border-color:#7a5f1e}
+html[data-theme="dark"] #walletPanel b{color:#ffd166}
+</style>
+<script id="shfWalletCartJs">
+(function () {
+  var wallet = document.querySelector('.hdr-actions [title="المحفظة"]');
+  var cart = document.querySelector('.hdr-actions [title="سلة الكورسات"]');
+  if (!wallet || !cart) return;
+  wallet.id = "walletBtn";
+  cart.id = "cartBtn";
+  cart.classList.add("icon-btn");
+
+  wallet.querySelector("svg").outerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="15" height="6" rx="2" fill="#66bb6a"/><rect x="2" y="7" width="20" height="14" rx="3" fill="#c98a12"/><rect x="13" y="11" width="9" height="6" rx="2" fill="#ffd166"/><circle cx="16.5" cy="14" r="1.3" fill="#8a5700"/></svg>';
+  cart.querySelector("svg").outerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l4-7M17 10l-4-7" stroke="#1565c0" stroke-width="2" stroke-linecap="round"/><path d="M4 10h16l-1.8 9.2a2 2 0 0 1-2 1.8H7.8a2 2 0 0 1-2-1.8z" fill="#fb8c00"/><rect x="2" y="8.5" width="20" height="3.5" rx="1.75" fill="#1e88e5"/><path d="M9 14v4M12 14v4M15 14v4" style="stroke:#fff;stroke-width:1.6;stroke-linecap:round"/></svg>';
+  // المقابض لازم تتلوّن رغم قاعدة stroke:none
+  cart.querySelector("path").style.stroke = "#1565c0";
+
+  var panel = document.createElement("div");
+  panel.id = "walletPanel";
+  panel.hidden = true;
+  document.body.appendChild(panel);
+
+  wallet.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (!panel.hidden) { panel.hidden = true; return; }
+    var amount = document.getElementById("walletAmount").textContent;
+    panel.innerHTML = "<p>رصيد محفظتك</p><b></b><p></p>";
+    panel.querySelector("b").textContent = amount;
+    panel.lastChild.textContent = parseFloat(amount.replace(/,/g, "")) ? "رصيدك جاهز للاستخدام" : "فلوسك صفر يا صاحبي 😄";
+    panel.hidden = false;
+    var r = wallet.getBoundingClientRect();
+    var left = r.left + r.width / 2 - panel.offsetWidth / 2;
+    panel.style.left = Math.max(8, Math.min(left, innerWidth - panel.offsetWidth - 8)) + "px";
+    panel.style.top = r.bottom + 10 + "px";
+  });
+  panel.addEventListener("click", function (e) { e.stopPropagation(); });
+  document.addEventListener("click", function () { panel.hidden = true; });
+  window.addEventListener("scroll", function () { panel.hidden = true; }, { passive: true });
+  window.addEventListener("hashchange", function () { panel.hidden = true; });
+})();
+</script>
+<!-- --- END WALLET & CART UI MODULE --- -->
 </body>
 </html>
