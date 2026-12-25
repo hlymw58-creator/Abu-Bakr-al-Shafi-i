@@ -15134,14 +15134,19 @@ html[data-theme="dark"] #walletPanel b{color:#ffd166}
 <style id="uxUpgradeCss">
 /* 1) كتاب التحميل */
 .bk-load{display:flex;direction:rtl;align-items:center;justify-content:center;gap:14px;color:#a5d6a7;font-weight:700;font-size:17px;pointer-events:none}
-.bk{position:relative;width:64px;height:44px;perspective:200px;direction:ltr;flex:none}
-.bk::before{content:"";position:absolute;inset:-3px -4px -5px;border-radius:5px;background:#1b5e20}
-.bk i{position:absolute;top:0;width:32px;height:44px;background:repeating-linear-gradient(#f1f8e9 0 6px,#81c784 6px 7px)}
-.bk i:nth-child(1){left:0;border-radius:4px 0 0 4px}
-.bk i:nth-child(n+2){left:32px;border-radius:0 4px 4px 0;transform-origin:left;box-shadow:inset 3px 0 6px rgba(27,94,32,.25)}
-.bk i:nth-child(n+3){animation:bkFlip 1.8s ease-in-out infinite}
-.bk i:nth-child(4){animation-delay:.3s}.bk i:nth-child(5){animation-delay:.6s}
-@keyframes bkFlip{0%,10%{transform:rotateY(0)}70%,100%{transform:rotateY(-180deg)}}
+.bk{position:relative;width:60px;height:42px;flex:none;direction:ltr;transform-style:preserve-3d;transform:perspective(240px) rotateX(36deg)}
+.bk *{position:absolute;transform-style:preserve-3d}
+.bk::before{content:"";position:absolute;inset:-3px -4px;border-radius:5px;background:linear-gradient(90deg,#1f6b44,#0f3b27 50%,#1f6b44);border:1px solid #d9a93f;transform:translateZ(-8px);box-shadow:0 9px 10px rgba(0,0,0,.45)}
+.bk b{top:0;width:30px;height:42px;transform:translateZ(-1px);background:repeating-linear-gradient(transparent 0 5px,rgba(60,80,55,.4) 5px 6px) center/72% 70% no-repeat #fbf6e6}
+.bk b:nth-of-type(1){left:0;border-radius:3px 0 0 3px;box-shadow:inset -6px 0 7px -3px rgba(80,60,10,.4)}
+.bk b:nth-of-type(2){left:30px;border-radius:0 3px 3px 0;box-shadow:inset 6px 0 7px -3px rgba(80,60,10,.4)}
+.bk u{left:0;width:60px;height:7px;top:38.5px;transform:translateZ(-4.5px) rotateX(-90deg);background:repeating-linear-gradient(#f4e7bd 0 1px,#c9a95c 1px 2px)}
+.bk i{top:0;width:6px;height:42px;transform-origin:right center;background:repeating-linear-gradient(transparent 0 5px,rgba(60,80,55,.35) 5px 6px) 0 50%/100% 70% no-repeat #fffaea;animation:bkBend 2.1s ease-in-out infinite;animation-delay:inherit}
+.bk>i{left:24px;animation-name:bkFlip}
+.bk>i:nth-of-type(2){animation-delay:.7s}.bk>i:nth-of-type(3){animation-delay:1.4s}
+.bk i i{left:-5.6px;width:6px}
+@keyframes bkFlip{0%{transform:translateZ(0) rotateY(0)}50%{transform:translateZ(2px) rotateY(125deg)}90%,100%{transform:translateZ(0) rotateY(180deg)}}
+@keyframes bkBend{0%,90%,100%{transform:rotateY(0)}45%{transform:rotateY(-17deg)}}
 .bk-t{min-width:9.5em;text-align:right;text-shadow:0 1px 3px rgba(0,0,0,.4)}
 .bk-t::after{content:"";display:inline-block;width:2px;height:1em;background:currentColor;vertical-align:-2px;animation:bkCaret .8s steps(1) infinite}
 @keyframes bkCaret{50%{opacity:0}}
@@ -15193,7 +15198,8 @@ html body #pvOverlay .pv-video-container .plyr__controls .plyr__time{background:
 <script id="uxUpgradeJs">
 (function () {
   "use strict";
-  var BOOK = '<div class="bk"><i></i><i></i><i></i><i></i><i></i></div><span class="bk-t"></span>';
+  var LEAF = '<i><i><i><i><i></i></i></i></i></i>';
+  var BOOK = '<div class="bk"><b></b><b></b><u></u>' + LEAF + LEAF + LEAF + '</div><span class="bk-t"></span>';
   function loader(cls) { var d = document.createElement("div"); d.className = "bk-load " + cls; d.setAttribute("role", "status"); d.setAttribute("aria-label", "جاري التحميل"); d.innerHTML = BOOK; return d; }
   var TXT = "جاري التحميل...", n = 0, dir = 1;
   setInterval(function () {
@@ -15425,5 +15431,84 @@ html body #pvOverlay:has(.plyr--fullscreen-fallback) .lp-top{visibility:hidden}
 html body #pvOverlay #pvVideoBox .pv-seek-feedback{direction:ltr!important;unicode-bidi:isolate}
 html body #pvOverlay #pvVideoBox .plyr.plyr--fullscreen-fallback{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;margin:0!important;z-index:10000000!important;background:#000!important}
 </style>
+<!-- // --- START PLAYER GESTURES MODULE --- -->
+<script id="pvGesturesV2">
+(function () {
+  var STEP = 15, DOUBLE_MS = 350, CHAIN_MS = 700;
+  var tap = { zone: null, time: 0 };
+  var run = null;
+  var fbTimer;
+
+  function player() {
+    return typeof pvPlayerInstance !== "undefined" ? pvPlayerInstance : null;
+  }
+  function zoneOf(e) {
+    return e.target.closest && e.target.closest("#pvVideoBox .pv-touch-zone");
+  }
+  function showBar() {
+    try { player().toggleControls(true); } catch (_) {}
+  }
+  function exitFull() {
+    var p = player();
+    try { if (p && p.fullscreen.active) p.fullscreen.exit(); } catch (_) {}
+    try { if (typeof pvFull !== "undefined" && pvFull) pvSetFull(false); } catch (_) {}
+  }
+  function seek(zone) {
+    var p = player();
+    if (!p) return;
+    var box = zone.parentElement.getBoundingClientRect(), r = zone.getBoundingClientRect();
+    var dir = (r.left + r.width / 2) > (box.left + box.width / 2) ? 1 : -1;
+    var target = run.target + dir * STEP;
+    if (p.duration) target = Math.min(target, p.duration - 1);
+    run.target = Math.max(0, target);
+    run.total += STEP;
+    p.currentTime = run.target;
+
+    var fb = zone.querySelector(".pv-seek-feedback");
+    if (fb) {
+      fb.textContent = (dir > 0 ? "+" : "-") + run.total + "s";
+      fb.classList.add("show");
+      clearTimeout(fbTimer);
+      fbTimer = setTimeout(function () { fb.classList.remove("show"); }, CHAIN_MS);
+    }
+  }
+
+  window.addEventListener("click", function (e) {
+    var zone = zoneOf(e);
+    if (!zone) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    var menu = document.querySelector("#pvVideoBox .pv-spd-menu:not([hidden])");
+    if (menu) { var b = document.querySelector("#pvVideoBox .pv-spd-btn"); if (b) b.click(); return; }
+
+    var now = Date.now();
+    var gap = now - tap.time, same = tap.zone === zone;
+    tap = { zone: zone, time: now };
+
+    if (zone.id === "pvZoneCenter") {
+      run = null;
+      if (same && gap <= DOUBLE_MS) { tap.time = 0; exitFull(); }
+      else showBar();
+      return;
+    }
+    if (run && run.zone === zone && gap <= CHAIN_MS) { seek(zone); return; }
+    run = null;
+    if (same && gap <= DOUBLE_MS) {
+      var p = player();
+      if (!p) return;
+      run = { zone: zone, target: p.currentTime || 0, total: 0 };
+      seek(zone);
+    } else showBar();
+  }, true);
+
+  window.addEventListener("dblclick", function (e) {
+    if (!zoneOf(e)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+})();
+</script>
+<!-- // --- END PLAYER GESTURES MODULE --- -->
 </body>
 </html>
