@@ -15489,7 +15489,15 @@ html body #pvOverlay #pvVideoBox .plyr.plyr--fullscreen-fallback{position:fixed!
     if (zone.id === "pvZoneCenter") {
       run = null;
       if (same && gap <= DOUBLE_MS) { tap.time = 0; exitFull(); }
-      else showBar();
+      else {
+        var pl = player(), full = false;
+        try { full = pl.fullscreen.active || (typeof pvFull !== "undefined" && pvFull); } catch (_) {}
+        if (!full && pl) {
+          var btn = document.querySelector('#pvVideoBox .plyr__controls [data-plyr="play"]');
+          if (btn) btn.click(); else pl.togglePlay();
+        }
+        showBar();
+      }
       return;
     }
     if (run && run.zone === zone && gap <= CHAIN_MS) { seek(zone); return; }
@@ -15510,5 +15518,18 @@ html body #pvOverlay #pvVideoBox .plyr.plyr--fullscreen-fallback{position:fixed!
 })();
 </script>
 <!-- // --- END PLAYER GESTURES MODULE --- -->
+<!-- // --- START NO YOUTUBE CAPTIONS MODULE --- -->
+<script id="pvNoCaptions">
+setInterval(function () {
+  try {
+    var emb = typeof pvPlayerInstance !== "undefined" && pvPlayerInstance && pvPlayerInstance.embed;
+    if (!emb || !emb.unloadModule) return;
+    emb.setOption("captions", "track", {});
+    emb.unloadModule("captions");
+    emb.unloadModule("cc");
+  } catch (_) {}
+}, 700);
+</script>
+<!-- // --- END NO YOUTUBE CAPTIONS MODULE --- -->
 </body>
 </html>
