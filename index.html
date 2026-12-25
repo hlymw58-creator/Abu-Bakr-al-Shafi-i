@@ -15453,6 +15453,10 @@ html body #pvOverlay #pvVideoBox .plyr.plyr--fullscreen-fallback{position:fixed!
     try { if (p && p.fullscreen.active) p.fullscreen.exit(); } catch (_) {}
     try { if (typeof pvFull !== "undefined" && pvFull) pvSetFull(false); } catch (_) {}
   }
+  function togglePlay() {
+    var btn = document.querySelector('#pvVideoBox .plyr__controls [data-plyr="play"]');
+    if (btn) btn.click(); else if (player()) player().togglePlay();
+  }
   function seek(zone) {
     var p = player();
     if (!p) return;
@@ -15488,16 +15492,9 @@ html body #pvOverlay #pvVideoBox .plyr.plyr--fullscreen-fallback{position:fixed!
 
     if (zone.id === "pvZoneCenter") {
       run = null;
-      if (same && gap <= DOUBLE_MS) { tap.time = 0; exitFull(); }
-      else {
-        var pl = player(), full = false;
-        try { full = pl.fullscreen.active || (typeof pvFull !== "undefined" && pvFull); } catch (_) {}
-        if (!full && pl) {
-          var btn = document.querySelector('#pvVideoBox .plyr__controls [data-plyr="play"]');
-          if (btn) btn.click(); else pl.togglePlay();
-        }
-        showBar();
-      }
+      if (same && gap <= DOUBLE_MS) { tap.time = 0; exitFull(); return; }
+      if (window.__pvPointer !== "touch") { togglePlay(); tap.toggled = true; }   // ماوس: إيقاف/تشغيل في كل الأوضاع
+      showBar();                                          // تليفون: يظهر الشريط وزرار النص
       return;
     }
     if (run && run.zone === zone && gap <= CHAIN_MS) { seek(zone); return; }
@@ -15510,8 +15507,21 @@ html body #pvOverlay #pvVideoBox .plyr.plyr--fullscreen-fallback{position:fixed!
     } else showBar();
   }, true);
 
+  window.addEventListener("click", function (e) {
+    if (!(e.target.closest && e.target.closest("#pvMidBtn"))) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    var now = Date.now(), twice = tap.zone && tap.zone.id === "pvZoneCenter" && now - tap.time <= DOUBLE_MS;
+    var c = document.getElementById("pvZoneCenter");
+    if (twice) { if (tap.toggled) togglePlay(); tap = { zone: c, time: 0 }; exitFull(); return; }
+    var justShown = window.__pvPointer === "touch" && window.__pvMidHidden && window.__pvMidHidden();
+    if (!justShown) togglePlay();
+    tap = { zone: c, time: now, toggled: !justShown };
+    showBar();
+  }, true);
+
   window.addEventListener("dblclick", function (e) {
-    if (!zoneOf(e)) return;
+    if (!zoneOf(e) && !(e.target.closest && e.target.closest("#pvMidBtn"))) return;
     e.preventDefault();
     e.stopImmediatePropagation();
   }, true);
@@ -15531,5 +15541,106 @@ setInterval(function () {
 }, 700);
 </script>
 <!-- // --- END NO YOUTUBE CAPTIONS MODULE --- -->
+<!-- // --- START DESKTOP KEYS MODULE --- -->
+<script id="pvKeysV2">
+(function () {
+  var STEP = 5, CHAIN_MS = 900, HOLD_MS = 350;
+  var run = null, space = null;
+
+  function ready(e) {
+    if (typeof pvPlayerInstance === "undefined" || !pvPlayerInstance || !pvIsOpen()) return false;
+    if (e.ctrlKey || e.metaKey || e.altKey) return false;
+    var t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return false;
+    var q = document.getElementById("pvAttentionModal");
+    return !(q && q.classList.contains("active"));
+  }
+  function stop(e) { e.preventDefault(); e.stopImmediatePropagation(); }
+
+  // ترجع السرعة الأصلية بعد ما الطالب يسيب المسطرة
+  function release() {
+    if (!space) return false;
+    var s = space; space = null;
+    clearTimeout(s.timer);
+    if (s.held) {
+      try { s.player.speed = s.speed; if (s.wasPaused) s.player.pause(); } catch (_) {}
+    }
+    return !s.held;            // ضغطة قصيرة
+  }
+
+  window.addEventListener("keydown", function (e) {
+    var k = e.code;
+    if ((k !== "Space" && k !== "ArrowRight" && k !== "ArrowLeft") || !ready(e)) return;
+    stop(e);
+    var p = pvPlayerInstance;
+    if (k === "Space") {
+      if (space || e.repeat) return;
+      space = { player: p, held: false };
+      space.timer = setTimeout(function () {
+        space.held = true;
+        space.speed = p.speed;
+        space.wasPaused = p.paused;
+        p.speed = 2;
+        if (p.paused) p.play();
+        pvNetToast("⏩ سرعة 2x");
+      }, HOLD_MS);
+      return;
+    }
+    var dir = k === "ArrowRight" ? 1 : -1, now = Date.now();
+    if (!run || run.dir !== dir || run.player !== p || now - run.time > CHAIN_MS) {
+      run = { dir: dir, player: p, target: p.currentTime || 0, total: 0 };
+    }
+    run.time = now;
+    run.total += STEP;
+    run.target = Math.max(0, run.target + dir * STEP);
+    if (p.duration) run.target = Math.min(run.target, p.duration - 1);
+    p.currentTime = run.target;
+    pvNetToast((dir > 0 ? "⏩ +" : "⏪ −") + run.total + " ثانية");
+  }, true);
+
+  window.addEventListener("keyup", function (e) {
+    if (e.code !== "Space" || !space) return;
+    stop(e);
+    var p = space.player;
+    if (release()) p.togglePlay();
+  }, true);
+
+  window.addEventListener("blur", release);
+})();
+</script>
+<!-- // --- END DESKTOP KEYS MODULE --- -->
+<!-- // --- START CENTER BUTTON + PENCIL CURSOR MODULE --- -->
+<style id="pvMidCss">
+#pvMidBtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:65;width:58px;height:58px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;touch-action:manipulation}
+#pvMidBtn svg{width:28px;height:28px;fill:currentColor}
+#pvMidBtn .pa,.plyr--playing #pvMidBtn .pl{display:none}
+.plyr--playing #pvMidBtn .pa{display:block}
+.plyr--hide-controls #pvMidBtn{opacity:0;pointer-events:none}
+html body #pvOverlay #pvVideoBox .plyr__control--overlaid{display:none!important}
+@media (hover:hover) and (pointer:fine){
+  html,html body,html body *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M2 2l8 3-5 5z' fill='%23f3d3a2' stroke='%23222' stroke-width='1.2'/%3E%3Cpath d='M2 2l3 1.1L3.1 5z' fill='%23222'/%3E%3Cpath d='M10 5l13 13-5 5L5 10z' fill='%23ffc62b' stroke='%23222' stroke-width='1.2'/%3E%3Cpath d='M23 18l3 3q1 1 0 2l-3 3q-1 1-2 0l-3-3z' fill='%23ef7d8d' stroke='%23222' stroke-width='1.2'/%3E%3C/svg%3E") 2 2,auto!important}
+  html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]),textarea){cursor:text!important}
+}
+</style>
+<script id="pvMidJs">
+(function () {
+  var hiddenAtPress = false;
+  window.addEventListener("pointerdown", function (e) {
+    window.__pvPointer = e.pointerType;
+    hiddenAtPress = !!document.querySelector("#pvVideoBox .plyr--hide-controls");
+  }, true);
+  var SVG = '<svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+  window.__pvMidHidden = function () { return hiddenAtPress; };
+  setInterval(function () {
+    var root = document.querySelector("#pvVideoBox .plyr");
+    if (!root || root.querySelector("#pvMidBtn")) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.id = "pvMidBtn"; b.innerHTML = SVG;
+    b.setAttribute("aria-label", "تشغيل أو إيقاف");
+    root.appendChild(b);
+  }, 500);
+})();
+</script>
+<!-- // --- END CENTER BUTTON + PENCIL CURSOR MODULE --- -->
 </body>
 </html>
