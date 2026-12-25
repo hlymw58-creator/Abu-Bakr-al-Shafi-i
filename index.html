@@ -3584,11 +3584,11 @@ fit()})();
               <div class="pv-facade-play">&#9654;</div>
             </div>
             <div class="pv-touch-overlay" id="pvTouchOverlay">
-              <div class="pv-touch-zone pv-seek-right" id="pvZoneRight" title="اضغط مرتين للتقديم 15 ثانية">
+              <div class="pv-touch-zone pv-seek-right" id="pvZoneRight">
                 <div class="pv-seek-feedback" id="pvFeedbackRight">+15s</div>
               </div>
-              <div class="pv-touch-zone pv-play-center" id="pvZoneCenter" title="اضغط للتشغيل / الإيقاف"></div>
-              <div class="pv-touch-zone pv-seek-left" id="pvZoneLeft" title="اضغط مرتين للتأخير 15 ثانية">
+              <div class="pv-touch-zone pv-play-center" id="pvZoneCenter"></div>
+              <div class="pv-touch-zone pv-seek-left" id="pvZoneLeft">
                 <div class="pv-seek-feedback" id="pvFeedbackLeft">-15s</div>
               </div>
             </div>
@@ -15400,6 +15400,30 @@ html body #pvOverlay #pvVideoBox .pv-spd-menu .pv-m-row b{margin-left:auto}
 html body #pvOverlay #pvVideoBox .pv-spd-menu .pv-m-row i{font-style:normal;font-size:16px}
 html body #pvOverlay #pvVideoBox .pv-spd-menu .pv-m-head{padding-left:12px;border-bottom:1px solid rgba(255,255,255,.18)}
 html body #pvOverlay #pvVideoBox .pv-spd-menu button.on::before{content:"\2713";position:absolute;left:11px}
+</style>
+<script id="pvNoDblFs">
+// الضغطتين على الفيديو = تقديم/تأخير بس، ومتخرجش من ملء الشاشة (Plyr كان بيقلب ملء الشاشة مع كل ضغطتين)
+(function(){var b=document.getElementById("pvVideoBox");if(b)b.addEventListener("dblclick",function(e){
+  e.stopPropagation();
+  if(e.target.closest(".plyr__controls,.pv-spd-menu"))return;
+  e.preventDefault();
+  var c=document.getElementById("pvZoneCenter"),r=c&&c.getBoundingClientRect(),p=window.pvPlayerInstance||(typeof pvPlayerInstance!=="undefined"?pvPlayerInstance:null);
+  if(r&&e.clientX>=r.left&&e.clientX<=r.right&&p&&p.fullscreen.active)p.fullscreen.exit();
+},true)})();
+</script>
+<style id="pvCleanTap">
+/* مناطق اللمس مخفية تمامًا: من غير مربعات ولا حدود ولا تظليل */
+html body #pvOverlay #pvVideoBox,html body #pvOverlay #pvVideoBox *{-webkit-tap-highlight-color:transparent!important;-webkit-user-select:none!important;user-select:none!important}
+html body #pvOverlay #pvVideoBox .pv-touch-overlay,html body #pvOverlay #pvVideoBox .pv-touch-zone{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
+html body #pvOverlay #pvVideoBox .pv-seek-feedback{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:#fff!important;-webkit-text-fill-color:#fff;font-size:clamp(13px,3cqw,20px)!important;text-shadow:0 1px 6px rgba(0,0,0,.9),0 0 2px #000}
+/* اليمين الفعلي = تقديم، والشمال = تأخير */
+html body #pvOverlay #pvVideoBox .pv-touch-overlay{direction:rtl!important}
+/* ملء الشاشة على المتصفحات اللي من غير Fullscreen حقيقي (آيفون): المربع ما يقصش الفيديو */
+html body #pvOverlay #pvVideoBox:has(.plyr--fullscreen-fallback){container-type:normal!important;overflow:visible!important}
+html body #pvOverlay:has(.plyr--fullscreen-fallback) .lp-top{visibility:hidden}
+@media(max-height:500px){html body #pvOverlay .lp-act span{display:none}}
+html body #pvOverlay #pvVideoBox .pv-seek-feedback{direction:ltr!important;unicode-bidi:isolate}
+html body #pvOverlay #pvVideoBox .plyr.plyr--fullscreen-fallback{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;margin:0!important;z-index:10000000!important;background:#000!important}
 </style>
 </body>
 </html>
