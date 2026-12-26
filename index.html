@@ -3032,6 +3032,78 @@ html body .cp button.cart-del:focus-visible{outline:3px solid #d4a93a;outline-of
 .cart-empty h3{font-size:22px;margin:8px 0}
 .cart-empty p{opacity:.75}
 </style>
+  <style id="premium-platform-system">
+    :root {
+      color-scheme: light;
+      --primary-color:#16A765; --primary-hover:#087D4B; --accent-color:#2878D0; --accent-hover:#1F62AE;
+      --bg-color:#F5F8F5; --card-bg:#FFFFFF; --text-color:#243B30; --border-color:#E4EBE5;
+      --danger-color:#C24136; --danger-bg:#FFF0ED; --success-color:#087D4B; --success-bg:#E5F5EB;
+      --gold:#F5C542; --gold-soft:#FFF4D2; --blue-soft:#E6F0FF; --purple:#8055C7; --purple-soft:#F0E9FC;
+      --muted-text:#64756B; --surface-soft:#EFF5F0; --surface-shadow:0 5px 18px rgba(28,62,43,.07);
+      --focus-ring:0 0 0 3px rgba(40,120,208,.24);
+    }
+    html { scroll-behavior:smooth; scrollbar-color:#8AB69C #EFF5F0; scrollbar-width:thin; }
+    body { background:var(--bg-color); color:var(--text-color); padding-bottom:max(40px,env(safe-area-inset-bottom)); }
+    body::before { background:var(--bg-color); }
+    header { background:var(--primary-hover); box-shadow:0 2px 10px rgba(20,55,35,.12); }
+    .brand-logo { border-color:var(--gold); box-shadow:0 1px 5px rgba(20,55,35,.16); }
+    .container { width:min(100% - 32px,1000px); }
+    .tabs-container { background:#fff; border:1px solid var(--border-color); box-shadow:var(--surface-shadow); }
+    .tab-btn { color:#52675B; border-radius:10px; }
+    .tab-btn:hover,.tab-btn:focus-visible { background:var(--success-bg); }
+    .tab-btn.active { color:var(--primary-hover); }
+    .section-title,.modal-title { color:var(--primary-hover); }
+    .lecture-card,.forum-form-card,.forum-post-card,.modal-content,.stat-card,.course-card,.pc-card,
+    .subject-card,.sched-card,.auth-card,.account-card { border-color:var(--border-color); box-shadow:var(--surface-shadow); }
+    .lecture-card,.forum-form-card,.forum-post-card,.modal-content { border-radius:16px; }
+    .lecture-title,.post-content { color:var(--text-color); }
+    .post-date,.course-body p { color:var(--muted-text); }
+    .teacher-reply-box { background:var(--success-bg); }
+    :is(button,[role="button"],.btn-open-lecture,.btn-homework,.btn-confirm-attendance,.btn-submit,.btn-activate-code,.btn-logout,.sub-btn,.grade-tab,.pc-btn,.ft-link) {
+      transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+    }
+    :is(.btn-confirm-attendance,.btn-submit,.btn-open-lecture,.pc-btn,.support-main-btn) { border-radius:12px; }
+    .btn-open-lecture { background:var(--accent-color); }
+    .btn-open-lecture:hover { background:var(--accent-hover); }
+    .btn-homework { background:#D95F3E; }
+    .btn-confirm-attendance,.btn-submit { background:var(--primary-color); color:#fff; }
+    .btn-confirm-attendance:hover,.btn-submit:hover { background:var(--primary-hover); }
+    .btn-activate-code { background:var(--gold); color:#243B30; }
+    :is(input,textarea,select,.forum-textarea) { color:var(--text-color); background:#fff; border-color:#D5E1D8; border-radius:10px; }
+    :is(input,textarea,select,.forum-textarea):focus { outline:0; border-color:var(--accent-color); box-shadow:var(--focus-ring); }
+    table { border-collapse:separate; border-spacing:0; overflow:hidden; border:1px solid var(--border-color); border-radius:12px; }
+    table thead th { background:var(--primary-hover); color:#fff; }
+    table tbody tr:nth-child(even) { background:#F4F8F4; }
+    table tbody tr:hover { background:#EAF5ED; }
+    th,td { border-color:var(--border-color); }
+    .modal-overlay { background:rgba(18,43,29,.56); backdrop-filter:blur(2px); }
+    .modal-content { overscroll-behavior:contain; }
+    :is(button,a,input,select,textarea,[tabindex]):focus-visible { outline:3px solid rgba(40,120,208,.72); outline-offset:2px; }
+    :is(button,a,[role="button"]):disabled,[aria-disabled="true"] { opacity:.62; cursor:not-allowed; }
+    img,video,iframe { max-width:100%; }
+    table { display:block; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .tabs-container,.support-options,.support-view { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+    @media (hover:hover) and (pointer:fine) {
+      .lecture-card:hover,.forum-post-card:hover,.forum-form-card:hover { transform:translateY(-2px); box-shadow:0 9px 24px rgba(28,62,43,.10); }
+      :is(button,a[role="button"],.btn-open-lecture,.btn-homework,.btn-confirm-attendance,.btn-submit):not(:disabled):hover { filter:brightness(.97); }
+    }
+    @media (max-width:640px) {
+      .container { width:calc(100% - 24px); margin:18px auto; padding:0; }
+      .header-container { padding-inline:14px; gap:10px; }
+      .brand-title { font-size:19px; }
+      .lecture-card,.forum-form-card,.forum-post-card { padding:16px; }
+      .lecture-header { align-items:flex-start; gap:10px; flex-wrap:wrap; }
+      .form-row { flex-direction:column; gap:0; }
+      .modal-overlay { padding:12px; align-items:center; }
+      .modal-content { max-height:calc(100dvh - 24px); padding:20px 16px; }
+      :is(button,.btn-open-lecture,.btn-homework,.btn-confirm-attendance,.btn-submit) { min-height:44px; }
+      .support-widget { left:max(14px,env(safe-area-inset-left)); bottom:max(14px,env(safe-area-inset-bottom)); }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      html { scroll-behavior:auto; }
+      *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; }
+    }
+  </style>
 </head>
 <body>
 <div id="hlIntro" aria-hidden="true">
@@ -3550,6 +3622,7 @@ fit()})();
       <aside class="shf-adm-side">
         <div class="shf-adm-brand"><b>لوحة التحكم</b><small>منصة الشافعي الصغير</small></div>
         <nav class="shf-adm-nav" aria-label="أقسام لوحة التحكم">
+          <button type="button" class="shf-adm-tab" data-shf-tab="overview"><svg stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 5-6"/></svg><span>ملخص المنصة</span></button>
           <button type="button" class="shf-adm-tab" data-shf-tab="videos"><svg stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg><span>الفيديوهات</span></button>
           <button type="button" class="shf-adm-tab" data-shf-tab="students"><svg stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 14.5c1.4.7 2.3 2.2 2.6 4.5"/></svg><span>الطلاب</span></button>
           <button type="button" class="shf-adm-tab" data-shf-tab="codes"><svg stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2"/></svg><span>الأكواد</span></button>
@@ -3596,6 +3669,7 @@ fit()})();
           </div>
         </div>
         <div class="lp-box" id="lpContents"></div>
+        <section id="shfLectureNotes" class="shf-notes" aria-labelledby="shfNotesTitle"><header class="shf-notes-head"><div><p class="shf-notes-kicker">مذاكرتك في مكانها</p><h3 id="shfNotesTitle">ملاحظاتي على المحاضرة</h3></div><button type="button" class="shf-note-add" id="shfNoteNew">إضافة ملاحظة</button></header><p class="shf-note-status" id="shfNoteStatus" aria-live="polite"></p><form class="shf-note-form" id="shfNoteForm" hidden><label>عنوان اختياري<input id="shfNoteTitle" maxlength="120" placeholder="مثال: قاعدة مهمة"></label><label>نوع الملاحظة<select id="shfNoteKind"><option value="note">ملاحظة</option><option value="important">مهمة</option><option value="question">سؤال</option><option value="definition">تعريف</option><option value="info">معلومة</option></select></label><label>الملاحظة<textarea id="shfNoteBody" maxlength="5000" rows="4" required placeholder="اكتب ملاحظتك هنا…"></textarea></label><div class="shf-note-actions"><button type="submit" class="shf-note-save">حفظ الملاحظة</button><button type="button" class="shf-note-cancel" id="shfNoteCancel">إلغاء</button></div></form><div class="shf-note-list" id="shfNoteList"></div><p class="shf-note-private">ملاحظاتك خاصة بحسابك ولا تظهر للطلاب الآخرين.</p><div class="shf-tasks"><h4>مهام هذه المحاضرة</h4><form id="shfTaskForm"><input id="shfTaskTitle" maxlength="180" required placeholder="اكتب مهمة للمراجعة أو الواجب"><button type="submit">إضافة مهمة</button></form><div id="shfTaskList" class="shf-task-list"></div></div></section>
         <div class="pv-support-row">
           <a href="https://wa.me/201099442329" target="_blank" class="pv-support-btn tech">
             🎧 <span>الدعم الفني<span class="pv-phone">01099442329</span></span>
@@ -3845,6 +3919,8 @@ fit()})();
       }
     }
  
+    window.shfFeatureApi = function (payload) { var u = currentStudent; if (!u || !u.phone || !u.st) return Promise.resolve({ type: "fail", message: "أعد تسجيل الدخول مرة أخرى لربط الملاحظات والمهام بحسابك." }); return callScript(GOOGLE_SCRIPT_URL, Object.assign({ studentPhone: u.phone, st: u.st }, payload)); };
+
     // للطلبات القرائية فقط (آمنة للإعادة)
     const __inflight = {};
     function callWithRetry(url, payload, tries) {
@@ -5194,6 +5270,7 @@ fit()})();
       return m ? m[1] : "";
     }
     let pvPendingDriveId = null;
+    window.shfLectureContext = function () { return { lectureId: pvPendingVideoId || pvPendingDriveId || "", title: pvPendingTitle || (document.getElementById("pvLectureTitle") || {}).textContent || "المحاضرة", second: pvPlayerInstance ? Math.floor(pvPlayerInstance.currentTime || 0) : 0, player: pvPlayerInstance }; };
     // موبايل/تابلت؟
     function pvIsMobile() { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)); }
     // فتح الفيديو في تطبيق Google Drive الموجود على الجهاز (وإلا يفتح في المتصفح)
@@ -6546,6 +6623,7 @@ fit()})();
       if (r.type === "fail" && r.data && r.data.code === "AUTH") { mainAdminToken = null; adminToken = null; renderAdminLogin("انتهت الجلسة، أدخل الرقم السري مرة أخرى."); return null; }
       return r;
     }
+    window.shfAdminApi = function (payload) { return mAdmin(payload); };
     const admErrMsg = (r) => r.type === "fail" ? safeMsg(r.message, GENERIC_ERROR) : GENERIC_ERROR;
     const STATE_LBL = { ok: "", banned: "🚫 محظور", locked: "🔒 مؤمَّن (أجهزة)", deleted: "🗑️ محذوف" };
 
@@ -6750,7 +6828,7 @@ fit()})();
     function openAdminPanel() {
       if (!isAdminUser() || !lecturesConfigured()) return;
       document.getElementById("admin-dashboard-view").style.display = "flex"; admGrade = null; admCourseId = null; admSection = null;
-      if (adminToken) loadAdminList(); else renderAdminLogin();
+      if (adminToken) { if (window.shfAdmOverview) window.shfAdmOverview(); else loadAdminList(); } else renderAdminLogin();
     }
     function closeAdminPanel() { document.getElementById("admin-dashboard-view").style.display = "none"; }
  
@@ -6774,7 +6852,7 @@ fit()})();
       if (m.type !== "ok") { renderAdminLogin(m.type === "fail" ? safeMsg(m.message, "بيانات الدخول غير صحيحة.") : GENERIC_ERROR); return; }
       mainAdminToken = m.data.adminToken;
       const r = await callScript(LECTURES_SCRIPT_URL, { action: "adminLogin", phone: currentStudent.phone, password: pw });
-      if (r.type === "ok") { adminToken = r.data.token; annPass = pw; annNeedPass = false; loadAdminList(); }
+      if (r.type === "ok") { adminToken = r.data.token; annPass = pw; annNeedPass = false; if (window.shfAdmOverview) window.shfAdmOverview(); else loadAdminList(); }
       else renderAdminLogin(r.type === "fail" ? safeMsg(r.message, "بيانات الدخول غير صحيحة.") : GENERIC_ERROR);
     }
  
@@ -12106,6 +12184,7 @@ window.addEventListener("load",function(){
   }
 
   var OPEN = {
+    overview: function () { if (window.shfAdmOverview) window.shfAdmOverview(); },
     videos: function () { admGrade = null; admCourseId = null; admSection = null; loadAdminList(); },
     students: function () { admGrade = null; renderStudentsAdmin(); },
     codes: function () {
@@ -12119,7 +12198,9 @@ window.addEventListener("load",function(){
       hub("الإعدادات والحماية", [
         ["#0d47a1", "fxOpenAdmin()", "🛡️ الحماية والمؤثرات", "تشغيل وإيقاف الحماية والمؤثرات لكل الطلاب"],
         ["#4a148c", "renderAnnouncementsAdmin()", "📣 التنبيهات العامة", "الإعلانات اللي بتظهر للطلاب في الموقع"],
-        ["#e65100", "shfAdmMaintenance()", "وضع الصيانة", "إيقاف دخول الطلاب مؤقتاً مع رسالة توضيحية"]
+        ["#e65100", "shfAdmMaintenance()", "وضع الصيانة", "إيقاف دخول الطلاب مؤقتاً مع رسالة توضيحية"],
+        ["#087D4B", "shfAdmFeatureCenter()", "التحكم في الخصائص والمجموعات", "إعداد الملاحظات والمهام حسب الصف والكورس والمجموعة والطالب"],
+        ["#2878D0", "shfAdmAudit()", "سجل العمليات الإدارية", "مراجعة العمليات المهمة ونتائجها"]
       ]);
     }
   };
@@ -12140,6 +12221,7 @@ window.addEventListener("load",function(){
     else if (/الطلاب|الطالب/.test(t)) setActive("students");
     else if (/الحظر|الأكواد/.test(t)) setActive("codes");
     else if (/الحماية|التنبيهات العامة|الإعدادات|الصيانة/.test(t)) setActive("settings");
+    else if (/ملخص المنصة/.test(t)) setActive("overview");
     else setActive("videos");
   }
 
@@ -12189,7 +12271,7 @@ window.addEventListener("load",function(){
   new MutationObserver(function () {
     var open = modal.style.display !== "none";
     document.documentElement.classList.toggle("shf-adm-open", open);
-    if (open) setActive("videos");
+    if (open) setActive("overview");
   }).observe(modal, { attributes: true, attributeFilter: ["style"] });
 })();
 </script>
@@ -15642,5 +15724,185 @@ html body #pvOverlay #pvVideoBox .plyr__control--overlaid{display:none!important
 })();
 </script>
 <!-- // --- END CENTER BUTTON + PENCIL CURSOR MODULE --- -->
+<style id="premium-viewing-admin-refinement">
+  /* إطار المشاهدة: خلفية هادئة محصورة خلف الفيديو فقط */
+  #pvOverlay .pv-card { background:#fff; border:1px solid #E4EBE5; border-radius:18px; box-shadow:0 16px 48px rgba(22,48,32,.18); }
+  #pvOverlay .lp-top { border-bottom:1px solid #E4EBE5; }
+  #pvOverlay .lp-top-title { color:#243B30; line-height:1.55; }
+  #pvOverlay .lp-top-prog { color:#64756B; }
+  #pvOverlay .lp-scroll { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+  #pvOverlay .pv-video-wrap { position:relative; isolation:isolate; padding:clamp(12px,2.5vw,26px) clamp(12px,3vw,34px) 0!important; }
+  #pvOverlay .pv-video-wrap::before,
+  #pvOverlay .pv-video-wrap::after { content:""; position:absolute; pointer-events:none; z-index:0; }
+  #pvOverlay .pv-video-wrap::before {
+    inset:clamp(5px,1.2vw,14px) clamp(3px,1vw,12px) -10px;
+    border-radius:24px;
+    background:repeating-linear-gradient(135deg,rgba(8,125,75,.045) 0 1px,transparent 1px 13px),
+      linear-gradient(115deg,#F1F7F1 0%,#FFF8E5 48%,#EAF3ED 100%);
+    border:1px solid rgba(8,125,75,.08);
+  }
+  #pvOverlay .pv-video-wrap::after {
+    width:34%; height:5px; top:clamp(9px,1.8vw,19px); left:33%; border-radius:99px;
+    background:linear-gradient(90deg,transparent,rgba(245,197,66,.58),rgba(22,167,101,.25),transparent);
+    opacity:.75; transform:translateX(-70%); animation:pvSoftSweep 18s ease-in-out infinite alternate;
+  }
+  #pvOverlay #pvVideoBox { position:relative; z-index:1; border-radius:16px!important; border-color:#087D4B!important;
+    box-shadow:0 8px 24px rgba(18,49,31,.18),0 0 0 5px rgba(229,245,235,.8)!important; }
+  @keyframes pvSoftSweep { to { transform:translateX(70%); opacity:.45; } }
+  #pvOverlay .lp-act { min-height:42px; border-radius:11px; font-size:.82rem; }
+  #pvOverlay .lp-act-help { background:#FFF0EA; color:#9B381F; border:1px solid #F4D1C4; }
+  #pvOverlay .lp-act-fav { background:#E5F5EB; color:#087D4B; border:1px solid #CDE8D5; }
+  #pvOverlay .lp-back { color:#087D4B; }
+  #pvOverlay .lp-box { margin:18px clamp(12px,3vw,34px); border:1px solid #E4EBE5; border-radius:14px; background:#fff; }
+  #pvOverlay .pv-support-row { padding:0 clamp(12px,3vw,34px) 18px; }
+  #pvOverlay .pv-spd-menu { border:1px solid rgba(255,255,255,.12)!important; border-radius:12px!important; padding:6px!important; }
+  #pvOverlay .pv-spd-menu button { border-radius:8px!important; min-height:40px!important; }
+  #pvOverlay .plyr__controls { transition:opacity .16s ease,transform .16s ease; }
+
+  /* لوحة التحكم الحالية: تحسين ترتيب القوائم ومساحات العمل دون تغيير تبويباتها أو بياناتها */
+  #admin-dashboard-view .shf-adm-shell { background:#F5F8F5; }
+  #admin-dashboard-view .shf-adm-side { box-shadow:1px 0 12px rgba(31,64,43,.06); }
+  #admin-dashboard-view .shf-adm-brand { padding:20px 18px; }
+  #admin-dashboard-view .shf-adm-nav { gap:5px; padding:12px; }
+  #admin-dashboard-view .shf-adm-tab,
+  #admin-dashboard-view .shf-adm-return { min-height:46px; border-radius:11px; transition:background-color .16s ease,color .16s ease,transform .16s ease; }
+  #admin-dashboard-view .shf-adm-tab svg,
+  #admin-dashboard-view .shf-adm-return svg { flex:none; }
+  #admin-dashboard-view .shf-adm-tab.is-active { box-shadow:inset -3px 0 #F5C542; }
+  #admin-dashboard-view .shf-adm-main { min-width:0; }
+  #admin-dashboard-view #adminBody { border:1px solid #E4EBE5; border-radius:16px; box-shadow:0 5px 18px rgba(28,62,43,.07); }
+  #admin-dashboard-view #adminBody table { display:block; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  #admin-dashboard-view #adminBody :is(input,select,textarea) { min-height:42px; }
+  #admin-dashboard-view #adminBody :is(button,[role="button"]) { min-height:40px; }
+  #admin-dashboard-view :is(button,a,input,select,textarea):focus-visible,
+  #pvOverlay :is(button,a,input,select,textarea):focus-visible { outline:3px solid rgba(40,120,208,.72); outline-offset:2px; }
+  @media (max-width:760px) {
+    #pvOverlay .pv-video-wrap { padding-inline:12px!important; }
+    #pvOverlay .pv-video-wrap::before { inset:5px 3px -6px; border-radius:18px; }
+    #pvOverlay #pvVideoBox { border-radius:12px!important; box-shadow:0 5px 16px rgba(18,49,31,.16),0 0 0 3px rgba(229,245,235,.8)!important; }
+    #pvOverlay .lp-box { margin-inline:12px; }
+    #admin-dashboard-view .shf-adm-shell { min-height:100dvh; }
+    #admin-dashboard-view .shf-adm-side { max-height:100dvh; overflow:auto; overscroll-behavior:contain; }
+    #admin-dashboard-view .shf-adm-nav { overflow-y:auto; }
+    #admin-dashboard-view #adminBody { padding:16px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    #pvOverlay .pv-video-wrap::after { animation:none; transform:none; }
+    #pvOverlay .plyr__controls,
+    #admin-dashboard-view .shf-adm-tab,
+    #admin-dashboard-view .shf-adm-return { transition:none; }
+  }
+</style>
+<style id="student-notes-ui">
+  #shfLectureNotes { margin:16px clamp(12px,3vw,34px) 22px; padding:18px; border:1px solid #DCE8DE; border-radius:16px; background:linear-gradient(135deg,#fff 0%,#F6FAF6 100%); color:#243B30; box-shadow:0 4px 16px rgba(28,62,43,.06); }
+  #shfLectureNotes .shf-notes-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  #shfLectureNotes .shf-notes-kicker { color:#738078; font-size:12px; margin-bottom:1px; }
+  #shfLectureNotes h3 { color:#087D4B; font-size:19px; }
+  #shfLectureNotes :is(button) { min-height:42px; padding:8px 14px; border-radius:10px; font:700 14px inherit; cursor:pointer; }
+  #shfLectureNotes .shf-note-add,#shfLectureNotes .shf-note-save { background:#087D4B; color:#fff; border:1px solid #087D4B; }
+  #shfLectureNotes .shf-note-cancel { background:#fff; color:#3D5D48; border:1px solid #CBD9CE; }
+  #shfLectureNotes .shf-note-status { min-height:22px; color:#53695B; font-size:13px; margin:5px 0; }
+  #shfLectureNotes .shf-note-form { display:grid; grid-template-columns:1fr 180px; gap:10px 12px; padding:14px; margin:12px 0; border:1px solid #E1EBE3; border-radius:12px; background:#fff; }
+  #shfLectureNotes .shf-note-form[hidden] { display:none; }
+  #shfLectureNotes .shf-note-form label { display:grid; gap:5px; color:#52675B; font-size:13px; }
+  #shfLectureNotes .shf-note-form label:nth-child(3),#shfLectureNotes .shf-note-actions { grid-column:1/-1; }
+  #shfLectureNotes :is(input,select,textarea) { width:100%; min-height:42px; padding:9px 11px; color:#243B30; background:#fff; border:1px solid #D5E1D8; border-radius:9px; font:inherit; }
+  #shfLectureNotes textarea { min-height:96px; resize:vertical; }
+  #shfLectureNotes :is(input,select,textarea):focus-visible { outline:3px solid rgba(40,120,208,.25); border-color:#2878D0; }
+  #shfLectureNotes .shf-note-actions { display:flex; justify-content:flex-start; gap:8px; }
+  #shfLectureNotes .shf-note-list { display:grid; gap:8px; }
+  #shfLectureNotes .shf-note-item { padding:12px 14px; border:1px solid #E2EAE3; border-inline-start:4px solid #16A765; border-radius:11px; background:#fff; }
+  #shfLectureNotes .shf-note-item[data-kind="important"] { border-inline-start-color:#D39A10; background:#FFFBEE; }
+  #shfLectureNotes .shf-note-item[data-kind="question"] { border-inline-start-color:#2878D0; }
+  #shfLectureNotes .shf-note-item[data-kind="definition"] { border-inline-start-color:#8055C7; }
+  #shfLectureNotes .shf-note-item h4 { color:#243B30; margin:0 0 4px; }
+  #shfLectureNotes .shf-note-item p { white-space:pre-wrap; overflow-wrap:anywhere; color:#405649; margin:0 0 8px; }
+  #shfLectureNotes .shf-note-meta { color:#758078; font-size:12px; }
+  #shfLectureNotes .shf-note-item-actions { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  #shfLectureNotes .shf-note-item-actions button { min-height:34px; padding:5px 10px; color:#087D4B; background:#F0F6F1; border:1px solid #DCE8DE; font-size:12px; }
+  #shfLectureNotes .shf-note-empty { color:#65766B; padding:12px; background:#F2F7F3; border-radius:10px; text-align:center; }
+  #shfLectureNotes .shf-note-private { color:#728078; font-size:12px; margin-top:10px; }
+  @media (max-width:640px) { #shfLectureNotes { margin-inline:12px; padding:14px; } #shfLectureNotes .shf-note-form { grid-template-columns:1fr; } #shfLectureNotes .shf-note-form label,#shfLectureNotes .shf-note-actions { grid-column:1; } }
+  @media (prefers-reduced-motion:reduce) { #shfLectureNotes * { transition:none!important; } }
+</style>
+<script id="student-notes-ui-js">
+(function(){
+  var root=document.getElementById("shfLectureNotes"), form=document.getElementById("shfNoteForm"), list=document.getElementById("shfNoteList"), status=document.getElementById("shfNoteStatus");
+  if(!root||!form||!list||!window.shfFeatureApi||!window.shfLectureContext)return;
+  var items=[], editing="", debounce=0, lastLecture="";
+  var esc=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});};
+  var ctx=function(){return window.shfLectureContext()||{};};
+  function msg(s){status.textContent=s||"";}
+  function jump(sec){var p=ctx().player;if(!p||sec==null)return;try{p.currentTime=Math.max(0,Number(sec)||0);p.play&&p.play().catch(function(){});}catch(_){}}
+  function draw(){if(!items.length){list.innerHTML='<div class="shf-note-empty">لا توجد ملاحظات لهذه المحاضرة بعد. أضف أول ملاحظة واحتفظ بموضعها للعودة إليه.</div>';return;} list.innerHTML=items.map(function(n){var sec=n.video_second==null?null:Number(n.video_second),stamp=sec==null?"بدون توقيت":Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");return '<article class="shf-note-item" data-kind="'+esc(n.kind)+'" data-id="'+esc(n.id)+'"><h4>'+esc(n.title||"ملاحظة")+'</h4><p>'+esc(n.body)+'</p><span class="shf-note-meta">'+esc(stamp)+' · '+esc(n.updated_at||n.created_at||"")+'</span><div class="shf-note-item-actions">'+(sec==null?"":'<button type="button" data-note-action="jump">الانتقال إلى '+esc(stamp)+'</button>')+'<button type="button" data-note-action="edit">تعديل</button><button type="button" data-note-action="delete">حذف</button></div></article>';}).join("");}
+  async function load(){var c=ctx();if(!c.lectureId)return; if(lastLecture!==c.lectureId){lastLecture=c.lectureId;items=[];draw();msg("جاري تحميل ملاحظات المحاضرة…");}var r=await window.shfFeatureApi({action:"studentNotesList",lectureId:c.lectureId});if(r&&r.type==="ok"){items=r.data.notes||[];draw();msg("");}else msg(r&&r.message||"تعذر تحميل الملاحظات. تحقق من الاتصال وحاول مرة أخرى.");}
+  function start(n){editing=n&&n.id||"";document.getElementById("shfNoteTitle").value=n&&n.title||"";document.getElementById("shfNoteBody").value=n&&n.body||"";document.getElementById("shfNoteKind").value=n&&n.kind||"note";form.hidden=false;document.getElementById("shfNoteBody").focus();}
+  function reset(){editing="";form.reset();form.hidden=true;}
+  async function save(){var c=ctx(),body=document.getElementById("shfNoteBody").value.trim();if(!body||!c.lectureId)return;msg("جارٍ حفظ الملاحظة…");var r=await window.shfFeatureApi({action:"studentNoteSave",id:editing,lectureId:c.lectureId,courseId:c.courseId||"",title:document.getElementById("shfNoteTitle").value,body:body,kind:document.getElementById("shfNoteKind").value,videoSecond:c.second});if(r&&r.type==="ok"){msg("تم حفظ الملاحظة.");reset();load();}else msg(r&&r.message||"تعذر الحفظ. حاول مرة أخرى.");}
+  document.getElementById("shfNoteNew").addEventListener("click",function(){start(null);});
+  document.getElementById("shfNoteCancel").addEventListener("click",reset);
+  form.addEventListener("submit",function(e){e.preventDefault();clearTimeout(debounce);save();});
+  form.addEventListener("input",function(e){if(e.target.id!=="shfNoteBody"&&e.target.id!=="shfNoteTitle")return;clearTimeout(debounce);debounce=setTimeout(save,1200);});
+  list.addEventListener("click",async function(e){var b=e.target.closest("button[data-note-action]");if(!b)return;var card=b.closest("[data-id]"),n=items.find(function(x){return x.id===card.dataset.id;});if(!n)return;var a=b.dataset.noteAction;if(a==="jump"){jump(n.video_second);return;}if(a==="edit"){start(n);return;}if(a==="delete"&&confirm("هل تريد حذف هذه الملاحظة؟")){var r=await window.shfFeatureApi({action:"studentNoteDelete",id:n.id});if(r&&r.type==="ok"){items=items.filter(function(x){return x.id!==n.id;});draw();msg("تم حذف الملاحظة.");}else msg(r&&r.message||"تعذر حذف الملاحظة.");}});
+  var overlay=document.getElementById("pvOverlay");if(overlay)new MutationObserver(function(){if(overlay.classList.contains("active"))load();else{clearTimeout(debounce);reset();}}).observe(overlay,{attributes:true,attributeFilter:["class"]});
+})();
+</script>
+<style id="shf-admin-dashboard-v2">
+  #admin-dashboard-view .shf-adm-shell { background:#F3F7F3; }
+  #admin-dashboard-view .shf-adm-main { padding:clamp(14px,2.4vw,30px); }
+  #admin-dashboard-view #adminBody { width:100%; max-width:1240px; margin-inline:auto; padding:clamp(16px,2.2vw,28px); background:linear-gradient(140deg,#fff 0%,#F6FAF6 100%)!important; }
+  #admin-dashboard-view .shf-overview-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:20px; }
+  #admin-dashboard-view .shf-overview-head h2 { color:#173F2B; font-size:clamp(23px,3vw,30px); margin:0; }
+  #admin-dashboard-view .shf-overview-head p { color:#63776A; margin-top:4px; }
+  #admin-dashboard-view .shf-overview-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:18px 0 26px; }
+  #admin-dashboard-view .shf-stat-card { min-width:0; padding:18px; border:1px solid #E0E9E1; border-radius:15px; background:#fff; box-shadow:0 4px 14px rgba(31,64,43,.055); }
+  #admin-dashboard-view .shf-stat-card[data-tone="green"] { background:#EAF5ED; border-color:#D1E8D7; }
+  #admin-dashboard-view .shf-stat-card[data-tone="gold"] { background:#FFF8E4; border-color:#F1E3B7; }
+  #admin-dashboard-view .shf-stat-card[data-tone="blue"] { background:#EEF4FF; border-color:#D9E4FA; }
+  #admin-dashboard-view .shf-stat-card[data-tone="purple"] { background:#F4EFFB; border-color:#E4D9F4; }
+  #admin-dashboard-view .shf-stat-card small { color:#65786B; font-weight:700; }
+  #admin-dashboard-view .shf-stat-card strong { display:block; margin:7px 0 2px; color:#173F2B; font-size:clamp(25px,4vw,34px); line-height:1.2; font-variant-numeric:tabular-nums; }
+  #admin-dashboard-view .shf-overview-section { margin-top:22px; }
+  #admin-dashboard-view .shf-overview-section h3 { color:#087D4B; font-size:19px; margin-bottom:10px; }
+  #admin-dashboard-view .shf-activity-list { display:grid; gap:8px; }
+  #admin-dashboard-view .shf-activity-row { display:flex; justify-content:space-between; gap:12px; padding:11px 13px; border:1px solid #E4EBE5; border-radius:10px; background:#fff; }
+  #admin-dashboard-view .shf-admin-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; max-width:780px; }
+  #admin-dashboard-view .shf-admin-form label { display:grid; gap:5px; color:#52675B; font-weight:700; }
+  #admin-dashboard-view .shf-admin-form input,#admin-dashboard-view .shf-admin-form select { min-height:44px; padding:9px 11px; border:1px solid #D5E1D8; border-radius:9px; background:#fff; }
+  #admin-dashboard-view .shf-admin-form .shf-form-wide { grid-column:1/-1; }
+  #admin-dashboard-view .shf-policy-table { width:100%; border-collapse:collapse; margin-top:16px; }
+  #admin-dashboard-view .shf-policy-table th,#admin-dashboard-view .shf-policy-table td { padding:10px; border-bottom:1px solid #E4EBE5; text-align:right; }
+  #admin-dashboard-view .shf-policy-table th { color:#fff; background:#087D4B; }
+  @media(max-width:899px) { #admin-dashboard-view .shf-overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:560px) { #admin-dashboard-view .shf-adm-main { padding:12px; } #admin-dashboard-view .shf-overview-grid { grid-template-columns:1fr 1fr; gap:9px; } #admin-dashboard-view .shf-stat-card { padding:12px; } #admin-dashboard-view .shf-admin-form { grid-template-columns:1fr; } #admin-dashboard-view .shf-admin-form .shf-form-wide { grid-column:1; } }
+  #shfLectureNotes .shf-tasks { margin-top:18px; padding-top:14px; border-top:1px solid #E4EBE5; }
+  #shfLectureNotes .shf-tasks h4 { color:#087D4B; margin-bottom:9px; }
+  #shfLectureNotes #shfTaskForm { display:flex; gap:8px; }
+  #shfLectureNotes #shfTaskForm input { flex:1; min-width:0; }
+  #shfLectureNotes #shfTaskForm button { background:#2878D0; color:#fff; border:1px solid #2878D0; }
+  #shfLectureNotes .shf-task-list { display:grid; gap:6px; margin-top:9px; }
+  #shfLectureNotes .shf-task-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:#F3F7F3; border-radius:9px; }
+  #shfLectureNotes .shf-task-row.done span { text-decoration:line-through; color:#758078; }
+  #shfLectureNotes .shf-task-row button { min-height:34px; padding:4px 9px; font-size:12px; background:#fff; color:#087D4B; border:1px solid #DCE8DE; }
+  @media(max-width:560px) { #shfLectureNotes #shfTaskForm { flex-direction:column; } }
+</style>
+<script id="shf-admin-features-v2">
+(function(){
+  var api=function(p){return window.shfAdminApi?window.shfAdminApi(p):Promise.resolve(null);};
+  var esc=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});};
+  var box=function(){return document.getElementById("adminBody");};
+  window.shfAdmOverview=async function(){var b=box();b.innerHTML='<p>جاري تحميل ملخص المنصة…</p>';var r=await api({action:"adminOverview"});if(!r||r.type!=="ok"){b.innerHTML='<h2>ملخص المنصة</h2><p>تعذر تحميل البيانات. تحقق من الاتصال ثم أعد المحاولة.</p><button class="btn-submit" onclick="shfAdmOverview()">إعادة المحاولة</button>';return;}var d=r.data;b.innerHTML='<div class="shf-overview-head"><div><h2>أهلًا بك في لوحة إدارة المنصة</h2><p>ملخص حقيقي من قاعدة البيانات وتنبيهات الإدارة.</p></div><button class="btn-submit" type="button" onclick="loadAdminList()">إدارة المحاضرات</button></div><div class="shf-overview-grid"><article class="shf-stat-card" data-tone="green"><small>إجمالي الطلاب</small><strong>'+Number(d.students||0).toLocaleString("ar")+'</strong></article><article class="shf-stat-card" data-tone="blue"><small>الطلاب النشطون</small><strong>'+Number(d.activeStudents||0).toLocaleString("ar")+'</strong></article><article class="shf-stat-card" data-tone="gold"><small>اشتراكات الكورسات</small><strong>'+Number(d.activeSubscriptions||0).toLocaleString("ar")+'</strong></article><article class="shf-stat-card" data-tone="purple"><small>الكورسات المتاحة</small><strong>'+Number(d.courseCount||0).toLocaleString("ar")+'</strong></article><article class="shf-stat-card" data-tone="gold"><small>طلاب بلا اشتراك فعّال</small><strong>'+Number(d.inactiveStudents||0).toLocaleString("ar")+'</strong></article><article class="shf-stat-card" data-tone="blue"><small>تنبيهات غير مقروءة</small><strong>'+Number(d.unseenAlerts||0).toLocaleString("ar")+'</strong></article></div><section class="shf-overview-section"><h3>آخر العمليات الإدارية</h3><div class="shf-activity-list">'+((d.recent||[]).length?(d.recent||[]).map(function(x){return '<div class="shf-activity-row"><span>'+esc(x.action)+' · '+esc(x.target_type||"المنصة")+'</span><small>'+esc(x.created_at)+' — '+(x.outcome==="success"?"نجحت":"لم تكتمل")+'</small></div>';}).join(""):'<p class="shf-note-empty">سيظهر سجل العمليات بعد تنفيذ إجراءات إدارية مسجلة.</p>')+'</div></section>';};
+  window.shfAdmFeatureCenter=async function(){var b=box();b.innerHTML='<h2>التحكم في خصائص المنصة</h2><p>تُطبّق الإعدادات بالترتيب: المنصة، الصف، الكورس، المجموعة، ثم الطالب.</p><form id="shfPolicyForm" class="shf-admin-form"><label>الميزة<select name="feature"><option value="student_notes">ملاحظات المحاضرات</option><option value="student_tasks">مهام الدراسة</option></select></label><label>نطاق التطبيق<select name="scopeType"><option value="platform">كل المنصة</option><option value="grade">صف دراسي</option><option value="course">كورس</option><option value="group">مجموعة</option><option value="student">طالب</option></select></label><label>معرّف النطاق<input name="scopeId" placeholder="اتركه فارغًا عند اختيار المنصة"></label><label>الحالة<select name="enabled"><option value="1">مفعّلة</option><option value="0">متوقفة</option></select></label><label>أقصى عدد ملاحظات<input name="maxNotes" type="number" min="1" max="5000" value="200"></label><label>أقصى طول للملاحظة<input name="maxChars" type="number" min="100" max="10000" value="5000"></label><label>الحد الأقصى لمهام الطالب<input name="maxTasks" type="number" min="1" max="1000" value="200"></label><button class="btn-submit shf-form-wide" type="submit">حفظ إعداد الميزة</button></form><p id="shfPolicyMsg" aria-live="polite"></p><div id="shfPolicyRows"></div><form id="shfPolicyCheck" class="shf-admin-form"><label>تحقق من الإعداد الفعلي لطالب<input name="phone" inputmode="tel" required placeholder="رقم الطالب"></label><label>الميزة<select name="feature"><option value="student_notes">ملاحظات المحاضرات</option><option value="student_tasks">مهام الدراسة</option></select></label><button type="submit">عرض الإعداد المطبق</button><p id="shfEffectiveResult" class="shf-form-wide" aria-live="polite"></p></form><hr><h3>مجموعات الطلاب</h3><form id="shfGroupForm" class="shf-admin-form"><label>اسم المجموعة<input name="name" required maxlength="80"></label><label>الصف (اختياري)<input name="grade" maxlength="20"></label><button class="btn-submit shf-form-wide" type="submit">إنشاء المجموعة</button></form><div id="shfGroupRows"></div><form id="shfGroupAssignForm" class="shf-admin-form"><label>المجموعة<select name="groupId" id="shfGroupPick"></select></label><label>هاتف الطالب<input name="phone" inputmode="tel" required></label><label>الإجراء<select name="remove"><option value="0">إضافة للمجموعة</option><option value="1">إزالة من المجموعة</option></select></label><button type="submit">تحديث عضوية الطالب</button></form>';
+    var r=await api({action:"adminFeaturePolicies"});if(r&&r.type==="ok"){document.getElementById("shfPolicyRows").innerHTML='<table class="shf-policy-table"><thead><tr><th>الميزة</th><th>النطاق</th><th>المعرّف</th><th>الحالة</th><th>آخر تعديل</th></tr></thead><tbody>'+r.data.policies.map(function(x){return '<tr><td>'+esc(x.feature)+'</td><td>'+esc(x.scope_type)+'</td><td>'+esc(x.scope_id||"المنصة")+'</td><td>'+(x.enabled?"مفعّلة":"متوقفة")+'</td><td>'+esc(x.updated_at)+'</td></tr>';}).join("")+'</tbody></table>';}var g=await api({action:"adminGroups"});if(g&&g.type==="ok"){document.getElementById("shfGroupRows").innerHTML='<p>المجموعات: '+g.data.groups.map(function(x){return esc(x.name)+" ("+Number(x.members)+") — "+esc(x.id);}).join(" · ")+'</p>';document.getElementById("shfGroupPick").innerHTML=g.data.groups.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>';}).join("");}document.getElementById("shfPolicyCheck").onsubmit=async function(e){e.preventDefault();var f=new FormData(e.currentTarget),z=await api({action:"adminFeatureEffective",phone:f.get("phone"),feature:f.get("feature")}),o=document.getElementById("shfEffectiveResult");o.textContent=z&&z.type==="ok"?"الحالة: "+(z.data.effective.enabled?"مفعلة":"متوقفة")+"؛ مصدرها: "+z.data.effective.source+"؛ الحدود: "+JSON.stringify(z.data.effective.config):z&&z.message||"تعذر الفحص.";};document.getElementById("shfGroupAssignForm").onsubmit=async function(e){e.preventDefault();var f=new FormData(e.currentTarget),z=await api({action:"adminGroupAssign",phone:f.get("phone"),groupId:f.get("groupId"),remove:f.get("remove")==="1"});alert(z&&z.type==="ok"?"تم تحديث عضوية المجموعة.":(z&&z.message||"تعذر تحديث العضوية."));window.shfAdmFeatureCenter();};var pf=document.getElementById("shfPolicyForm");pf.onsubmit=async function(e){e.preventDefault();var f=new FormData(pf),cfg={};if(f.get("feature")==="student_notes")cfg={maxNotes:Number(f.get("maxNotes")),maxChars:Number(f.get("maxChars"))};else cfg={maxTasks:Number(f.get("maxTasks"))};var z=await api({action:"adminFeaturePolicySave",feature:f.get("feature"),scopeType:f.get("scopeType"),scopeId:f.get("scopeId"),enabled:f.get("enabled")==="1",config:cfg});document.getElementById("shfPolicyMsg").textContent=z&&z.type==="ok"?"تم حفظ الإعداد.":(z&&z.message||"تعذر الحفظ.");window.shfAdmFeatureCenter();};document.getElementById("shfGroupForm").onsubmit=async function(e){e.preventDefault();var f=new FormData(e.currentTarget),z=await api({action:"adminGroupSave",name:f.get("name"),grade:f.get("grade")});if(z&&z.type==="ok")window.shfAdmFeatureCenter();else alert(z&&z.message||"تعذر إنشاء المجموعة.");};};
+  window.shfAdmAudit=async function(){var b=box();b.innerHTML='<h2>سجل العمليات الإدارية</h2><p>لا يسجل هذا السجل كلمات مرور أو رموز جلسات.</p><p>جاري التحميل…</p>';var r=await api({action:"adminAuditList"});if(!r||r.type!=="ok"){b.innerHTML='<h2>سجل العمليات الإدارية</h2><p>تعذر تحميل السجل.</p>';return;}b.innerHTML='<h2>سجل العمليات الإدارية</h2><table class="shf-policy-table"><thead><tr><th>الإجراء</th><th>العنصر</th><th>النتيجة</th><th>الوقت</th></tr></thead><tbody>'+r.data.rows.map(function(x){return '<tr><td>'+esc(x.action)+'</td><td>'+esc(x.target_type||"المنصة")+'</td><td>'+(x.outcome==="success"?"نجح":"فشل")+'</td><td>'+esc(x.created_at)+'</td></tr>';}).join("")+'</tbody></table>';};
+  var tf=document.getElementById("shfTaskForm"),tl=document.getElementById("shfTaskList");
+  function tctx(){return window.shfLectureContext?window.shfLectureContext():{};}
+  function tesc(v){return esc(v);}
+  async function tload(){if(!tl||!window.shfFeatureApi)return;var c=tctx();if(!c.lectureId)return;var r=await window.shfFeatureApi({action:"studentTasksList",lectureId:c.lectureId});if(!r||r.type!=="ok"){tl.textContent=r&&r.message||"تعذر تحميل المهام.";return;}tl.innerHTML=(r.data.tasks||[]).length?(r.data.tasks||[]).map(function(t){return '<div class="shf-task-row '+(t.done?"done":"")+'" data-task="'+tesc(t.id)+'"><span>'+tesc(t.title)+'</span><div><button type="button" data-task-action="toggle">'+(t.done?"إعادة فتح":"تمت")+'</button> <button type="button" data-task-action="delete">حذف</button></div></div>';}).join(""):'<p class="shf-note-empty">لا توجد مهام لهذه المحاضرة.</p>';}
+  if(tf)tf.addEventListener("submit",async function(e){e.preventDefault();var c=tctx(),input=document.getElementById("shfTaskTitle");if(!input.value.trim()||!c.lectureId)return;var r=await window.shfFeatureApi({action:"studentTaskSave",lectureId:c.lectureId,title:input.value.trim()});if(r&&r.type==="ok"){input.value="";tload();}else alert(r&&r.message||"تعذر حفظ المهمة.");});
+  if(tl)tl.addEventListener("click",async function(e){var b=e.target.closest("button[data-task-action]"),row=b&&b.closest("[data-task]");if(!row)return;var c=tctx(),r;if(b.dataset.taskAction==="delete"){if(!confirm("هل تريد حذف المهمة؟"))return;r=await window.shfFeatureApi({action:"studentTaskDelete",id:row.dataset.task});}else{var label=row.querySelector("span").textContent;r=await window.shfFeatureApi({action:"studentTaskSave",id:row.dataset.task,title:label,done:!row.classList.contains("done")});}if(r&&r.type==="ok")tload();});
+  var ov=document.getElementById("pvOverlay");if(ov)new MutationObserver(function(){if(ov.classList.contains("active"))setTimeout(tload,50);}).observe(ov,{attributes:true,attributeFilter:["class"]});
+})();
+</script>
 </body>
 </html>
