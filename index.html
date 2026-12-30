@@ -3936,7 +3936,7 @@ fit()})();
     // ======================= الجلسة الدائمة (محلية فقط) =======================
     // بيانات الطالب تبقى محفوظة في المتصفح، ولا يُسجَّل الخروج إلا بضغط زر "تسجيل الخروج".
     function clearSession() {
-      try { localStorage.removeItem("shafeei_student"); localStorage.removeItem("shafeei_session"); } catch (_) {}
+      try { localStorage.removeItem("shafeei_student"); localStorage.removeItem("shafeei_session"); localStorage.removeItem("shafeei_chat_guest"); } catch (_) {}
       try { Object.keys(localStorage).filter((k) => /^(shafeei_qt_|quiz_state_|shafeei_exams_)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (_) {}
     }
     function mergeUser(u) {
@@ -10060,8 +10060,11 @@ const CHAT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxzDIUk3j5UerYn
 const CHAT_DEPTS = [["sheikh", "استفسار علمي (الشيخ)"], ["tech", "مشكلة تقنية (الدعم الفني)"]];
 const chatDeptName = (d) => (CHAT_DEPTS.find((x) => x[0] === d) || [0, "الدعم"])[1];
 let chatOpen = false, chatDept = "sheikh", chatMsgs = [], chatAfter = 0, chatPolling = false, chatLoopOn = false, chatSeen = {}, chatAuthErr = "", chatAuthBusy = false;
-const chatPh = () => normalizePhone((currentStudent && currentStudent.phone) || "");
-const chatTokKey = () => "shafeei_chat_tok_" + chatPh();
+let chatGuest = null, chatStep = {}, chatFaq = false;
+try { chatGuest = JSON.parse(localStorage.getItem("shafeei_chat_guest") || "null"); } catch (_) {}
+const chatPh = () => normalizePhone((chatGuest && chatGuest.phone) || "");
+const chatWho = () => ({ studentPhone: chatPh(), gid: chatGuest ? chatGuest.gid : "", profile: chatGuest });
+const chatTokKey = () => "shafeei_chat_g_tok_" + chatPh();
 const chatSeenKey = () => "shafeei_chat_seen_" + chatPh();
 function chatTok() { try { return localStorage.getItem(chatTokKey()) || ""; } catch (_) { return ""; } }
 function chatSetTok(t) { try { t ? localStorage.setItem(chatTokKey(), t) : localStorage.removeItem(chatTokKey()); } catch (_) {} }
@@ -10186,7 +10189,7 @@ async function chatFetchMedia(m) {
   if (chatMediaUrl[key]) return chatMediaUrl[key];
   if (chatMediaBusy[key]) return chatMediaBusy[key];
   chatMediaBusy[key] = (async () => {
-    const r = await callScript(CHAT_SCRIPT_URL, { action: "chatMedia", studentPhone: currentStudent.phone, token: chatTok(), id: m.id });
+    const r = await callScript(CHAT_SCRIPT_URL, { action: "chatMedia", ...chatWho(), token: chatTok(), id: m.id });
     if (r.type !== "ok" || !r.data.data) throw new Error(r.type === "fail" ? (r.message || "تعذر تحميل الملف") : "مفيش اتصال");
     const bin = atob(r.data.data), u8 = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
@@ -10287,12 +10290,10 @@ function buildChat() {
   chatPrevRender();
 }
 function openChat() {
-  if (!currentStudent) { openAuth(openChat); return; }
-  if (typeof chatAllowed === "function" && !chatAllowed()) { try { showNotifToast("🔒 الشات متاح للطلاب المشتركين فقط", "system"); } catch (_) {} return; }
-  buildChat(); chatLoadSeen();
+  buildChat(); chatSync(); chatLoadSeen();
   document.getElementById("chatPanel").hidden = false; chatOpen = true; document.body.classList.add("chat-open");
   renderChat();
-  if (CHAT_SCRIPT_URL) { if (chatTok()) chatPollNow(); else if (sessionCreds && sessionCreds.password) chatDoAuth(sessionCreds.password); }
+  if (chatTok()) chatPollNow(); else if (chatGuest) chatDoAuth();
   startChatLoop();
   setTimeout(() => { const i = document.getElementById("chInput"); if (i && window.matchMedia("(pointer:fine)").matches) i.focus(); }, 80);
 }
@@ -10305,8 +10306,9 @@ function renderChat() {
   CHAT_DEPTS.forEach((d) => {
     const b = chatEl("button", "ch-tab" + (d[0] === chatDept ? " on" : ""), d[1]); b.type = "button";
     const u = chatUnread(d[0]); if (u && d[0] !== chatDept) b.appendChild(chatEl("i", "", String(u)));
-    b.onclick = () => { chatDept = d[0]; renderChat(); }; tabs.appendChild(b);
+    b.onclick = () => { chatDept = d[0]; chatFaq = false; renderChat(); }; tabs.appendChild(b);
   });
+  const fq = chatEl("button", "ch-tab" + (chatFaq ? " on" : ""), "أسئلة شائعة"); fq.type = "button"; fq.onclick = () => { chatFaq = true; renderChat(); }; tabs.appendChild(fq);
   // الرسائل — بنعيد البناء بس لو فيه تغيير فعلي (عشان مشغّل الصوت ما يتقطعش كل 5 ثواني)
   const box = document.getElementById("chMsgs");
   const list = chatMsgs.filter((m) => m.dept === chatDept).sort((a, b) => a.t - b.t);
@@ -10329,21 +10331,22 @@ function renderChat() {
   });
   if (nearEnd || list.some((m) => m.pending)) box.scrollTop = box.scrollHeight;
   }
-  // وضع الإدخال أو التفعيل
-  const needAuth = CHAT_SCRIPT_URL && !chatTok(), auth = document.getElementById("chAuth"), foot = document.getElementById("chFoot");
-  foot.style.display = (!CHAT_SCRIPT_URL || needAuth) ? "none" : "flex";
-  auth.style.display = needAuth ? "block" : "none";
-  if (needAuth && !auth.firstChild) {
-    auth.appendChild(chatEl("div", "", "عشان نفعّل الشات على جهازك، اكتب كلمة السر بتاعتك (مرة واحدة بس):"));
-    const pw = chatEl("input"); pw.type = "password"; pw.id = "chPw"; pw.placeholder = "كلمة السر"; pw.autocomplete = "current-password";
-    pw.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); chatDoAuth(pw.value); } });
-    const er = chatEl("div", "ch-err"); er.id = "chErr";
-    const go = chatEl("button", "ch-send", "تفعيل الشات"); go.type = "button"; go.id = "chGo"; go.style.width = "100%"; go.onclick = () => chatDoAuth(pw.value);
-    auth.appendChild(pw); auth.appendChild(er); auth.appendChild(go);
+  const auth = document.getElementById("chAuth"), foot = document.getElementById("chFoot"), needAuth = !chatTok();
+  foot.style.display = needAuth || chatFaq ? "none" : "flex";
+  auth.style.display = needAuth && !chatFaq ? "block" : "none";
+  if (chatFaq) {
+    box.textContent = ""; chatLastSig = "";
+    CHAT_FAQ.forEach((f) => { const q = chatEl("details", "ch-b st"); q.appendChild(chatEl("summary", "", f[0])); q.appendChild(chatEl("div", "", f[1])); box.appendChild(q); });
+    chatBadge(); return;
   }
-  if (!needAuth) auth.textContent = "";
-  const er2 = document.getElementById("chErr"); if (er2) er2.textContent = chatAuthErr;
-  const go2 = document.getElementById("chGo"); if (go2) { go2.disabled = chatAuthBusy; go2.textContent = chatAuthBusy ? "جاري التفعيل…" : "تفعيل الشات"; }
+  if (needAuth) { chatLastSig = ""; chatIntro(box, auth); return; }
+  auth.textContent = "";
+  if (chatGuest && !box.querySelector(".ch-me-card")) {
+    const card = chatEl("div", "ch-b st ch-me-card", "بياناتك:\n" + chatGuest.name + "\n" + chatGuest.phone + "\n" + (chatGuest.grade || "—") + "\n" + chatGuest.course);
+    card.style.whiteSpace = "pre-line";
+    const ed = chatEl("button", "ch-retry", "مش أنا / تعديل"); ed.type = "button"; ed.onclick = () => { chatReset(); renderChat(); };
+    card.appendChild(chatEl("br")); card.appendChild(ed); box.insertBefore(card, box.firstChild);
+  }
   // اعتبر رسائل التاب الحالي مقروءة لو الشات مفتوح
   if (chatOpen && chatUnread(chatDept)) { chatSeen[chatDept] = Date.now() + 1; chatSaveSeen(); }
   chatBadge();
@@ -10356,15 +10359,75 @@ function chatBadge() {
   });
 }
 
-async function chatDoAuth(pw) {
-  pw = String(pw || "").trim();
-  if (!pw) { chatAuthErr = "اكتب كلمة السر"; renderChat(); return; }
-  if (chatAuthBusy) return;
+async function chatDoAuth() {
+  if (chatAuthBusy || !chatGuest) return;
   chatAuthBusy = true; chatAuthErr = ""; renderChat();
-  const r = await callScript(CHAT_SCRIPT_URL, { action: "chatAuth", studentPhone: currentStudent.phone, studentPassword: pw, deviceId: getDeviceId() });
+  const r = await callScript(CHAT_SCRIPT_URL, Object.assign({ action: "chatAuth" }, chatWho()));
   chatAuthBusy = false;
-  if (r.type === "ok" && r.data.token) { chatSetTok(r.data.token); chatAuthErr = ""; chatAfter = 0; renderChat(); chatPollNow(); }
-  else { chatAuthErr = r.type === "fail" ? (r.message || "تعذر التفعيل") : "مفيش اتصال، جرّب تاني"; renderChat(); }
+  if (r.type === "ok" && r.data.token) { chatSetTok(r.data.token); chatAfter = 0; chatLoadSeen(); renderChat(); chatPollNow(); }
+  else { chatAuthErr = r.type === "fail" ? (r.message || "تعذر فتح المحادثة") : "مفيش اتصال، جرّب تاني"; renderChat(); }
+}
+/* ---------- أسئلة التعريف (من غير كلمة سر) ---------- */
+const CHAT_FAQ = [
+  ["إزاي أشترك في كورس الترم الأول؟", "محتاج كود تفعيل. ابعتلنا في الدعم الفني وهنساعدك."],
+  ["إزاي أشترك في المراجعة النهائية؟", "اشتراكها مجاني من صفحة الكورسات بعد ما تعمل حساب."],
+  ["نسيت كلمة سر المنصة", "من صفحة تسجيل الدخول اضغط «نسيت كلمة السر» واسترجعها بالإيميل."]
+];
+function chatSaveGuest(d) {
+  let gid = "";
+  crypto.getRandomValues(new Uint8Array(32)).forEach((x) => { gid += (x % 36).toString(36); });
+  chatGuest = { name: d.name, phone: d.phone, grade: d.grade, course: d.course, gid: gid };
+  try { localStorage.setItem("shafeei_chat_guest", JSON.stringify(chatGuest)); } catch (_) {}
+  chatSetTok(""); chatDoAuth();
+}
+function chatReset() {
+  chatSetTok(""); chatGuest = null; chatStep = {}; chatMsgs = []; chatAfter = 0; chatLastSig = ""; chatAuthErr = "";
+  try { localStorage.removeItem("shafeei_chat_guest"); } catch (_) {}
+}
+function chatSync() {   // طالب مسجّل دخول: بياناته من المنصة من غير أسئلة
+  const u = currentStudent;
+  if (!u || u.isAdmin || !u.phone || !u.name) return;
+  if (chatGuest && chatPh() === normalizePhone(u.phone)) return;
+  chatReset();
+  const mine = COURSES.filter((x) => { try { return x.isActive(u); } catch (_) { return false; } }).map((x) => x.title);
+  chatSaveGuest({ name: u.name, phone: normalizePhone(u.phone), grade: u.grade ? gradeLabel(u.grade) : "", course: mine.join("، ") || "غير مشترك" });
+}
+function chatIntro(box, auth) {
+  const d = chatStep, say = (t, me) => box.appendChild(chatEl("div", "ch-b " + (me ? "me" : "st"), t));
+  const chips = (list, pick) => list.forEach((x) => {
+    const b = chatEl("button", "ch-send", x[1]); b.type = "button"; b.style.cssText = "width:100%;margin-top:6px";
+    b.onclick = () => { pick(x); renderChat(); }; auth.appendChild(b);
+  });
+  box.textContent = ""; auth.textContent = "";
+  say("أهلاً بيك في منصة الشافعي الصغير 🌿\nعرّفنا بنفسك علشان نساعدك.");
+  if (chatGuest) {   // البيانات اتكتبت ومستنيين الاتصال
+    say(chatAuthBusy ? "ثانية واحدة…" : chatAuthErr || "اضغط للمتابعة");
+    if (!chatAuthBusy) chips([["go", "إعادة المحاولة"]], () => chatDoAuth());
+    return;
+  }
+  say("اكتب اسمك ثلاثي.");
+  if (d.name) { say(d.name, 1); say("اكتب رقم موبايلك."); }
+  if (d.phone) { say(d.phone, 1); say("إنت في سنة كام؟"); }
+  if (d.gid) { say(d.grade, 1); say("مشترك في إيه؟"); }
+  if (d.err) say(d.err);
+  if (!d.phone) {
+    const inp = chatEl("input"); inp.id = "chPw"; inp.type = "text"; inp.maxLength = 80;
+    inp.placeholder = d.name ? "01xxxxxxxxx" : "الاسم ثلاثي"; inp.inputMode = d.name ? "tel" : "text";
+    const next = () => {
+      const v = inp.value.trim(); d.err = "";
+      if (!d.name) { if (v.split(/\s+/).length < 3) d.err = "محتاج الاسم ثلاثي لو سمحت."; else d.name = v; }
+      else { const p = normalizePhone(v); if (!/^01[0125]\d{8}$/.test(p)) d.err = "الرقم لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015."; else d.phone = p; }
+      renderChat(); const n = document.getElementById("chPw"); if (n) n.focus();
+    };
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); next(); } });
+    const go = chatEl("button", "ch-send", "التالي"); go.type = "button"; go.style.width = "100%"; go.onclick = next;
+    auth.appendChild(inp); auth.appendChild(go);
+  } else if (!d.gid) chips(["1", "2", "3"].map((g) => [g, gradeLabel(g)]), (x) => { d.gid = x[0]; d.grade = x[1]; });
+  else {
+    const ids = gradeCourseIds(d.gid);
+    chips(COURSES.filter((x) => ids.indexOf(x.id) >= 0).map((x) => [x.id, x.title]).concat([["", "لسه مش مشترك"]]), (x) => chatSaveGuest({ name: d.name, phone: d.phone, grade: d.grade, course: x[1] }));
+  }
+  box.scrollTop = box.scrollHeight;
 }
 async function chatSend(retryCid) {
   const ta = document.getElementById("chInput"); if (!ta || !CHAT_SCRIPT_URL || !chatTok() || chatRec) return;
@@ -10381,7 +10444,7 @@ async function chatSend(retryCid) {
     chatMsgs.push(m); ta.value = ""; ta.style.height = "auto"; chatPrevRender();
   }
   renderChat();
-  const payload = { action: "chatSend", studentPhone: currentStudent.phone, token: chatTok(), dept: m.dept, text: m.text, cid: m.cid, msgType: m.type || "text" };
+  const payload = { action: "chatSend", ...chatWho(), token: chatTok(), dept: m.dept, text: m.text, cid: m.cid, msgType: m.type || "text" };
   if (payload.msgType !== "text") {
     try {
       if (!m.blob) throw new Error("no blob");
@@ -10401,9 +10464,9 @@ async function chatSend(retryCid) {
 const chatRetry = (id) => chatSend(id);
 
 async function chatPollNow() {
-  if (chatPolling || !CHAT_SCRIPT_URL || !currentStudent || !chatTok()) return;
+  if (chatPolling || !CHAT_SCRIPT_URL || !chatPh() || !chatTok()) return;
   chatPolling = true;
-  const r = await callScript(CHAT_SCRIPT_URL, { action: "chatPoll", studentPhone: currentStudent.phone, token: chatTok(), after: chatAfter });
+  const r = await callScript(CHAT_SCRIPT_URL, { action: "chatPoll", ...chatWho(), token: chatTok(), after: chatAfter });
   chatPolling = false;
   if (r.type === "ok") {
     const had = chatUnread(), incoming = r.data.messages || [];
@@ -10422,7 +10485,7 @@ function startChatLoop() {
   if (chatLoopOn) return; chatLoopOn = true;
   (function tick() { setTimeout(async () => { if (!document.hidden) { try { await chatPollNow(); } catch (_) {} } tick(); }, chatOpen ? 5000 : 45000); })();
 }
-setInterval(() => { if (!chatLoopOn && CHAT_SCRIPT_URL && currentStudent && chatTok()) { chatLoadSeen(); startChatLoop(); chatPollNow(); } }, 4000);
+setInterval(() => { if (!chatLoopOn && CHAT_SCRIPT_URL && chatPh() && chatTok()) { chatLoadSeen(); startChatLoop(); chatPollNow(); } }, 4000);
 </script>
 
 <style id="chatMediaCss">
@@ -10473,7 +10536,7 @@ body.chat-open #chatFab{display:none}
 // الشات متاح فقط لمن سجّل دخوله وهو مشترك في كورس واحد على الأقل (غيّر القيمة لـ false لو عايزه لكل من سجّل دخول)
 const CHAT_REQUIRE_SUB = true;
 function chatAllowed() {
-  if (!currentStudent) return false;
+  return true; // الشات مفتوح للكل من غير اشتراك
   if (!CHAT_REQUIRE_SUB || currentStudent.isAdmin) return true;
   return COURSES.some((c) => { try { return !!c.isActive(currentStudent); } catch (_) { return false; } });
 }
@@ -18472,6 +18535,117 @@ html body .lc-row .lc-more .ld-hasbar{margin-bottom:0!important;border-radius:12
 html body #trkWatchBtn#trkWatchBtn{display:block;width:max-content!important;max-width:100%;margin:12px auto!important;padding:8px 18px!important;min-height:0!important;font-size:13px!important;border-radius:999px!important}
 html body .pv-overlay.pv-full #trkWatchBtn#trkWatchBtn{display:none}
 @media (orientation:landscape) and (max-height:520px){html body #trkWatchBtn#trkWatchBtn{display:none}}
+</style>
+<!-- --- START CHAT SKIN --- -->
+<style id="chSkin">
+html body #chatPanel#chatPanel{--c:#4f2d27;position:fixed!important;left:14px!important;right:auto!important;top:auto!important;bottom:84px!important;width:min(360px,calc(100vw - 28px))!important;height:min(620px,calc(100dvh - 100px))!important;max-height:none!important;background:#fff!important;border:0!important;border-radius:14px!important;box-shadow:0 8px 40px rgba(0,0,0,.28)!important;overflow:hidden!important;display:flex;flex-direction:column;direction:rtl;z-index:2147480000!important;color:#222!important;padding:0!important}
+html body #chatPanel#chatPanel[hidden]{display:none!important}
+html body #chatPanel#chatPanel *{box-shadow:none;text-shadow:none;animation:none!important}
+html body #chatPanel#chatPanel .ch-head{background:var(--c)!important;color:#fff!important;display:flex!important;align-items:center;gap:10px;padding:14px 16px!important;border:0!important;min-height:58px;justify-content:flex-start!important}
+html body #chatPanel#chatPanel .ch-head b{color:#fff!important;font-size:16px;line-height:1.4;display:block}
+html body #chatPanel#chatPanel .ch-head small{display:block;color:#fff;opacity:.85;font-size:12px;font-weight:400}
+html body #chatPanel#chatPanel .ch-head .ch-x{display:none!important}
+html body #chatPanel#chatPanel .zb-back{background:none!important;border:0!important;color:#fff!important;font-size:26px;cursor:pointer;padding:0 4px}
+html body #chatPanel#chatPanel .zb-av{width:38px;height:38px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+html body #chatPanel#chatPanel .ch-tabs{display:flex!important;gap:6px;padding:8px 10px!important;background:#fff!important;border-bottom:1px solid #eee!important}
+html body #chatPanel#chatPanel .ch-tab{flex:1;background:#fff!important;color:var(--c)!important;border:1px solid #d9cdca!important;border-radius:20px!important;padding:6px 8px!important;font-size:12.5px!important;min-height:0!important}
+html body #chatPanel#chatPanel .ch-tab.on{background:var(--c)!important;color:#fff!important}
+html body #chatPanel#chatPanel .ch-msgs{flex:1!important;min-height:0;overflow-y:auto!important;background:#fff!important;background-image:none!important;padding:14px!important;display:flex;flex-direction:column;gap:10px}
+html body #chatPanel#chatPanel .ch-b{flex:none;background:#f6f4f4!important;color:#222!important;border:0!important;border-radius:4px 14px 14px 14px!important;padding:10px 13px!important;max-width:85%!important;width:fit-content;align-self:flex-start!important;margin:0!important;line-height:1.8;white-space:pre-line;font-size:14px}
+html body #chatPanel#chatPanel .ch-b.me{align-self:flex-end!important;background:#f1e9e7!important;border-radius:14px 4px 14px 14px!important}
+html body #chatPanel#chatPanel .ch-b small{color:#999!important}
+html body #chatPanel#chatPanel .ch-auth{background:#fff!important;border-top:1px solid #eee!important;padding:10px 14px!important;max-height:45%;overflow-y:auto}
+html body #chatPanel#chatPanel .ch-auth input{width:100%;box-sizing:border-box;border:0!important;border-bottom:1px solid #ddd!important;border-radius:0!important;padding:10px 4px!important;font-size:16px;background:#fff!important;color:#222!important;margin:0 0 8px!important}
+html body #chatPanel#chatPanel .ch-auth .ch-send{display:block;width:auto!important;min-width:60%;margin:6px auto 0!important;background:#fff!important;color:var(--c)!important;border:1px solid var(--c)!important;border-radius:22px!important;padding:8px 18px!important}
+html body #chatPanel#chatPanel .ch-foot{background:#fff!important;border-top:1px solid #eee!important;padding:8px!important}
+html body #chatPanel#chatPanel .ch-foot textarea{border:0!important;background:#fff!important;color:#222!important}
+html body #chatPanel#chatPanel .ch-foot .ch-ic{background:#fff!important;color:var(--c)!important;border:0!important}
+html body #chatPanel#chatPanel .ch-foot .ch-send{background:var(--c)!important;color:#fff!important;border:0!important;border-radius:20px!important}
+html body #chatPanel#chatPanel .zb-page{display:none;flex:1;min-height:0;overflow-y:auto;background:#fff}
+html body #chatPanel#chatPanel .zb-hero{background:var(--c);color:#fff;padding:52px 22px 60px;text-align:right}
+html body #chatPanel#chatPanel .zb-hero b{display:block;font-size:30px;color:#fff}
+html body #chatPanel#chatPanel .zb-card{display:block;margin:12px 16px;background:#fff;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,.14)!important;overflow:hidden}
+html body #chatPanel#chatPanel .zb-hero+.zb-card{margin-top:-38px}
+html body #chatPanel#chatPanel .zb-row{display:flex;gap:12px;align-items:center;width:100%;box-sizing:border-box;background:#fff;border:0;border-bottom:1px solid #eee;padding:14px 16px;font:inherit;color:#222;text-align:right;cursor:pointer}
+html body #chatPanel#chatPanel .zb-card h4{margin:0;padding:12px 16px;border-bottom:1px solid #eee;font-size:14px;color:#222}
+html body #chatPanel#chatPanel details.zb-row{display:block;line-height:1.8}
+html body #chatPanel#chatPanel .zb-new{display:block;margin:24px auto;background:var(--c);color:#fff;border:0;border-radius:6px;padding:10px 20px;font:inherit;cursor:pointer}
+html body #chatPanel#chatPanel .zb-nav{display:flex;border-top:1px solid #eee;background:#fff;flex:none}
+html body #chatPanel#chatPanel .zb-nav button{flex:1;background:#fff;border:0;border-bottom:3px solid transparent;padding:8px 2px;font:inherit;font-size:12px;color:#888;cursor:pointer}
+html body #chatPanel#chatPanel .zb-nav button span{display:block;font-size:19px;filter:grayscale(1)}
+html body #chatPanel#chatPanel .zb-nav button.on{color:var(--c);border-bottom-color:var(--c);font-weight:700}
+html body #chatPanel#chatPanel[data-v="home"] .ch-head{display:none!important}
+html body #chatPanel#chatPanel .ch-retry{color:var(--c)!important;background:none!important;border:0!important}
+#chatPanel:not([data-v="chat"]) :is(.ch-tabs,.ch-msgs,.ch-prev,.ch-foot,.ch-auth){display:none!important}
+#chatPanel:not([data-v="chat"]) .zb-page{display:block!important}
+#chatPanel[data-v="chat"] .zb-nav{display:none!important}
+#zbClose{display:none;position:fixed;left:14px;bottom:14px;width:58px;height:58px;border-radius:50%;border:0;background:#4f2d27;color:#fff;font-size:24px;z-index:2147480001;cursor:pointer}
+body.chat-open #zbClose{display:block}
+</style>
+<script id="chSkinJs">
+(function () {
+  var NAME = "منصة الشافعي الصغير", view = "home";
+  var x = document.createElement("button"); x.id = "zbClose"; x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "إغلاق الشات"); x.onclick = closeChat; document.body.appendChild(x);
+  function btn(cls, text, fn) { var b = chatEl("button", cls, text); b.type = "button"; b.onclick = fn; return b; }
+  function card(title) { var c = chatEl("div", "zb-card"); if (title) c.appendChild(chatEl("h4", "", title)); return c; }
+  function row(text, fn) { return btn("zb-row", text, fn); }
+  function faqCard(title, list) {
+    var c = card(title);
+    list.forEach(function (f) { var d = chatEl("details", "zb-row"); d.appendChild(chatEl("summary", "", f[0])); d.appendChild(chatEl("div", "", f[1])); c.appendChild(d); });
+    return c;
+  }
+  function go(v, dept) { view = v; if (dept) chatDept = dept; chatFaq = false; chatLastSig = ""; renderChat(); }
+  function skin() {
+    var p = document.getElementById("chatPanel"); if (!p) return;
+    var page = p.querySelector(".zb-page"), nav = p.querySelector(".zb-nav");
+    if (!page) {
+      page = chatEl("div", "zb-page"); p.appendChild(page);
+      nav = chatEl("div", "zb-nav"); p.appendChild(nav);
+    }
+    p.dataset.v = view;
+    var tabs = document.getElementById("chTabs");
+    if (tabs.lastChild) tabs.lastChild.remove(); // تاب الأسئلة اتنقل لقاعدة المعرفة
+    tabs.style.setProperty("display", chatTok() ? "flex" : "none", "important");
+    var head = p.querySelector(".ch-head"); head.textContent = "";
+    if (view === "chat") {
+      head.appendChild(btn("zb-back", "›", function () { go("home"); }));
+      head.appendChild(chatEl("span", "zb-av", "🤖"));
+      var t = chatEl("div"); t.appendChild(chatEl("b", "", "مساعد الشافعي")); t.appendChild(chatEl("small", "", NAME)); head.appendChild(t);
+    } else head.appendChild(chatEl("b", "", view === "list" ? "محادثة" : "قاعدة المعرفة"));
+    var open = page.querySelectorAll("details[open]").length;
+    if (page.dataset.v !== view || !open) {
+      page.dataset.v = view; page.textContent = "";
+      if (view === "home") {
+        var h = chatEl("div", "zb-hero"); h.appendChild(chatEl("b", "", NAME)); h.appendChild(chatEl("div", "", "نرد عليك في أقرب وقت")); page.appendChild(h);
+        var c = card(); c.appendChild(row("💬  دردش معنا الآن", function () { go("chat"); })); page.appendChild(c);
+        page.appendChild(faqCard("مقالات", CHAT_FAQ.slice(0, 1)));
+      } else if (view === "list") {
+        CHAT_DEPTS.forEach(function (d) {
+          var m = chatMsgs.filter(function (i) { return i.dept === d[0]; }).pop();
+          if (m) page.appendChild(row("🤖  " + d[1] + " — " + String(m.text || "مرفق").slice(0, 40), function () { go("chat", d[0]); }));
+        });
+        page.appendChild(btn("zb-new", "💬 محادثة جديدة", function () { go("chat"); }));
+      } else if (view === "kb") page.appendChild(faqCard("أسئلة متكررة", CHAT_FAQ));
+    }
+    nav.textContent = "";
+    [["home", "🏠", "الصفحة الرئيسية"], ["list", "💬", "محادثة"], ["kb", "📄", "قاعدة المعرفة"]].forEach(function (n) {
+      var b = btn(view === n[0] ? "on" : "", "", function () { go(n[0]); });
+      b.appendChild(chatEl("span", "", n[1])); b.appendChild(document.createTextNode(n[2])); nav.appendChild(b);
+    });
+  }
+  var baseRender = window.renderChat, baseOpen = window.openChat;
+  window.renderChat = function () {
+    var seen = chatOpen; if (view !== "chat") chatOpen = false; // الرسائل ما تتعلّمش مقروءة وهي مش ظاهرة
+    try { baseRender(); } finally { chatOpen = seen; }
+    skin();
+  };
+  window.openChat = function () { view = "home"; baseOpen(); };
+})();
+</script>
+<!-- --- END CHAT SKIN --- -->
+<style id="chGuestFab">
+html body:not(.chat-open) #chatFab#chatFab#chatFab{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:2147479000!important}
+html body.chat-open #chatFab#chatFab#chatFab{display:none!important}
 </style>
 </body>
 </html>
