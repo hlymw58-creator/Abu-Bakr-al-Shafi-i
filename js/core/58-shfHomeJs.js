@@ -19,7 +19,7 @@ function card(c){
 }
 function draw(){
   var list=COURSES.filter(allowed);rail.hidden=!list.length;if(!list.length)return;
-  var one=list.map(card).join(""),half=one.repeat(Math.max(1,Math.ceil(8/list.length)));
+  var one=list.map(card).join(""),half=one.repeat(Math.max(1,Math.ceil((window.shfMobile?4:8)/list.length)));
   if(half===last)return;last=half;
   tk.innerHTML=half+half;
 }

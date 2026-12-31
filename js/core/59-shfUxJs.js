@@ -52,7 +52,16 @@ if(rail&&tk&&vp){
   var stagger=function(){tk.querySelectorAll(".kc").forEach(function(c,i){c.style.setProperty("--i",i%8)})};
   stagger();new MutationObserver(stagger).observe(tk,{childList:true});
   if(window.IntersectionObserver)new IntersectionObserver(function(a){if(a[0].isIntersecting)rail.classList.add("seen")},{threshold:.15}).observe(rail);else rail.classList.add("seen");
-  if(!still){
+  if(window.shfMobile){ /* موبايل: حركة CSS على كارت الشاشة بدل حساب كل فريم */
+    if(!still){
+      var wait=0;
+      tk.classList.add("shf-run");
+      vp.addEventListener("touchstart",function(){clearTimeout(wait);tk.classList.add("shf-pause")},{passive:true});
+      var go2=function(){clearTimeout(wait);wait=setTimeout(function(){tk.classList.remove("shf-pause")},3500)};
+      vp.addEventListener("touchend",go2,{passive:true});
+      vp.addEventListener("touchcancel",go2,{passive:true});
+    }
+  } else if(!still){
     var x=0,v=0,SPEED=42,target=SPEED,last=0,half=0,inView=false,hold=false,mRaf=0,resume=0;
     var measure=function(){half=tk.scrollWidth/2};measure();
     if(window.ResizeObserver)new ResizeObserver(measure).observe(tk);

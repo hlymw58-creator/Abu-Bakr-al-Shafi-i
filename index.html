@@ -227,7 +227,7 @@ html.boot[data-theme="dark"]::before{background:#0B130F}
 <link rel="stylesheet" href="css/core-theme.css?v=2.0.6">
 <link rel="stylesheet" href="css/core-mobile.css?v=2.0.6">
 <link rel="stylesheet" href="css/mobile-fast.css?v=2.0.6">
-<link rel="stylesheet" href="css/layout-fix.css?v=2.0.7">
+<link rel="stylesheet" href="css/layout-fix.css?v=2.0.9">
 </head>
 <body>
 <div id="hlIntro" aria-hidden="true">
@@ -1176,11 +1176,11 @@ setInterval(function () {
 <script src="js/core/57-shfFx.js?v=2.0.6"></script>
 <!-- // --- START HOME (COURSES MARQUEE + CUBES + SCIENCES) MODULE ---  الصقه كله قبل </body> مباشرة -->
 
-<script src="js/core/58-shfHomeJs.js?v=2.0.6"></script>
+<script src="js/core/58-shfHomeJs.js?v=2.0.9"></script>
 <!-- // --- END HOME MODULE --- -->
 <!-- // --- START UX MODULE: ترتيب الأقسام + رحلة الطالب (Scrollytelling) + ساقية الكورسات + انتقال فتح الكورس + تبديل الثيم بمسح من اليمين --- -->
 
-<script src="js/core/59-shfUxJs.js?v=2.0.6"></script>
+<script src="js/core/59-shfUxJs.js?v=2.0.9"></script>
 <!-- // --- END UX MODULE --- -->
 <!-- // --- START LAYOUT REFACTOR MODULE: مكعب يتفكك + خلفية إسلامية كاملة العرض + تموج الحروف + خلفية رحلة الطالب + الأزرار العائمة + الرسم البياني في الوضع الداكن --- -->
 
@@ -1364,5 +1364,8 @@ document.querySelectorAll("#shfStats .st-card").forEach(function (card) {
 <script src="js/core/74-umJs.js?v=2.0.6"></script>
 <!-- --- END ACCOUNT MENU --- -->
 
+<script id="shfCacheReg">
+if("serviceWorker" in navigator&&window.shfMobile)window.addEventListener("load",function(){setTimeout(function(){navigator.serviceWorker.register("firebase-messaging-sw.js",{scope:"./"}).catch(function(){})},3000)});
+</script>
 </body>
 </html>

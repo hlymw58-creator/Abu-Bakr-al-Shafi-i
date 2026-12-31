@@ -6,9 +6,9 @@
   html body header #userInfo { position: relative !important; display: flex !important; flex-wrap: wrap !important; justify-content: center !important; align-items: center !important; gap: 8px !important; width: 100% !important; max-width: 420px; height: auto !important; border-radius: 18px !important; box-sizing: border-box; }
   html body header #userInfo .hdr-actions { display: contents !important; }
   html body header #userInfo::after { content: ""; order: 5; flex-basis: 100%; height: 0; }
-  html body header #userInfo .profile-btn { order: 6; flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; margin: 0 !important; position: static !important; display: flex !important; align-items: center; gap: 8px; }
+  html body header #userInfo .profile-btn { order: 6; flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; margin: 0 !important; position: static !important; align-items: center; gap: 8px; }
   html body header #userInfo .profile-btn .avatar { flex: none; }
-  html body header #userInfo .greet-name { display: block !important; min-width: 0; max-width: none !important; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  html body header #userInfo .greet-name { min-width: 0; max-width: none !important; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   html body header #userInfo #adminBtn, html body header #userInfo .guest-login-btn { order: 7; flex: 0 0 auto !important; margin: 0 !important; position: static !important; white-space: nowrap; padding: 8px 12px !important; font-size: 13px !important; }
 
   html body #admin-dashboard-view#admin-dashboard-view .shf-adm-shell { flex-direction: column !important; }
@@ -38,4 +38,22 @@ html body #admin-dashboard-view#admin-dashboard-view .shf-stat-card:nth-child(n+
   html body #admin-dashboard-view#admin-dashboard-view .shf-overview-grid { grid-template-columns: 1fr 1fr !important; }
   html body #admin-dashboard-view#admin-dashboard-view .shf-stat-card { grid-column: auto; }
   html body #admin-dashboard-view#admin-dashboard-view .shf-stat-card:first-child, html body #admin-dashboard-view#admin-dashboard-view .shf-stat-card:nth-child(n+4) { grid-column: 1 / -1; }
+}
+
+/* شريط الكورسات على الموبايل: حركة خفيفة وكروت من غير مؤثرات تقيلة */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  html body #shfRail .tk.shf-run { animation: shfSlide 34s linear infinite !important; }
+  html body #shfRail .tk.shf-pause { animation-play-state: paused !important; }
+  html:root body #shfRail .vp { -webkit-mask-image: none !important; mask-image: none !important; padding: 10px 0 18px !important; }
+  html:root body :is(#shfRail,#shfAll) .kc { --bg: #fff; filter: none !important; box-shadow: none !important; transform: none !important; transition: none !important; translate: none !important; opacity: 1 !important; border-radius: 18px; }
+  html:root[data-theme="dark"] body :is(#shfRail,#shfAll) .kc { --bg: #16291f; }
+  html:root body :is(#shfRail,#shfAll) .kc > * { opacity: 1 !important; transition: none !important; }
+  html body #shfRail .shf-art { display: none !important; }
+}
+@keyframes shfSlide { from { transform: translate3d(0,0,0); } to { transform: translate3d(-50%,0,0); } }
+
+/* موبايل: إخفاء مكعب العلوم، ورسم الكروت لما تقرب من الشاشة بس */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  html body #shfCubes { display: none !important; }
+  html body :is(#coursesGrid .course-card, .lecture-card) { content-visibility: auto; contain-intrinsic-size: auto 300px; }
 }
