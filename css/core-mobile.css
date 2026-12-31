@@ -1,0 +1,3 @@
+/* low-end phones (html.shf-lite) */
+html.shf-lite *,html.shf-lite *::before,html.shf-lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
