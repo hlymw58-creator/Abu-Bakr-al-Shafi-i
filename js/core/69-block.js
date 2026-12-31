@@ -2,7 +2,7 @@
 (function () {
   var modal = document.getElementById("authModal");
   if (!modal || document.getElementById("a3d")) return;
-  var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var calm = window.shfMobile || matchMedia("(prefers-reduced-motion: reduce)").matches;
   var layer = document.createElement("div");
   layer.id = "a3d"; layer.setAttribute("aria-hidden", "true");
   var cv = document.createElement("canvas"); layer.appendChild(cv);

@@ -295,7 +295,7 @@ html[data-theme="dark"] .lecture-header .lec-dur{color:#b9cbbf;background:rgba(2
 /* galaxyFontCss */
 
 /* خط AA Galaxy لكل المنصة (شعار المنصة رسمة SVG فمش بيتأثر). الأرقام والإنجليزي بيرجعوا لـ Cairo لأن الخط مفيهوش */
-@font-face{font-family:'AA Galaxy';src:url(../fonts/AAGalaxy-Bold.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'AA Galaxy';src:url(../AAGalaxy-Bold.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 :root:not(#_):not(#__) body,
 :root:not(#_):not(#__) body *:not(.verse-banner):not(.verse-banner *):not(.qq-ayah):not(.qq-opt):not(.material-icons):not([class*="mdi"]){font-family:'AA Galaxy','Cairo',sans-serif !important}
 

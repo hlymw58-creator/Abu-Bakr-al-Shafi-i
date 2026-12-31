@@ -51,5 +51,5 @@
     if (document.hidden) return;
     if (Notification.permission === "granted") sync(false);
     else if (Notification.permission === "default" && !shown && Date.now() - Number(ls("push_snooze") || 0) > SNOOZE_MS) setTimeout(function () { if (Notification.permission === "default") showAsk(); }, 2500);
-  }, 5000);
+  }, window.shfMobile ? 30000 : 5000);
 })();

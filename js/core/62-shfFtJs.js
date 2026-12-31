@@ -21,7 +21,7 @@
   inner.prepend(fx);
 
   var cv=el("canvas");cv.id="shfTiles";cv.setAttribute("aria-hidden","true");ft.prepend(cv);
-  var x=cv.getContext("2d"),W=0,H=0,mx=-999,my=-999,raf=0,seen=false,still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var x=cv.getContext("2d"),W=0,H=0,mx=-999,my=-999,raf=0,seen=false,still=(window.shfMobile||matchMedia("(prefers-reduced-motion: reduce)").matches);
   function size(){var d=Math.min(devicePixelRatio||1,1.5);W=ft.clientWidth;H=ft.clientHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);draw(0)}
   function hex(cx,cy,r){x.beginPath();for(var k=0;k<6;k++){var a=k*Math.PI/3,px=cx+Math.cos(a)*r,py=cy+Math.sin(a)*r*.46;k?x.lineTo(px,py):x.moveTo(px,py)}x.closePath()}
   function draw(t){

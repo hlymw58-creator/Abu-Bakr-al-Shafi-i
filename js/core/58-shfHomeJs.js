@@ -96,7 +96,7 @@ ilm.innerHTML='<h2>العلوم الشرعية حرفاً بحرف</h2><canvas r
 page.appendChild(ilm);
 var cv=ilm.querySelector("canvas"),x=cv.getContext("2d"),W=0,H=340,dots=[],n=0,seen=false,raf=0,t0=0;
 var words=["التوحيد","التفسير","الحديث","الفقه","السيرة"],abc="ابتثجحخدذرزسشصضطظعغفقكلمنهوي",colors=["#159b63","#35c98a","#c6a04a"];
-var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var still=(window.shfMobile||matchMedia("(prefers-reduced-motion: reduce)").matches);
 var MS={x:-999,y:-999,on:false},WV=[],lastW=0;
 cv.addEventListener("pointermove",function(e){var r=cv.getBoundingClientRect();MS.x=e.clientX-r.left;MS.y=e.clientY-r.top;MS.on=true;var t=performance.now();if(t-lastW>140){lastW=t;WV.push({x:MS.x,y:MS.y,t:t});if(WV.length>6)WV.shift()}});
 cv.addEventListener("pointerleave",function(){MS.on=false});

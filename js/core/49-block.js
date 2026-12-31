@@ -32,7 +32,7 @@
     const n = Object.keys(lectureIndex || {}).length;
     if (n) show({ lessons: n });
   }
-  setInterval(count, 2000);
+  setInterval(count, window.shfMobile ? 10000 : 2000);
   count();
   load();
 })();

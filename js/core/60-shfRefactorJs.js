@@ -1,5 +1,5 @@
 (function(){
-var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var still=(window.shfMobile||matchMedia("(prefers-reduced-motion: reduce)").matches);
 var sec=document.getElementById("shfCubes"),box=sec&&sec.querySelector(".cb3");
 if(!sec||!box)return;
 var cr=box.querySelector(".cr"),cs=box.querySelector(".cs"),abc="علمفقهتوحيدنحوسيرةحديث",n=0,html="";

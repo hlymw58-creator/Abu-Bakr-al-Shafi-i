@@ -2807,7 +2807,7 @@
         annRender(false); // يخفي المنتهي تلقائياً حسب وقت السيرفر
       } catch (_) {}
     }
-    setInterval(annTick, 3000);
+    setInterval(annTick, window.shfMobile ? 10000 : 3000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - annLastFetch > 30000) annTick(); });
 
     // ---------- لوحة الإدارة ----------

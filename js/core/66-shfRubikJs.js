@@ -1,5 +1,6 @@
 
 (function(){
+  if(window.shfMobile)return; /* مكعب 3D: ملغي على الموبايل */
   var old=document.querySelector("#shfCubes .cb3");if(!old)return;
   var box=old.cloneNode(false);old.replaceWith(box);
   var view=document.createElement("div");view.className="rkv";box.appendChild(view);

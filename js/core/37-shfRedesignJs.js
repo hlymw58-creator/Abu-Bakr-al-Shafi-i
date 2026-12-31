@@ -95,7 +95,7 @@
     if(root.nodeType===1&&root.closest&&root.closest(SKIP))return;
     var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[],n;
     while((n=w.nextNode())){RE.lastIndex=0;if(RE.test(n.nodeValue)&&!(n.parentNode.closest&&n.parentNode.closest(SKIP)))list.push(n)}
-    list.forEach(function(t){
+    shfChunk(list,function(t){
       var v=t.nodeValue,f=document.createDocumentFragment(),last=0,m,ch=false;RE.lastIndex=0;
       while((m=RE.exec(v))){
         var cp=m[0].codePointAt(0); if(keep(cp))continue;
@@ -108,6 +108,7 @@
       if(t.parentNode)t.parentNode.replaceChild(f,t);
     });
   }
+  function shfChunk(a,f){if(!window.shfMobile){a.forEach(f);return}var i=0;(function step(){var end=Date.now()+8;while(i<a.length&&Date.now()<end)f(a[i++]);if(i<a.length)setTimeout(step,32)})()}
   var q=[],busy=false;
   function flush(){busy=false;var a=q;q=[];a.forEach(fix)}
   new MutationObserver(function(ms){
@@ -117,5 +118,5 @@
     });
     if(!busy){busy=true;requestAnimationFrame(flush)}
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
-  fix(document.body);
+  if(window.shfMobile)setTimeout(function(){fix(document.body)},1500);else fix(document.body);
 })();

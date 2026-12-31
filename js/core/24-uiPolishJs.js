@@ -2,8 +2,8 @@
 (function(){
 var root=document.documentElement,tick=false,maxScroll=0;
 function progress(){root.style.setProperty('--scroll',(maxScroll>0?Math.min(100,window.scrollY/maxScroll*100):0)+'%');tick=false}
-function measure(){maxScroll=Math.max(0,root.scrollHeight-window.innerHeight);if(!tick){tick=true;requestAnimationFrame(progress)}}
-window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(progress)}},{passive:true});window.addEventListener('resize',measure,{passive:true});
+function measure(){if(window.shfMobile)return;maxScroll=Math.max(0,root.scrollHeight-window.innerHeight);if(!tick){tick=true;requestAnimationFrame(progress)}}
+if(!window.shfMobile)window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(progress)}},{passive:true});window.addEventListener('resize',measure,{passive:true});
 if(window.ResizeObserver&&document.body){var sizeObserver=new ResizeObserver(measure);sizeObserver.observe(document.body)}
 var io=null,started=false,n=0;
 function colorTitle(t){if(!t||t.hasAttribute('data-hl'))return;t.setAttribute('data-hl','1');if(t.children.length===0&&t.textContent.trim().split(/\s+/).length>1){var words=t.textContent.trim().split(/\s+/),last=words.pop();t.textContent='';t.appendChild(document.createTextNode(words.join(' ')+' '));var span=document.createElement('span');span.className='hl';span.textContent=last;t.appendChild(span)}}

@@ -27,7 +27,7 @@
   }
   var sch=false;
   function scan(){ document.querySelectorAll('.lecture-card:not([data-acc])').forEach(build); }
-  new MutationObserver(function(){ if(!sch){sch=true;requestAnimationFrame(function(){sch=false;scan();});} })
+  new MutationObserver(function(){ if(!sch){sch=true;shfSoon(function(){sch=false;scan();});} })
     .observe(document.body,{childList:true,subtree:true});
   scan();
 })();

@@ -1,5 +1,6 @@
 
 (function(){
+  if(window.shfMobile)return; /* خلفية متحركة: ملغية على الموبايل */
   var cv=document.createElement("canvas");cv.id="shfLiveBg";cv.setAttribute("aria-hidden","true");
   document.body.prepend(cv);
   var x=cv.getContext("2d"),still=matchMedia("(prefers-reduced-motion: reduce)").matches;

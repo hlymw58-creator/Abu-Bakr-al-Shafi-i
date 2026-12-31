@@ -82,7 +82,7 @@
     });
   }
   var queued = false;
-  new MutationObserver(function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; enhance(); }); } })
+  new MutationObserver(function () { if (!queued) { queued = true; shfSoon(function () { queued = false; enhance(); }); } })
     .observe(document.body, { childList: true, subtree: true });
   enhance();
 })();

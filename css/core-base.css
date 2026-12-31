@@ -16,13 +16,13 @@
     }
  
     /* خط Aref Ruqaa (مستضاف محلياً) - الخط الأساسي لكل المنصة */
-    @font-face { font-family: 'Aref Ruqaa'; src: url(../fonts/AirefRuqaa-1.woff) format('woff'); font-weight: 400; font-style: normal; font-display: swap; }
-    @font-face { font-family: 'Aref Ruqaa'; src: url(../fonts/AirefRuqaa-2.woff) format('woff'); font-weight: 700; font-style: normal; font-display: swap; }
+    @font-face { font-family: 'Aref Ruqaa'; src: url(../AirefRuqaa-1.woff) format('woff'); font-weight: 400; font-style: normal; font-display: swap; }
+    @font-face { font-family: 'Aref Ruqaa'; src: url(../AirefRuqaa-2.woff) format('woff'); font-weight: 700; font-style: normal; font-display: swap; }
  
     /* خط Cairo - احتياطي للرموز اللي مش موجودة في Aref Ruqaa */
     @font-face {
       font-family: 'Cairo';
-      src: url(../fonts/Cairo-1.woff) format('woff');
+      src: url(../Cairo-1.woff) format('woff');
       font-weight: 200 1000;
       font-style: normal;
       font-display: swap;

@@ -5,7 +5,9 @@
   var BOOK = '<div class="bk"><b></b><b></b><u></u>' + LEAF + LEAF + LEAF + '</div><span class="bk-t"></span>';
   function loader(cls) { var d = document.createElement("div"); d.className = "bk-load " + cls; d.setAttribute("role", "status"); d.setAttribute("aria-label", "جاري التحميل"); d.innerHTML = BOOK; return d; }
   var TXT = "جاري التحميل...", n = 0, dir = 1;
-  setInterval(function () {
+  if (window.shfMobile) {
+    setInterval(function () { document.querySelectorAll(".bk-t").forEach(function (e) { if (e.textContent !== TXT) e.textContent = TXT; }); }, 1500);
+  } else setInterval(function () {
     var els = document.querySelectorAll(".bk-t"); if (!els.length) return;
     n += dir; if (n >= TXT.length + 8) dir = -1; if (n <= 0) dir = 1;
     els.forEach(function (e) { e.textContent = TXT.slice(0, Math.max(0, n)); });
@@ -18,6 +20,7 @@
   if (box) {
     var v = loader("bk-video"); v.hidden = true; box.appendChild(v);
     setInterval(function () {
+      if (window.shfMobile && !document.querySelector("#pvOverlay.active")) return;
       if (!v.isConnected) box.appendChild(v);
       var f = document.getElementById("pvFacade");
       var busy = !!box.querySelector(".plyr--loading") || !!(f && f.offsetParent && (f.classList.contains("pv-loading") || (f.closest("#pvOverlay") && !f.classList.contains("pv-manual") && !f.classList.contains("pv-yt-ext"))));
@@ -37,7 +40,7 @@
     new MutationObserver(sync).observe(reg, { attributes: true, attributeFilter: ["style"] }); sync();
   }
   // Reveal non-GSAP cards as they enter, with a single observer and only newly inserted nodes scanned.
-  if ("IntersectionObserver" in window && Element.prototype.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!window.shfMobile && "IntersectionObserver" in window && Element.prototype.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     var SEL='[class*="-card"],#coursesGrid>*,#mainContainer>section,.lp-box,.site-footer .ft-inner';
     var revealIO=new IntersectionObserver(function(entries){var i=0;entries.forEach(function(entry){if(!entry.isIntersecting)return;revealIO.unobserve(entry.target);entry.target.classList.remove("sr-wait");entry.target.animate([{opacity:0,translate:"0 28px"},{opacity:1,translate:"0 0"}],{duration:600,delay:Math.min(i++*80,320),easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})} )},{threshold:.05,rootMargin:"180px 0px 180px 0px"});
     var seen=new WeakSet();

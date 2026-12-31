@@ -1,0 +1,31 @@
+/* mobile-fast.css v2.0.3: آخر ملف CSS في <head> */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  *:not(#pv-watermark, #pv-watermark *, .bk-load, .bk-load *), *:not(#pv-watermark, #pv-watermark *, .bk-load, .bk-load *)::before, *:not(#pv-watermark, #pv-watermark *, .bk-load, .bk-load *)::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, transform, visibility !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    will-change: auto !important;
+    background-attachment: scroll !important;
+    scroll-behavior: auto !important;
+  }
+  html.boot:not(#_)::after { animation: bootSpin .8s linear infinite !important; }
+
+  [class*="card"], button, .btn, header {
+    box-shadow: 0 1px 3px rgba(0,0,0,.12) !important;
+    filter: none !important;
+    text-shadow: none !important;
+  }
+  .modal-overlay { background-color: rgba(5,15,10,.82) !important; }
+
+  #shfLiveBg, #lecFx, .ft-fx { display: none !important; }
+
+  .modal-overlay, .modal-content, #chatPanel, #sideNav {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  button, a { touch-action: manipulation; }
+  .shf-sec { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+}

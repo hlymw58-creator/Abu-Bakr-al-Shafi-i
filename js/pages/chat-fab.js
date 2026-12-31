@@ -23,5 +23,5 @@ function chatAllowed() {
     document.querySelectorAll('#sideNav .sb-item[data-k="chat"]').forEach((x) => { x.style.display = ok ? "" : "none"; });
     if (!ok && chatOpen) closeChat();
   }
-  setInterval(sync, 1200); sync();
+  setInterval(sync, window.shfMobile ? 8000 : 1200); sync();
 })();
