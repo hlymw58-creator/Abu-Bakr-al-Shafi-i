@@ -410,5 +410,14 @@
     setInterval(function () { if (W && W.style.display !== "none") paint(); }, 30000); /* تحديث حالة "نشط/مغلق" مع مرور الوقت */
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  /* زر صغير فقط عند الفتح؛ الودجت لا يُبنى ولا يتصل بالسيرفر إلا عند الضغط */
+  function launcher() {
+    if (document.getElementById("fjOpen")) return;
+    var b = document.createElement("button");
+    b.id = "fjOpen"; b.type = "button"; b.dir = "rtl"; b.textContent = "🌅 ذمّة الفجر";
+    b.style.cssText = "position:fixed;left:20px;bottom:170px;z-index:9990;padding:10px 14px;border-radius:999px;border:1px solid #d4af37;background:#121a16;color:#f1e6cc;font:700 13px Cairo,system-ui,sans-serif;cursor:pointer";
+    b.onclick = function () { if (!W) start(); else W.style.display = W.style.display === "none" ? "" : "none"; };
+    document.body.appendChild(b);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", launcher); else launcher();
 })();

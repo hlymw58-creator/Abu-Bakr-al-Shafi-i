@@ -1,0 +1,41 @@
+/* تنسيق الشريط العلوي ولوحة التحكم */
+@media (max-width: 768px) {
+  #shfIlm { display: none !important; }
+
+  html body header .header-container { flex-direction: column !important; align-items: center !important; height: auto !important; gap: 8px !important; }
+  html body header #userInfo { position: relative !important; display: flex !important; flex-wrap: wrap !important; justify-content: center !important; align-items: center !important; gap: 8px !important; width: 100% !important; max-width: 420px; height: auto !important; border-radius: 18px !important; box-sizing: border-box; }
+  html body header #userInfo .hdr-actions { display: contents !important; }
+  html body header #userInfo::after { content: ""; order: 5; flex-basis: 100%; height: 0; }
+  html body header #userInfo .profile-btn { order: 6; flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; margin: 0 !important; position: static !important; display: flex !important; align-items: center; gap: 8px; }
+  html body header #userInfo .profile-btn .avatar { flex: none; }
+  html body header #userInfo .greet-name { display: block !important; min-width: 0; max-width: none !important; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  html body header #userInfo #adminBtn, html body header #userInfo .guest-login-btn { order: 7; flex: 0 0 auto !important; margin: 0 !important; position: static !important; white-space: nowrap; padding: 8px 12px !important; font-size: 13px !important; }
+
+  html body #admin-dashboard-view#admin-dashboard-view .shf-adm-shell { flex-direction: column !important; }
+  html body #admin-dashboard-view#admin-dashboard-view .shf-adm-side { flex-direction: column !important; align-items: stretch !important; flex: none !important; width: 100% !important; max-height: none !important; padding: 8px !important; gap: 6px !important; box-sizing: border-box; overflow: visible !important; }
+  html body #admin-dashboard-view#admin-dashboard-view .shf-adm-brand { display: none !important; }
+  html body #admin-dashboard-view#admin-dashboard-view .shf-adm-nav { display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; gap: 6px !important; overflow: visible !important; }
+  html body #admin-dashboard-view#admin-dashboard-view .shf-adm-tab { flex: 1 1 auto !important; width: auto !important; justify-content: center; gap: 6px; padding: 9px 10px !important; font-size: 13px !important; border: 1px solid rgba(255,255,255,.16) !important; white-space: nowrap; }
+  html body #admin-dashboard-view#admin-dashboard-view .shf-adm-tab.is-active { background: #e9f5ec !important; color: #13361e !important; }
+  html body #admin-dashboard-view#admin-dashboard-view .shf-adm-return { margin: 0 !important; padding: 7px !important; justify-content: center; font-size: 12px !important; }
+  html body #admin-dashboard-view#admin-dashboard-view .shf-adm-main { flex: 1 1 0 !important; min-height: 0; overflow-y: auto; }
+  html body #admin-dashboard-view#admin-dashboard-view #adminBody :is([class*="tabs"], [class*="toolbar"], [class*="actions"]) { flex-wrap: wrap !important; gap: 6px !important; height: auto !important; }
+  html body #admin-dashboard-view#admin-dashboard-view .shf-overview-head { flex-direction: column; gap: 10px !important; }
+}
+
+/* أرقام الملخص: رقم رئيسي، رقمين متوسطين، والباقي سطور بسيطة */
+html body #admin-dashboard-view#admin-dashboard-view .shf-overview-grid { display: grid !important; grid-template-columns: repeat(7, minmax(0,1fr)) !important; gap: 10px !important; }
+html body #admin-dashboard-view#admin-dashboard-view .shf-stat-card { grid-column: span 2; min-height: 0 !important; margin: 0; padding: 14px 16px !important; border: 1px solid var(--border-color) !important; border-radius: 12px !important; background: transparent !important; box-shadow: none !important; }
+html body #admin-dashboard-view#admin-dashboard-view .shf-stat-card::before, html body #admin-dashboard-view#admin-dashboard-view .shf-stat-card::after { display: none !important; }
+html body #admin-dashboard-view#admin-dashboard-view .shf-stat-card:first-child { grid-column: span 3; background: #13361e !important; }
+html body #admin-dashboard-view#admin-dashboard-view .shf-stat-card:first-child * { color: #fff !important; }
+html body #admin-dashboard-view#admin-dashboard-view .shf-stat-card:first-child strong { font-size: 40px !important; }
+html body #admin-dashboard-view#admin-dashboard-view .shf-stat-card strong { display: block; font-size: 26px; line-height: 1.3; }
+html body #admin-dashboard-view#admin-dashboard-view .shf-stat-card:nth-child(n+4) { display: flex !important; flex-direction: row !important; justify-content: space-between; align-items: center; gap: 8px; border-width: 0 0 1px !important; border-radius: 0 !important; padding: 8px 4px !important; }
+html body #admin-dashboard-view#admin-dashboard-view .shf-stat-card:nth-child(4) { grid-column: span 3; }
+html body #admin-dashboard-view#admin-dashboard-view .shf-stat-card:nth-child(n+4) strong { font-size: 18px !important; }
+@media (max-width: 768px) {
+  html body #admin-dashboard-view#admin-dashboard-view .shf-overview-grid { grid-template-columns: 1fr 1fr !important; }
+  html body #admin-dashboard-view#admin-dashboard-view .shf-stat-card { grid-column: auto; }
+  html body #admin-dashboard-view#admin-dashboard-view .shf-stat-card:first-child, html body #admin-dashboard-view#admin-dashboard-view .shf-stat-card:nth-child(n+4) { grid-column: 1 / -1; }
+}

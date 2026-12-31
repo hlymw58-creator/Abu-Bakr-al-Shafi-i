@@ -29,3 +29,8 @@
   button, a { touch-action: manipulation; }
   .shf-sec { content-visibility: auto; contain-intrinsic-size: auto 420px; }
 }
+
+/* نافذة ذمّة الفجر: خلفية معتمة بعد إلغاء الـ blur */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  html body #fjW { background: #121a16 !important; }
+}
