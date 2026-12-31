@@ -865,7 +865,7 @@
       if (c && c.free && !c.isActive(currentStudent)) { openFreeSub(id); return; }
       if (c && c.grades && !c.grades.includes(viewGrade())) { guestViewGrade = c.grades[0]; }
       if (c && c.grades) homeGrade = viewGrade();
-      currentCourse = id; setView("course");
+      currentCourse = id; try { localStorage.setItem("shf_last_course", id); } catch (_) {} setView("course");
     }
     // نافذة تأكيد الاشتراك المجاني
     function openFreeSub(id) {
@@ -1035,7 +1035,21 @@
       if (window.ResizeObserver) new ResizeObserver(pinFooter).observe(document.body);
     }
 
-    function checkAuth() {
+    /* فتح كورس الطالب مباشرة من البيانات المحفوظة على الجهاز، والتأكد من السيرفر يحصل بعدها في الخلفية */
+let shfAutoDone = false, shfTouched = false;
+["pointerdown", "keydown"].forEach((ev) => addEventListener(ev, () => { shfTouched = true; }, { once: true, passive: true }));
+function shfOpenMyCourse(force) {
+  if (shfAutoDone || (!force && shfTouched) || !currentStudent || currentStudent.isAdmin || view !== "courses" || location.hash || location.search) return;
+  const mine = COURSES.filter((c) => { try { if (window.shfNorm) shfNorm(c); return c.isActive(currentStudent) && !(gradeLocked() && c.grades && !c.grades.includes(viewGrade())); } catch (_) { return false; } });
+  if (!mine.length) return;
+  let last = null; try { last = localStorage.getItem("shf_last_course"); } catch (_) {}
+  const c = mine.find((x) => x.id === last) || mine.find((x) => !x.free) || mine[0];
+  shfAutoDone = true;
+  enterCourse(c.id);
+  [4000, 12000].forEach((ms) => setTimeout(() => { try { if (view === "course" && currentCourse === c.id && currentStudent && !c.isActive(currentStudent)) goHome(); } catch (_) {} }, ms));
+}
+
+function checkAuth() {
       let savedStudent = null;
       try { savedStudent = JSON.parse(localStorage.getItem("shafeei_student") || "null"); } catch (_) { savedStudent = null; }
       if (savedStudent && typeof savedStudent === "object") {
@@ -1045,7 +1059,8 @@
         loadAttendance();
         // توزيع الطلبات بدل ما كلها تضرب السيرفر مع بعض لحظة الدخول (Apps Script بيتزحم)
         quizBootstrap();
-        try { Exams.init(); } catch (_) {} // مزامنة امتحاناتي: فتح المنصة
+        setTimeout(() => { try { Exams.init(); } catch (_) {} }, 2500); // مزامنة امتحاناتي: بعد ما الصفحة تفتح
+[0, 2000, 5000].forEach((ms) => setTimeout(() => { try { shfOpenMyCourse(); } catch (_) {} }, ms));
         setTimeout(() => verifyAccountAlive(true), 400 + Math.random() * 600);
         const __idle = (fn, ms) => setTimeout(() => { try { (window.requestIdleCallback || ((f) => f()))(fn); } catch (_) { fn(); } }, ms);
       } else {
@@ -1177,6 +1192,7 @@
           if (isRegisterMode) pushNotif(`تم إنشاء حسابك بنجاح، ${greetWord()} يا ${firstName()}، مرحباً بك في منصة الشافعي الصغير`);
           if (!isRegisterMode) pushNotif(`${greetWord()} يا ${firstName()}، سعدنا بعودتك إلى منصة الشافعي الصغير`);
           showWelcome(runPendingAfterAuth);
+shfAutoDone = false; setTimeout(() => { try { if (!document.querySelector("#codeModal.show, #freeSubModal.show")) shfOpenMyCourse(true); } catch (_) {} }, 600);
         } else if (result.type === "fail") {
           showError(safeMsg(result.message, "بيانات الدخول غير صحيحة.")); if (!isRegisterMode && !(result.data && /^(DEVICE_LIMIT|BANNED|DELETED|LOCKED)$/.test(result.data.code))) { const fw = document.getElementById("forgotWrap"); if (fw) fw.style.display = "block"; }
         } else {
@@ -1492,6 +1508,7 @@
         `;
       });
       container.innerHTML = html;
+      if (isCourseActivated && lecturesList.length) pvPreloadPlayer();
       try { setTimeout(() => pvDurEnsure(lecturesList), 800); } catch (_) {} // نجيب مدة المحاضرات من يوتيوب ونعرضها على الكروت
     }
  
@@ -1833,7 +1850,20 @@
     }
 
     // اللحظة الوحيدة اللي فعلاً بيتحمّل فيها المشغل الثقيل (Plyr + iframe يوتيوب)
+    let pvPlyrPromise = null, pvWarmedUp = false;
+    // تجهيز المشغل في الخلفية والطالب بيتصفح المحاضرات، عشان الفتح يبقى أسرع على الموبايل
+    function pvPreloadPlayer() {
+      if (pvWarmedUp || pvSlowNet()) return; // النت ضعيف أو توفير البيانات: منحمّلش حاجة مقدماً
+      pvWarmedUp = true;
+      const run = () => { loadPlyr(); pvLoadYtApi(); };
+      window.requestIdleCallback ? requestIdleCallback(run, { timeout: 4000 }) : setTimeout(run, 2000);
+    }
     function loadPlyr() {
+      if (window.Plyr) return Promise.resolve();
+      if (!pvPlyrPromise) pvPlyrPromise = loadPlyrNow().then(() => { if (!window.Plyr) pvPlyrPromise = null; });
+      return pvPlyrPromise;
+    }
+    function loadPlyrNow() {
       const SRC = ["https://cdn.plyr.io/3.7.8/plyr.js", "https://cdn.jsdelivr.net/npm/plyr@3.7.8/dist/plyr.min.js", "https://cdnjs.cloudflare.com/ajax/libs/plyr/3.7.8/plyr.min.js"];
       return new Promise((res) => {
         if (window.Plyr) return res();
@@ -2021,7 +2051,7 @@
         let _done = false;
         const _hide = () => { if (_done) return; _done = true; clearTimeout(pvNetTimer); pvStarting = false; if (_fc) { _fc.style.display = "none"; _fc.classList.remove("pv-loading"); } const t = document.getElementById("pvNetToast"); if (t) t.classList.remove("show"); };
         _pl.on("playing", _hide); _pl.on("error", _hide);
-        _pl.on("ready", () => setTimeout(_hide, 3000)); // لو الأوتوبلاي اتمنع نظهر المشغل بزرار التشغيل
+        _pl.on("ready", () => setTimeout(_hide, 1200)); // لو الأوتوبلاي اتمنع نظهر المشغل بزرار التشغيل
         setTimeout(_hide, 12000);
         // مزامنة: لو يوتيوب شغّال فعلاً بس Plyr لسه شايفه واقف (وده اللي كان بيسيب الصورة المصغّرة لحد ما تضغط)
         // بنخفي الغطاء ونبلّغ Plyr إنه شغّال، من غير أي ضغطة من الطالب
@@ -2521,8 +2551,10 @@
       const lockedBy = qzLockedFor(l); if (lockedBy) { qzLockedAlert(lockedBy.id); renderAll(); return; }
       if (SUBS_ON() && subState(id).st !== "active") { renderAll(); return; }
       
-      if (vidIdx == null || !attendanceRecords[id]) markAttendance(id, l.title, true);
+      // تسجيل الحضور بيعيد رسم القوايم كلها، فبنأجله لحد ما المشغل يفتح
+      const needMark = vidIdx == null || !attendanceRecords[id];
       let link = l.link || lpLinkCache[id] || "";
+      if (!link && SUBS_REMOTE()) pvNetToast("جاري فتح المحاضرة...");
       if (!link && SUBS_REMOTE()) { // الرابط لا يُرسل للمتصفح إلا عند فتح المحاضرة وبعد تحقق الخادم من الاشتراك
         const r = await callWithRetry(SUBS_SCRIPT_URL, { action: "getLink", phone: currentStudent.phone, lectureId: id }, 3);
         if (r.type === "ok" && r.data.link) { link = r.data.link; lpLinkCache[id] = link; }
@@ -2530,6 +2562,7 @@
       }
       if (!link) { alert("لم يتم إدراج رابط المحاضرة حتى الآن"); return; }
       lpLinkCache[id] = link;
+      if (needMark) setTimeout(() => markAttendance(id, l.title, true), 1500);
       const vids = lpParseItems(link);
       if (!vids.length) { alert("لم يتم إدراج رابط المحاضرة حتى الآن"); return; }
       let vi = Math.min(Math.max(0, vidIdx | 0), vids.length - 1);

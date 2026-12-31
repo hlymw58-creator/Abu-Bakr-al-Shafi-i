@@ -2176,7 +2176,6 @@ html[data-theme="dark"] #walletPanel b{color:#ffd166}
 @keyframes bkCaret{50%{opacity:0}}
 .bk-video{position:absolute;inset:0;z-index:8}
 .bk-video[hidden]{display:none}
-html body #pvOverlay .pv-facade:not(.pv-manual):not(.pv-yt-ext)::after,.pv-facade.pv-loading::after,.pv-video-container .plyr__spinner{display:none!important}
 .bk-intro{margin-top:18px}
 /* 3) الهيدر على الموبايل */
 @media (max-width:768px){

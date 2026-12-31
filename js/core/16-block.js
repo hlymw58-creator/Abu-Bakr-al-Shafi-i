@@ -5,6 +5,10 @@ function lpSubActive(id) { try { return !SUBS_ON() || subState(id).st === "activ
 function lpCardTap(ev, id) {
   if (ev && ev.target && ev.target.closest && ev.target.closest("button,a,input,select,textarea")) return;
   var card = document.getElementById("card-" + id); if (!card) return;
+  if (card.classList.contains("lc-row")) { // الضغط على أي مكان في الكارت بيفتح ويطوي بس، مش بيشغّل المحاضرة
+    var h = ev && ev.target && ev.target.closest && ev.target.closest(".lc-more"); if (!h) { var c = card.querySelector(".lc-chev"); if (c) c.click(); }
+    return;
+  }
   var list = card.querySelectorAll(".btn-open-lecture,.btn-subscribe");
   for (var i = 0; i < list.length; i++) {
     var b = list[i];
